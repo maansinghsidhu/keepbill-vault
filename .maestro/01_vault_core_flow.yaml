@@ -16,8 +16,28 @@ appId: io.appfactory.keepbill
     timeout: 15000
 
 - scrollUntilVisible:
+    element: "Store / Manufacturer"
+    direction: DOWN
+    speed: 75
+    timeout: 30000
+- tapOn: "Store / Manufacturer"
+- inputText: "Best Buy"
+- hideKeyboard
+
+- scrollUntilVisible:
+    element: "Product / Receipt Title"
+    direction: DOWN
+    speed: 75
+    timeout: 30000
+- tapOn: "Product / Receipt Title"
+- inputText: "KitchenAid Stand Mixer"
+- hideKeyboard
+
+- scrollUntilVisible:
     element: "Seal & Save to Vault"
     direction: DOWN
+    speed: 80
+    timeout: 45000
     centerElement: true
 - tapOn: "Seal & Save to Vault"
 
