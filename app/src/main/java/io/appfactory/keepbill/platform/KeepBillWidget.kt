@@ -2,6 +2,7 @@ package io.appfactory.keepbill.platform
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -83,6 +84,8 @@ class KeepBillWidget : GlanceAppWidget() {
         context: Context,
         mode: String,
     ): Intent = Intent(context, MainActivity::class.java).apply {
+        action = "io.appfactory.keepbill.ACTION_${mode.uppercase()}"
+        data = Uri.parse("keepbill://widget/$mode")
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         putExtra(MainActivity.EXTRA_LAUNCH_MODE, mode)
     }
@@ -92,7 +95,12 @@ class KeepBillWidget : GlanceAppWidget() {
         val settings = UserPreferencesRepository(context).getSettingsSync()
         val items = dao.getAllWithLinesSync().map { VaultMapper.toDomain(it) }
         val radar = WarrantyDeadlineCalculator.summarizeRadar(items, settings.defaultCurrency)
-        val alerts = WarrantyDeadlineCalculator.findPendingAlerts(items)
+        val alerts =
+            WarrantyDeadlineCalculator.findPendingAlerts(
+                items = items,
+                enable30d = settings.alerts30dEnabled,
+                enable7d = settings.alerts7dEnabled,
+            )
         val nextLabel =
             alerts.firstOrNull()?.let { "${it.title} • ${it.daysRemaining}d" }
                 ?: if (items.isEmpty()) "No items vaulted yet" else "All warranties healthy"
@@ -181,9 +189,10 @@ private fun WidgetButtonsRow(
             modifier =
             GlanceModifier
                 .defaultWeight()
+                .height(48.dp)
                 .background(tealBtn)
                 .cornerRadius(10.dp)
-                .padding(vertical = 12.dp, horizontal = 8.dp)
+                .padding(horizontal = 8.dp)
                 .clickable(actionStartActivity(snapIntent)),
             contentAlignment = Alignment.Center,
         ) {
@@ -197,9 +206,10 @@ private fun WidgetButtonsRow(
         Box(
             modifier =
             GlanceModifier
+                .height(48.dp)
                 .background(tray)
                 .cornerRadius(10.dp)
-                .padding(vertical = 12.dp, horizontal = 10.dp)
+                .padding(horizontal = 12.dp)
                 .clickable(actionStartActivity(radarIntent)),
             contentAlignment = Alignment.Center,
         ) {

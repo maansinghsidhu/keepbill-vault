@@ -1,0 +1,32 @@
+appId: io.appfactory.keepbill
+---
+# Stage 2 E2E Core Vault -> Sample Capture -> Seal & Save Flow (FOSS Debug Build)
+- launchApp:
+    clearState: true
+
+- assertVisible: "KeepBill"
+- assertVisible: "Your Archival Vault Is Empty"
+
+- tapOn: "Try Sample"
+- extendedWaitUntil:
+    visible: "Snap & Extract"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Thermal-Ink Contrast Filter"
+    timeout: 15000
+
+- scrollUntilVisible:
+    element: "Seal & Save to Vault"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Seal & Save to Vault"
+
+- extendedWaitUntil:
+    visible: "Claim Progress"
+    timeout: 15000
+- back
+
+- extendedWaitUntil:
+    visible: "PROTECTED VAULT VALUE"
+    timeout: 10000
+- assertVisible: "PROTECTED VAULT VALUE"

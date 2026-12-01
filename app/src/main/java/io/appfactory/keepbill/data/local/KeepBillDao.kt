@@ -36,6 +36,15 @@ interface KeepBillDao {
            OR notes LIKE '%' || replace(replace(replace(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
            OR tagsPipe LIKE '%' || replace(replace(replace(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
            OR ocrRawText LIKE '%' || replace(replace(replace(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
+           OR EXISTS (
+               SELECT 1 FROM vault_line_items li
+               WHERE li.itemId = vault_items.id
+                 AND (
+                     li.name LIKE '%' || replace(replace(replace(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
+                     OR li.sku LIKE '%' || replace(replace(replace(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
+                     OR li.modelNumber LIKE '%' || replace(replace(replace(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
+                 )
+           )
         ORDER BY purchaseEpochDay DESC
         LIMIT :limit
         """,

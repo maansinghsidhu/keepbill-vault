@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -86,12 +88,19 @@ fun CaptureScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
             uri?.let { onAction(KeepBillAction.AttachProductPhotoUri(it)) }
         }
+    val batchPhotosPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris: List<Uri> ->
+            if (uris.isNotEmpty()) {
+                onAction(KeepBillAction.ImportBatchUris(uris))
+            }
+        }
 
     CaptureScreenBody(
         state = state,
         onPickPhoto = { receiptPhotoPicker.launch("image/*") },
         onPickPdf = { pdfPicker.launch(arrayOf("application/pdf")) },
         onPickProduct = { productPhotoPicker.launch("image/*") },
+        onPickBatchPhotos = { batchPhotosPicker.launch("image/*") },
         onAction = onAction,
         modifier = modifier,
     )
@@ -103,6 +112,7 @@ private fun CaptureScreenBody(
     onPickPhoto: () -> Unit,
     onPickPdf: () -> Unit,
     onPickProduct: () -> Unit,
+    onPickBatchPhotos: () -> Unit,
     onAction: (KeepBillAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -111,7 +121,7 @@ private fun CaptureScreenBody(
     val draft = state.captureDraft
 
     LazyColumn(
-        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 12.dp, bottom = 72.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -133,7 +143,7 @@ private fun CaptureScreenBody(
                 BatchShoeboxSection(
                     draft = draft,
                     hapticsEnabled = hapticsEnabled,
-                    onPickPhoto = onPickPhoto,
+                    onPickBatchPhotos = onPickBatchPhotos,
                     onDemoAdd = { sampleId -> onAction(KeepBillAction.LoadDemoSample(sampleId)) },
                     onAction = onAction,
                 )
@@ -275,7 +285,7 @@ private fun CaptureHeaderAndModes(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             CaptureMode.entries.forEach { mode ->
@@ -349,7 +359,7 @@ private fun DemoBenchStrip(
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Interactive Demo Receipt & Serial-Plate Bench", style = MaterialTheme.typography.titleSmall)
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 DemoReceiptBench.samples.forEach { sample ->
@@ -453,7 +463,7 @@ private fun MultiItemSplitterCard(
 private fun BatchShoeboxSection(
     draft: CaptureDraftState,
     hapticsEnabled: Boolean,
-    onPickPhoto: () -> Unit,
+    onPickBatchPhotos: () -> Unit,
     onDemoAdd: (DemoDocumentId) -> Unit,
     onAction: (KeepBillAction) -> Unit,
 ) {
@@ -470,14 +480,14 @@ private fun BatchShoeboxSection(
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onPickPhoto, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("Queue Photo")
+                OutlinedButton(onClick = onPickBatchPhotos, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                    Text("Queue Photos", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = { onDemoAdd(DemoDocumentId.DISCOUNT_TIRE_WINTER) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
-                    Text("Demo Receipt")
+                    Text("Demo Receipt", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             draft.batchQueue.forEach { entry ->
@@ -577,13 +587,17 @@ private fun ReceiptMetadataEditor(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Archival Record Fields", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Archival Record Fields",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
                 if (tier != AppTier.PRO) {
                     FilterChip(
                         selected = false,
                         onClick = { onAction(KeepBillAction.SetShowProSheet(true)) },
                         leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
-                        label = { Text("Pro Auto-Parse") },
+                        label = { Text("Pro Auto-Parse", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
             }
@@ -620,7 +634,7 @@ private fun ReceiptNumericFields(
         OutlinedTextField(
             value = draft.purchaseDateIso,
             onValueChange = { v -> onAction(KeepBillAction.UpdateDraft { it.copy(purchaseDateIso = v) }) },
-            label = { Text("Date (YYYY-MM-DD)") },
+            label = { Text("Date (YYYY-MM-DD)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             isError = !draft.isPurchaseDateValid,
             supportingText =
             if (!draft.isPurchaseDateValid) {
@@ -633,8 +647,10 @@ private fun ReceiptNumericFields(
         )
         OutlinedTextField(
             value = draft.totalText,
-            onValueChange = { v -> onAction(KeepBillAction.UpdateDraft { it.copy(totalText = v) }) },
-            label = { Text("Total (${draft.currencyCode})") },
+            onValueChange = { v ->
+                onAction(KeepBillAction.UpdateDraft { it.copy(totalText = v, subtotalText = "") })
+            },
+            label = { Text("Total (${draft.currencyCode})", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             isError = !draft.isTotalValid,
             supportingText =
             if (!draft.isTotalValid) {
@@ -654,7 +670,7 @@ private fun ReceiptNumericFields(
                 val filtered = v.filter { c -> c.isDigit() }.take(4)
                 onAction(KeepBillAction.UpdateDraft { it.copy(returnWindowDaysText = filtered) })
             },
-            label = { Text("Return Days") },
+            label = { Text("Return Days", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -665,7 +681,7 @@ private fun ReceiptNumericFields(
                 val filtered = v.filter { c -> c.isDigit() }.take(3)
                 onAction(KeepBillAction.UpdateDraft { it.copy(warrantyMonthsText = filtered) })
             },
-            label = { Text("Warranty Months") },
+            label = { Text("Warranty Months", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.weight(1f),
@@ -675,14 +691,14 @@ private fun ReceiptNumericFields(
         OutlinedTextField(
             value = draft.modelNumber,
             onValueChange = { v -> onAction(KeepBillAction.UpdateDraft { it.copy(modelNumber = v) }) },
-            label = { Text("Model #") },
+            label = { Text("Model #", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             singleLine = true,
             modifier = Modifier.weight(1f),
         )
         OutlinedTextField(
             value = draft.serialNumber,
             onValueChange = { v -> onAction(KeepBillAction.UpdateDraft { it.copy(serialNumber = v) }) },
-            label = { Text("Serial #") },
+            label = { Text("Serial #", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             singleLine = true,
             modifier = Modifier.weight(1f),
         )
@@ -698,7 +714,11 @@ private fun ReceiptCategoryAndNotes(
 ) {
     val haptics = LocalHapticFeedback.current
     Text("Category", style = MaterialTheme.typography.labelLarge)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        modifier = Modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         ItemCategory.entries.forEach { cat ->
             FilterChip(
                 selected = draft.category == cat,

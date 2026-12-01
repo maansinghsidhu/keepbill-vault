@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -41,12 +44,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.keepbill.domain.demo.DemoDocumentId
 import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
@@ -74,7 +79,8 @@ fun VaultScreen(
     val selectedItem = state.allItems.firstOrNull { it.id == state.selectedItemId }
     var receiptBmp by remember { mutableStateOf<Bitmap?>(null) }
     var productBmp by remember { mutableStateOf<Bitmap?>(null) }
-    var pendingDeleteItem by remember { mutableStateOf<VaultItem?>(null) }
+    var pendingDeleteItemId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val pendingDeleteItem = pendingDeleteItemId?.let { id -> state.allItems.firstOrNull { it.id == id } }
 
     LaunchedEffect(
         selectedItem?.id,
@@ -93,7 +99,7 @@ fun VaultScreen(
             selectedItem = selectedItem,
             receiptBmp = receiptBmp,
             productBmp = productBmp,
-            onRequestDelete = { pendingDeleteItem = it },
+            onRequestDelete = { pendingDeleteItemId = it.id },
             onAction = onAction,
             modifier = modifier,
         )
@@ -103,7 +109,7 @@ fun VaultScreen(
             selectedItem = selectedItem,
             receiptBmp = receiptBmp,
             productBmp = productBmp,
-            onRequestDelete = { pendingDeleteItem = it },
+            onRequestDelete = { pendingDeleteItemId = it.id },
             onAction = onAction,
             modifier = modifier,
         )
@@ -111,7 +117,7 @@ fun VaultScreen(
 
     pendingDeleteItem?.let { item ->
         AlertDialog(
-            onDismissRequest = { pendingDeleteItem = null },
+            onDismissRequest = { pendingDeleteItemId = null },
             title = { Text("Remove From Vault?") },
             text = {
                 Text(
@@ -121,7 +127,7 @@ fun VaultScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        pendingDeleteItem = null
+                        pendingDeleteItemId = null
                         onAction(KeepBillAction.DeleteItem(item))
                         onAction(KeepBillAction.SelectItem(null))
                     },
@@ -131,7 +137,7 @@ fun VaultScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeleteItem = null }) {
+                TextButton(onClick = { pendingDeleteItemId = null }) {
                     Text("Keep")
                 }
             },
@@ -242,6 +248,8 @@ private fun VaultCompactLayout(
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .imePadding()
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 28.dp),
             ) {
@@ -280,7 +288,7 @@ private fun VaultListPane(
         }
 
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.imePadding(),
         contentPadding = PaddingValues(top = 12.dp, bottom = 92.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -383,7 +391,13 @@ private fun VaultHeaderRow(
             selected = tier == AppTier.PRO,
             onClick = onOpenPro,
             leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
-            label = { Text(if (tier == AppTier.PRO) "PRO ACTIVE" else "FREE • TRY PRO") },
+            label = {
+                Text(
+                    text = if (tier == AppTier.PRO) "PRO ACTIVE" else "FREE • TRY PRO",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
         )
     }
 }
@@ -433,15 +447,24 @@ private fun SearchAndSemanticBar(
                 if (tier == AppTier.PRO && semanticEnabled) {
                     "On-Device Semantic Vector Search"
                 } else {
-                    "Offline Room FTS5 Keyword Search"
+                    "Instant Offline Keyword Search"
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             FilterChip(
                 selected = tier == AppTier.PRO && semanticEnabled,
                 onClick = { onToggleSemantic(!semanticEnabled) },
-                label = { Text(if (tier == AppTier.PRO) "Semantic AI" else "Semantic (Pro)") },
+                label = {
+                    Text(
+                        text = if (tier == AppTier.PRO) "Semantic AI" else "Semantic (Pro)",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
         }
     }
@@ -456,31 +479,31 @@ private fun FilterChipsStrip(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             VaultFilterChip.entries.forEach { chip ->
                 FilterChip(
                     selected = activeChip == chip,
                     onClick = { onSelectChip(chip) },
-                    label = { Text(chip.label) },
+                    label = { Text(chip.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FilterChip(
                 selected = activeCategory == null,
                 onClick = { onSelectCategory(null) },
-                label = { Text("All Categories") },
+                label = { Text("All Categories", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
             ItemCategory.entries.forEach { cat ->
                 FilterChip(
                     selected = activeCategory == cat,
                     onClick = { onSelectCategory(if (activeCategory == cat) null else cat) },
-                    label = { Text(cat.displayName) },
+                    label = { Text(cat.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }

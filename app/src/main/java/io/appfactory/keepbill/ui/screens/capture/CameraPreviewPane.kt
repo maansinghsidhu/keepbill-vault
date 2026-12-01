@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +60,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -172,7 +174,7 @@ private fun LiveCameraSurface(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
-    var torchEnabled by remember { mutableStateOf(false) }
+    var torchEnabled by rememberSaveable { mutableStateOf(false) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
     val previewView = remember { PreviewView(context) }
@@ -192,6 +194,7 @@ private fun LiveCameraSurface(
                     provider.unbindAll()
                     val selector = CameraSelector.DEFAULT_BACK_CAMERA
                     val camera = provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
+                    camera.cameraControl.enableTorch(torchEnabled)
                     imageCapture = capture
                     boundCamera = camera
                 }.onFailure { onUnavailable() }
@@ -229,7 +232,7 @@ private fun LiveCameraSurface(
                         override fun onCaptureSuccess(image: ImageProxy) {
                             scope.launch {
                                 val bmp =
-                                    withContext(Dispatchers.Default) {
+                                    withContext(Dispatchers.Default + NonCancellable) {
                                         image.use { proxy -> imageProxyToBitmap(proxy) }
                                     }
                                 if (bmp != null) onBitmapCaptured(bmp) else onError("Could not decode frame")
@@ -259,7 +262,7 @@ private fun CameraControlsOverlay(
         modifier =
         modifier
             .fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.45f))
+            .background(Color.Black.copy(alpha = 0.65f))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -267,7 +270,7 @@ private fun CameraControlsOverlay(
         IconButton(onClick = onToggleTorch) {
             Icon(
                 imageVector = if (torchEnabled) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
-                contentDescription = "Toggle flashlight",
+                contentDescription = if (torchEnabled) "Turn off flashlight" else "Turn on flashlight",
                 tint = Color.White,
             )
         }

@@ -22,35 +22,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -79,7 +69,6 @@ import io.appfactory.keepbill.domain.model.DeadlineUrgency
 import io.appfactory.keepbill.domain.model.VaultItem
 import io.appfactory.keepbill.domain.model.VaultRadarSummary
 import io.appfactory.keepbill.domain.model.WarrantyTimelineSummary
-import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.ui.theme.AmberReturnInk
 import io.appfactory.keepbill.ui.theme.tabularMono
 
@@ -498,8 +487,20 @@ private fun VaultProofBadges(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         BadgePill(text = item.category.displayName)
-        if (item.modelNumber.isNotBlank()) BadgePill(text = "M/N ${item.modelNumber}", mono = true)
-        if (item.serialNumber.isNotBlank()) BadgePill(text = "S/N ${item.serialNumber}", mono = true)
+        if (item.modelNumber.isNotBlank()) {
+            BadgePill(
+                text = "M/N ${item.modelNumber}",
+                mono = true,
+                modifier = Modifier.semantics { contentDescription = "Model number ${item.modelNumber}" },
+            )
+        }
+        if (item.serialNumber.isNotBlank()) {
+            BadgePill(
+                text = "S/N ${item.serialNumber}",
+                mono = true,
+                modifier = Modifier.semantics { contentDescription = "Serial number ${item.serialNumber}" },
+            )
+        }
         if (item.isTaxDeductible) {
             BadgePill(
                 text = "TAX DEDUCTIBLE",
@@ -529,11 +530,12 @@ private fun VaultProofBadges(
 @Composable
 fun BadgePill(
     text: String,
+    modifier: Modifier = Modifier,
     bg: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     fg: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     mono: Boolean = false,
 ) {
-    Surface(shape = RoundedCornerShape(8.dp), color = bg) {
+    Surface(shape = RoundedCornerShape(8.dp), color = bg, modifier = modifier) {
         val style = if (mono) tabularMono(MaterialTheme.typography.labelSmall) else MaterialTheme.typography.labelSmall
         Text(
             text = text,
@@ -543,81 +545,6 @@ fun BadgePill(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ProPreviewSheet(
-    currentTier: AppTier,
-    isBillingLive: Boolean,
-    onToggleTier: (AppTier) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .navigationBarsPadding()
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-                Text("KeepBill Pro — On-Device Vision & AI", style = MaterialTheme.typography.headlineSmall)
-            }
-            val desc =
-                if (isBillingLive) {
-                    "Unlock local AI receipt & serial parsing, semantic vault search, and tax bundles."
-                } else {
-                    "Billing is disabled during pre-launch preview — switch Free <-> Pro freely anytime."
-                }
-            Text(
-                text = desc,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            HorizontalDivider()
-            ProFeatureBullet("Structured Receipt & Serial-Plate OCR Parser + Multi-Item Splitter")
-            ProFeatureBullet("On-Device Semantic Vault Search (find 'kitchen appliance' or 'winter tires')")
-            ProFeatureBullet("Batch Shoebox Scanner & Year-End Deductible Tax CSV/PDF Export")
-
-            val targetTier = if (currentTier == AppTier.PRO) AppTier.FREE else AppTier.PRO
-            Button(
-                onClick = {
-                    onToggleTier(targetTier)
-                    onDismiss()
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Icon(Icons.Outlined.Verified, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    if (currentTier == AppTier.PRO) {
-                        "Switch Back to Free Tier"
-                    } else {
-                        "Enable Pro Preview (Free Until Play Launch)"
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProFeatureBullet(text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Icon(
-            imageVector = Icons.Outlined.Shield,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -666,18 +593,18 @@ fun VaultEmptyStateCard(
             Button(onClick = onQuickSnap, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Description, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Snap First Receipt")
+                Text("Snap First Receipt", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onLoadSample, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.Inventory2, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Try Sample")
+                    Text("Try Sample", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(onClick = onImportDocument, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.FileOpen, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Import PDF")
+                    Text("Import PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

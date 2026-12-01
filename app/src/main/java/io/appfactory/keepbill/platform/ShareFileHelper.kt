@@ -58,13 +58,31 @@ object ShareFileHelper {
         file
     }
 
-    private fun pruneOldExports(dir: File) {
+    internal fun pruneOldExports(dir: File) {
         val cutoff = System.currentTimeMillis() - EXPORT_MAX_AGE_MS
         dir.listFiles()?.forEach { child ->
             if (child.isFile && child.lastModified() in 1L until cutoff) {
                 runCatching { child.delete() }
             }
         }
+    }
+
+    suspend fun exportCacheSizeBytes(context: Context): Long = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, "exports")
+        if (!dir.exists()) return@withContext 0L
+        dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+    }
+
+    suspend fun clearExportCache(context: Context): Int = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, "exports")
+        if (!dir.exists()) return@withContext 0
+        var removed = 0
+        dir.listFiles()?.forEach { child ->
+            if (child.isFile && runCatching { child.delete() }.getOrDefault(false)) {
+                removed++
+            }
+        }
+        removed
     }
 
     suspend fun readBoundedTextFromUri(

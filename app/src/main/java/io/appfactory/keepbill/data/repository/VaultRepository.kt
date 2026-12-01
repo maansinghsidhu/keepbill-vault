@@ -181,14 +181,20 @@ class VaultRepository(
     }
 
     suspend fun pruneOrphanedMediaFor(item: VaultItem) = withContext(Dispatchers.IO) {
-        deleteOrphanedMediaForPaths(
-            filesDir = context.filesDir,
-            candidatePaths =
+        pruneOrphanedMediaPaths(
             listOfNotNull(
                 item.receiptImagePath,
                 item.enhancedReceiptImagePath,
                 item.productImagePath,
             ),
+        )
+    }
+
+    suspend fun pruneOrphanedMediaPaths(candidatePaths: List<String>) = withContext(Dispatchers.IO) {
+        if (candidatePaths.isEmpty()) return@withContext
+        deleteOrphanedMediaForPaths(
+            filesDir = context.filesDir,
+            candidatePaths = candidatePaths,
             remaining = dao.getAllWithLinesSync(),
         )
     }

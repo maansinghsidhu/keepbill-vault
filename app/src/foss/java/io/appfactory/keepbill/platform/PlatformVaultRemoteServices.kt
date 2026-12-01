@@ -29,6 +29,16 @@ class PlatformVaultRemoteServices(
         }
     }
 
+    override suspend fun deleteUserCloudData(uid: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val snapshotFile = File(context.filesDir, "snapshots/foss-vault-snapshot.json")
+            if (snapshotFile.exists()) {
+                snapshotFile.delete()
+            }
+            Unit
+        }
+    }
+
     override suspend fun fetchRemoteConfig(): RemoteConfigSnapshot = RemoteConfigSnapshot(
         sourceLabel = "Offline Local Defaults (FOSS)",
         defaultAlertLeadDays = 30,

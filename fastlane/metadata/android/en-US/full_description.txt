@@ -1,9 +1,9 @@
-KeepBill is an offline receipt and warranty tracker built to replace shoebox clutter and subscription-locked apps. Store unlimited receipts, appliance serial numbers, and return deadlines locally on your device — with zero 2–10 item caps, zero ads, and zero login wall.
+KeepBill is an offline receipt and warranty tracker built to replace shoebox clutter and subscription-locked apps. Store unlimited receipts, appliance serial numbers, and return deadlines locally on your device — with zero item caps, zero ads, and zero login walls.
 
-If you want a receipt scanner no subscription offline users can trust, KeepBill launches straight into your private vault. Snap store receipts, import invoice PDFs, enhance faded thermal paper, and generate insurer-ready claim packets in seconds.
+If you are looking for an offline receipt scanner and warranty tracker you can trust without subscriptions, KeepBill launches straight into your private vault. Snap store receipts, import invoice PDFs, enhance faded thermal paper, and generate insurer-ready claim packets in seconds, with optional encrypted cloud backup sync in Google Play builds.
 
-WHY KEEP-BILL?
-Most warranty apps gate your archive behind monthly plans or 5-item limits. KeepBill gives you an unlimited appliance serial number and receipt organizer, plus a reliable warranty expiration reminder app that runs 100% locally.
+WHY KEEPBILL?
+Most warranty apps gate your archive behind monthly plans or strict item limits. KeepBill gives you an unlimited appliance serial number and receipt organizer, plus a reliable warranty expiration reminder app that runs 100% locally.
 
 FREE CORE FEATURES (UNLIMITED ITEMS)
 • CameraX Capture & Thermal-Ink Enhancer: Snap receipts or serial plates and boost faded grey thermal ink into crisp, legible black-on-white proof.
@@ -19,4 +19,4 @@ ON-DEVICE PRO VISION & TAX FEATURES
 • Batch Shoebox Scanner & Year-End Deductible Tax Bundle: File stacks of receipts in one pass and export chronological tax-year registers with per-row categories as CSV or multi-page PDF.
 
 PRIVACY & OPEN SOURCE
-Zero ads, zero trackers, zero internet permission required in FOSS builds. KeepBill is open source under the Apache 2.0 license, with strictly isolated FOSS and Play builds so your financial and home inventory records stay under your control.
+Zero ads, zero trackers, and zero internet permission required in FOSS builds (with optional user-controlled encrypted cloud sync in Google Play builds). KeepBill is open source under the Apache 2.0 license, with strictly isolated FOSS and Play builds so your financial and home inventory records stay under your control.

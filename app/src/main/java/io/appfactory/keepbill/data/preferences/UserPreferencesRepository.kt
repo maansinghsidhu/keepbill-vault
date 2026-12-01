@@ -80,4 +80,11 @@ class UserPreferencesRepository(
             it[lastSyncTargetKey] = targetLabel
         }
     }
+
+    suspend fun clearSyncOutcome() {
+        context.vaultPrefsStore.edit {
+            it.remove(lastSyncMsKey)
+            it.remove(lastSyncTargetKey)
+        }
+    }
 }

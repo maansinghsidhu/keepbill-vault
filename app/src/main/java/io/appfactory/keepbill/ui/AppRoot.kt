@@ -10,7 +10,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -42,16 +46,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.keepbill.domain.model.ThemeMode
-import io.appfactory.keepbill.ui.components.ProPreviewSheet
 import io.appfactory.keepbill.ui.screens.capture.CaptureScreen
 import io.appfactory.keepbill.ui.screens.claims.ClaimsTaxScreen
+import io.appfactory.keepbill.ui.screens.settings.AuthScreen
+import io.appfactory.keepbill.ui.screens.settings.SettingsAccountAndPolicyDialogs
 import io.appfactory.keepbill.ui.screens.settings.SettingsScreen
+import io.appfactory.keepbill.ui.screens.settings.SubscriptionScreen
 import io.appfactory.keepbill.ui.screens.vault.KeepBillUiState
 import io.appfactory.keepbill.ui.screens.vault.VaultScreen
 import io.appfactory.keepbill.ui.theme.AppFactoryTheme
+import kotlinx.coroutines.CancellationException
 
 @Composable
 fun KeepBillApp(
@@ -106,21 +114,18 @@ fun AppRoot(
         onAction = onAction,
     )
 
-    BackHandler(enabled = state.selectedItemId != null || state.currentDestination != KeepBillDestination.VAULT) {
-        if (state.selectedItemId != null) {
-            onAction(KeepBillAction.SelectItem(null))
-        } else {
-            onAction(KeepBillAction.Navigate(KeepBillDestination.VAULT))
-        }
-    }
+    AppRootBackHandler(state = state, onAction = onAction)
 
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            contentWindowInsets = WindowInsets.safeDrawing,
+            contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
             snackbarHost = {},
             floatingActionButton = {
-                if (state.currentDestination == KeepBillDestination.VAULT) {
+                if (!state.showAuthScreen &&
+                    !state.showProSheet &&
+                    state.currentDestination == KeepBillDestination.VAULT
+                ) {
                     FloatingActionButton(
                         onClick = { onAction(KeepBillAction.Navigate(KeepBillDestination.CAPTURE)) },
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -131,7 +136,7 @@ fun AppRoot(
                 }
             },
             bottomBar = {
-                if (!useRail) {
+                if (!useRail && !state.showAuthScreen && !state.showProSheet) {
                     KeepBillBottomBar(current = state.currentDestination, onNavigate = {
                         onAction(KeepBillAction.Navigate(it))
                     })
@@ -139,7 +144,7 @@ fun AppRoot(
             },
         ) { innerPadding ->
             Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                if (useRail) {
+                if (useRail && !state.showAuthScreen && !state.showProSheet) {
                     KeepBillNavRail(current = state.currentDestination, onNavigate = {
                         onAction(KeepBillAction.Navigate(it))
                     })
@@ -148,6 +153,13 @@ fun AppRoot(
                     KeepBillContentPane(state = state, useRail = useRail, onAction = onAction)
                 }
             }
+        }
+
+        if (state.showProSheet) {
+            SubscriptionScreen(state = state, onAction = onAction)
+        }
+        if (state.showAuthScreen) {
+            AuthScreen(state = state, onAction = onAction)
         }
 
         // Top-aligned status banner keeps bottom Capture/Vault CTAs clear of transient feedback.
@@ -162,13 +174,28 @@ fun AppRoot(
         )
     }
 
-    if (state.showProSheet) {
-        ProPreviewSheet(
-            currentTier = state.tier,
-            isBillingLive = state.isBillingLive,
-            onToggleTier = { next -> onAction(KeepBillAction.SetPreviewTier(next)) },
-            onDismiss = { onAction(KeepBillAction.SetShowProSheet(false)) },
-        )
+    SettingsAccountAndPolicyDialogs(state = state, onAction = onAction)
+}
+
+@Composable
+private fun AppRootBackHandler(
+    state: KeepBillUiState,
+    onAction: (KeepBillAction) -> Unit,
+) {
+    val enabled =
+        state.activePolicyDoc != null ||
+            state.showAuthScreen ||
+            state.showProSheet ||
+            state.selectedItemId != null ||
+            state.currentDestination != KeepBillDestination.VAULT
+    BackHandler(enabled = enabled) {
+        when {
+            state.activePolicyDoc != null -> onAction(KeepBillAction.OpenPolicyDocument(null))
+            state.showAuthScreen -> onAction(KeepBillAction.DismissAuthScreen)
+            state.showProSheet -> onAction(KeepBillAction.SetShowProSheet(false))
+            state.selectedItemId != null -> onAction(KeepBillAction.SelectItem(null))
+            else -> onAction(KeepBillAction.Navigate(KeepBillDestination.VAULT))
+        }
     }
 }
 
@@ -182,16 +209,23 @@ private fun UndoDeleteSnackbarEffect(
         val msg = state.statusMessage
         if (!msg.isNullOrBlank()) {
             val isUndoableDelete = state.lastDeletedItem != null
-            val result =
-                snackbarHostState.showSnackbar(
-                    message = msg,
-                    actionLabel = if (isUndoableDelete) "Undo" else null,
-                )
-            onAction(KeepBillAction.DismissStatus)
-            if (result == SnackbarResult.ActionPerformed && isUndoableDelete) {
-                onAction(KeepBillAction.RestoreDeletedItem)
-            } else if (isUndoableDelete) {
-                onAction(KeepBillAction.DismissUndoDelete)
+            try {
+                val result =
+                    snackbarHostState.showSnackbar(
+                        message = msg,
+                        actionLabel = if (isUndoableDelete) "Undo" else null,
+                    )
+                onAction(KeepBillAction.DismissStatus)
+                if (result == SnackbarResult.ActionPerformed && isUndoableDelete) {
+                    onAction(KeepBillAction.RestoreDeletedItem)
+                } else if (isUndoableDelete) {
+                    onAction(KeepBillAction.DismissUndoDelete)
+                }
+            } catch (cancelled: CancellationException) {
+                if (isUndoableDelete) {
+                    onAction(KeepBillAction.DismissUndoDelete)
+                }
+                throw cancelled
             }
         }
     }
@@ -202,13 +236,15 @@ private fun KeepBillBottomBar(
     current: KeepBillDestination,
     onNavigate: (KeepBillDestination) -> Unit,
 ) {
-    NavigationBar {
+    NavigationBar(
+        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+    ) {
         KeepBillDestination.entries.forEach { dest ->
             NavigationBarItem(
                 selected = current == dest,
                 onClick = { onNavigate(dest) },
                 icon = { Icon(iconForDestination(dest), contentDescription = dest.label) },
-                label = { Text(dest.label) },
+                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -225,7 +261,7 @@ private fun KeepBillNavRail(
                 selected = current == dest,
                 onClick = { onNavigate(dest) },
                 icon = { Icon(iconForDestination(dest), contentDescription = dest.label) },
-                label = { Text(dest.label) },
+                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

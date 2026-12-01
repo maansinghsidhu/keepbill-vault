@@ -1,0 +1,51 @@
+appId: io.appfactory.keepbill
+---
+# Stage 2 E2E Claims & Tax -> Settings -> Subscription Plans -> Pro Preview Flow (FOSS Debug Build)
+- launchApp:
+    clearState: true
+
+- assertVisible: "KeepBill"
+- tapOn: "Claims & Tax"
+- extendedWaitUntil:
+    visible: "Claims, Radar & Tax"
+    timeout: 10000
+- assertVisible: "Claims, Radar & Tax"
+
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Vault Settings"
+    timeout: 10000
+- assertVisible: "Vault Settings"
+
+- scrollUntilVisible:
+    element: "Manage Plan & Compare"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Manage Plan & Compare"
+- extendedWaitUntil:
+    visible: "KeepBill Plans & Pro"
+    timeout: 10000
+- assertVisible: "KeepBill Plans & Pro"
+
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Vault Settings"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "Developer & Preview Options"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Developer & Preview Options"
+
+- scrollUntilVisible:
+    element: "Pro Preview"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Pro Preview"
+
+- scrollUntilVisible:
+    element: "KEEPBILL PRO"
+    direction: UP
+    centerElement: true
+- assertVisible: "KEEPBILL PRO"

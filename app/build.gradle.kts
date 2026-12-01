@@ -11,7 +11,15 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-if (file("src/play/google-services.json").exists()) {
+val requestedTasks = gradle.startParameter.taskNames
+val isPlayTaskRequested =
+    requestedTasks.isEmpty() ||
+        requestedTasks.any { task ->
+            task.contains("play", ignoreCase = true) ||
+                task.equals("build", ignoreCase = true) ||
+                task.endsWith(":build", ignoreCase = true)
+        }
+if (file("src/play/google-services.json").exists() && isPlayTaskRequested) {
     apply(plugin = "com.google.gms.google-services")
     tasks.configureEach {
         if (name.contains("Foss", ignoreCase = true) && name.contains("GoogleServices", ignoreCase = true)) {
@@ -33,8 +41,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "BILLING_ENABLED", "false")
-        val googleWebClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: ""
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     // Reproducible F-Droid builds: omit encrypted Google dependency block
@@ -50,16 +56,18 @@ android {
         }
         create("play") {
             dimension = "distribution"
-            buildConfigField(
-                "String",
-                "FIREBASE_TENANT_ID",
-                "\"${project.findProperty("FIREBASE_TENANT_ID") ?: ""}\"",
-            )
-            buildConfigField(
-                "String",
-                "FIRESTORE_DATABASE_ID",
-                "\"${project.findProperty("FIRESTORE_DATABASE_ID") ?: "keepbill-vault"}\"",
-            )
+            val firebaseTenantId =
+                (project.findProperty("FIREBASE_TENANT_ID") as String?)
+                    ?.takeIf { it.isNotBlank() }
+                    ?: "keepbill-vault-u66kv"
+            val firestoreDatabaseId =
+                (project.findProperty("FIRESTORE_DATABASE_ID") as String?)
+                    ?.takeIf { it.isNotBlank() }
+                    ?: "keepbill-vault"
+            val googleWebClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: ""
+            buildConfigField("String", "FIREBASE_TENANT_ID", "\"$firebaseTenantId\"")
+            buildConfigField("String", "FIRESTORE_DATABASE_ID", "\"$firestoreDatabaseId\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         }
     }
 

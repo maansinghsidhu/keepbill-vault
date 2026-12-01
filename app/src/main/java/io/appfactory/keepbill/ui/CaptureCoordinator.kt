@@ -47,10 +47,16 @@ internal class CaptureCoordinator(
                 if (!enhanced.isRecycled && enhanced !== bitmap) {
                     enhanced.recycle()
                 }
+                val mergedTranscript =
+                    when {
+                        draft.ocrRawText.isBlank() -> ocr.rawText
+                        ocr.rawText.isBlank() || draft.ocrRawText.contains(ocr.rawText) -> draft.ocrRawText
+                        else -> "${draft.ocrRawText}\n[Serial Plate]\n${ocr.rawText}"
+                    }
                 draft.copy(
                     productBitmap = bitmap,
                     savedProductPath = productPath,
-                    ocrRawText = ocr.rawText,
+                    ocrRawText = mergedTranscript,
                     ocrEngineName = ocr.engineName,
                     isProcessing = false,
                 )
@@ -86,8 +92,9 @@ internal class CaptureCoordinator(
         uri: Uri,
         mimeType: String?,
     ): Bitmap? {
+        val resolvedMime = mimeType ?: runCatching { context.contentResolver.getType(uri) }.getOrNull()
         val isPdf =
-            mimeType?.contains("pdf", ignoreCase = true) == true ||
+            resolvedMime?.contains("pdf", ignoreCase = true) == true ||
                 uri.toString().lowercase().endsWith(".pdf")
         return if (isPdf) {
             ocrEngine.renderPdfFirstPage(context, uri)
@@ -107,6 +114,8 @@ internal class CaptureCoordinator(
             val rawPath = ThermalInkEnhancer.saveVaultBitmap(context, bmp, "batch_raw_$idx")
             val enhPath = ThermalInkEnhancer.saveVaultBitmap(context, enh, "batch_enh_$idx")
             val ocr = ocrEngine.recognizeBitmap(enh, null)
+            if (!enh.isRecycled && enh !== bmp) enh.recycle()
+            if (!bmp.isRecycled) bmp.recycle()
             val parsed =
                 withContext(Dispatchers.Default) {
                     StructuredReceiptParser.parseReceipt(ocr.rawText, defaultCurrency)

@@ -13,9 +13,9 @@ data class RemoteConfigSnapshot(
 )
 
 /**
- * Flavor-isolated remote backup, crash reporting, and remote config interface.
- * `foss` keeps everything 100% offline with zero Play Services or Firebase dependencies.
- * `play` optionally integrates Firebase Firestore, Crashlytics, and Remote Config.
+ * Flavor-isolated remote backup, cleanup, diagnostics, and remote config interface.
+ * `foss` keeps everything 100% offline with zero Play Services or proprietary SDK dependencies.
+ * `play` optionally integrates cloud backup, diagnostics, and remote configuration.
  */
 interface VaultRemoteServices {
     suspend fun syncVaultSnapshot(
@@ -23,6 +23,8 @@ interface VaultRemoteServices {
         backupJson: String,
         itemCount: Int,
     ): Result<VaultSyncOutcome>
+
+    suspend fun deleteUserCloudData(uid: String): Result<Unit>
 
     suspend fun fetchRemoteConfig(): RemoteConfigSnapshot
 

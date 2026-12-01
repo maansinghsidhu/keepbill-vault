@@ -220,9 +220,19 @@ object CaptureDraftMapper {
             title = parsed.suggestedTitle.ifBlank { current.title },
             purchaseDateIso = WarrantyDeadlineCalculator.formatEpochDay(purchaseDay),
             currencyCode = parsed.currencyCode,
-            subtotalText = if (parsed.subtotalMinor > 0L) MoneyFormatter.formatMinorPlain(parsed.subtotalMinor) else "",
-            taxText = if (parsed.taxMinor > 0L) MoneyFormatter.formatMinorPlain(parsed.taxMinor) else "",
-            totalText = if (parsed.totalMinor > 0L) MoneyFormatter.formatMinorPlain(parsed.totalMinor) else "",
+            subtotalText =
+            if (parsed.subtotalMinor > 0L) {
+                MoneyFormatter.formatMinorPlain(parsed.subtotalMinor)
+            } else {
+                current.subtotalText
+            },
+            taxText = if (parsed.taxMinor > 0L) MoneyFormatter.formatMinorPlain(parsed.taxMinor) else current.taxText,
+            totalText =
+            if (parsed.totalMinor > 0L) {
+                MoneyFormatter.formatMinorPlain(parsed.totalMinor)
+            } else {
+                current.totalText
+            },
             returnWindowDaysText = parsed.returnWindowDays.toString(),
             warrantyMonthsText = parsed.warrantyMonths.toString(),
             modelNumber = parsed.modelNumber.ifBlank { current.modelNumber },
@@ -240,20 +250,38 @@ object CaptureDraftMapper {
     fun applySerialPlate(
         current: CaptureDraftState,
         parsed: ParsedSerialPlateResult,
-    ): CaptureDraftState = current.copy(
-        merchant = current.merchant.ifBlank { parsed.manufacturer },
-        title = parsed.productHint.ifBlank { current.title },
-        modelNumber = parsed.modelNumber.ifBlank { current.modelNumber },
-        serialNumber = parsed.serialNumber.ifBlank { current.serialNumber },
-        sku = parsed.partOrSku.ifBlank { current.sku },
-        category = parsed.inferredCategory,
-        notes =
-        buildString {
-            if (current.notes.isNotBlank()) append(current.notes).append(" | ")
-            parsed.manufactureYear?.let { append("Mfg Year: $it") }
-        }.trim(' ', '|'),
-        parsedReceiptConfidence = parsed.confidence,
-    )
+    ): CaptureDraftState {
+        val mfgNote = parsed.manufactureYear?.let { "Mfg Year: $it" }
+        val updatedNotes =
+            when {
+                mfgNote == null -> current.notes
+                current.notes.contains(mfgNote) -> current.notes
+                current.notes.isNotBlank() -> "${current.notes} | $mfgNote"
+                else -> mfgNote
+            }
+        val plateWarrantyMonths =
+            io.appfactory.keepbill.domain.parser.ReceiptFieldExtractors
+                .extractWarrantyMonths(parsed.rawText)
+        val nextWarrantyMonthsText =
+            if (plateWarrantyMonths != null &&
+                (current.warrantyMonthsText.isBlank() || current.warrantyMonthsText == "12")
+            ) {
+                plateWarrantyMonths.toString()
+            } else {
+                current.warrantyMonthsText
+            }
+        return current.copy(
+            merchant = current.merchant.ifBlank { parsed.manufacturer },
+            title = current.title.ifBlank { parsed.productHint },
+            modelNumber = parsed.modelNumber.ifBlank { current.modelNumber },
+            serialNumber = parsed.serialNumber.ifBlank { current.serialNumber },
+            sku = parsed.partOrSku.ifBlank { current.sku },
+            category = if (current.category == ItemCategory.OTHER) parsed.inferredCategory else current.category,
+            warrantyMonthsText = nextWarrantyMonthsText,
+            notes = updatedNotes,
+            parsedReceiptConfidence = maxOf(current.parsedReceiptConfidence, parsed.confidence),
+        )
+    }
 
     fun toVaultItem(draft: CaptureDraftState): VaultItem {
         val purchaseDay =
