@@ -196,30 +196,24 @@ private fun AppRootBackHandler(
     state: KeepBillUiState,
     onAction: (KeepBillAction) -> Unit,
 ) {
-    val enabled =
-        state.activePolicyDoc != null ||
-            state.showReauthDialog ||
-            state.deleteAccountStep > 0 ||
-            state.showLogoutConfirm ||
-            state.showForgotPasswordDialog ||
-            state.showAuthScreen ||
-            state.showProSheet ||
-            state.selectedItemId != null ||
-            state.currentDestination != KeepBillDestination.VAULT
-    BackHandler(enabled = enabled) {
-        when {
-            state.activePolicyDoc != null -> onAction(KeepBillAction.OpenPolicyDocument(null))
-            state.showReauthDialog -> if (!state.isDeletingAccount) onAction(KeepBillAction.DismissReauthDialog)
-            state.deleteAccountStep > 0 ->
-                if (!state.isDeletingAccount) onAction(KeepBillAction.SetDeleteAccountStep(0))
-            state.showLogoutConfirm -> onAction(KeepBillAction.SetLogoutConfirmOpen(false))
-            state.showForgotPasswordDialog -> onAction(KeepBillAction.SetForgotPasswordOpen(false))
-            state.showAuthScreen -> onAction(KeepBillAction.DismissAuthScreen)
-            state.showProSheet -> onAction(KeepBillAction.SetShowProSheet(false))
-            state.selectedItemId != null -> onAction(KeepBillAction.SelectItem(null))
-            else -> onAction(KeepBillAction.Navigate(KeepBillDestination.VAULT))
-        }
+    val backAction = resolveBackAction(state)
+    val trapBusyDelete = state.isDeletingAccount && (state.showReauthDialog || state.deleteAccountStep > 0)
+    BackHandler(enabled = trapBusyDelete || backAction != null) {
+        backAction?.let(onAction)
     }
+}
+
+private fun resolveBackAction(state: KeepBillUiState): KeepBillAction? = when {
+    state.activePolicyDoc != null -> KeepBillAction.OpenPolicyDocument(null)
+    state.showReauthDialog -> if (state.isDeletingAccount) null else KeepBillAction.DismissReauthDialog
+    state.deleteAccountStep > 0 -> if (state.isDeletingAccount) null else KeepBillAction.SetDeleteAccountStep(0)
+    state.showLogoutConfirm -> KeepBillAction.SetLogoutConfirmOpen(false)
+    state.showForgotPasswordDialog -> KeepBillAction.SetForgotPasswordOpen(false)
+    state.showAuthScreen -> KeepBillAction.DismissAuthScreen
+    state.showProSheet -> KeepBillAction.SetShowProSheet(false)
+    state.selectedItemId != null -> KeepBillAction.SelectItem(null)
+    state.currentDestination != KeepBillDestination.VAULT -> KeepBillAction.Navigate(KeepBillDestination.VAULT)
+    else -> null
 }
 
 @Composable
