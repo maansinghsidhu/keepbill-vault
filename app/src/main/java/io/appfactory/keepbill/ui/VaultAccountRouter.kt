@@ -28,9 +28,9 @@ internal class VaultAccountRouter(
             return
         }
         when (action) {
-            is KeepBillAction.SetPreviewTier -> applyPreviewTier(action.tier)
-            KeepBillAction.RestorePurchases -> restorePurchases()
-            KeepBillAction.SyncVaultSnapshot -> syncVaultSnapshot(exportCoordinator, container, uiState)
+            is KeepBillAction.SetPreviewTier -> applyPreviewTier(container, uiState, onRefreshFiltered, action.tier)
+            KeepBillAction.RestorePurchases -> restorePurchases(container, uiState)
+            KeepBillAction.SyncVaultSnapshot -> syncVaultSnapshot(exportCoordinator, uiState)
             KeepBillAction.ClearExportCache -> clearExportCache(appContext, uiState)
             KeepBillAction.RefreshExportCacheSize ->
                 uiState.update { it.copy(exportCacheBytes = ShareFileHelper.exportCacheSizeBytes(appContext)) }
@@ -44,7 +44,7 @@ internal class VaultAccountRouter(
 
     private suspend fun handleAuthFlowAction(action: KeepBillAction): Boolean {
         when (action) {
-            is KeepBillAction.OpenAuthScreen -> openAuthScreen(action.isSignUp)
+            is KeepBillAction.OpenAuthScreen -> openAuthScreen(uiState, onPersistState, action.isSignUp)
             KeepBillAction.DismissAuthScreen -> {
                 uiState.update {
                     it.copy(
@@ -65,11 +65,18 @@ internal class VaultAccountRouter(
             }
             KeepBillAction.ClearAuthMessages ->
                 uiState.update { it.copy(authErrorMessage = null, authNoticeMessage = null) }
-            is KeepBillAction.SignIn -> handleAuthResult(container.accountAuthRepository.signIn(action.activity))
+            is KeepBillAction.SignIn ->
+                handleAuthResult(uiState, onPersistState, container.accountAuthRepository.signIn(action.activity))
             is KeepBillAction.SignInWithEmail ->
-                handleAuthResult(container.accountAuthRepository.signInWithEmail(action.email, action.password))
+                handleAuthResult(
+                    uiState,
+                    onPersistState,
+                    container.accountAuthRepository.signInWithEmail(action.email, action.password),
+                )
             is KeepBillAction.SignUpWithEmail ->
                 handleAuthResult(
+                    uiState,
+                    onPersistState,
                     container.accountAuthRepository.signUpWithEmail(action.displayName, action.email, action.password),
                 )
             is KeepBillAction.SetForgotPasswordOpen ->
@@ -105,71 +112,6 @@ internal class VaultAccountRouter(
             else -> return false
         }
         return true
-    }
-
-    private suspend fun applyPreviewTier(tier: AppTier) {
-        container.entitlementRepository.setPreviewTier(tier)
-        onRefreshFiltered()
-        val msg =
-            if (tier == AppTier.PRO) {
-                "KeepBill Pro enabled — structured vision parser & semantic search active"
-            } else {
-                "Switched to KeepBill Free"
-            }
-        uiState.update { it.copy(statusMessage = msg) }
-    }
-
-    private suspend fun restorePurchases() {
-        container.entitlementRepository.refreshEntitlements()
-        val active = container.entitlementRepository.tier.value == AppTier.PRO
-        val msg =
-            if (active) {
-                "KeepBill Pro access is active on this device."
-            } else {
-                "No active Play Store purchase found on this account."
-            }
-        uiState.update { it.withStatus(msg) }
-    }
-
-    private fun openAuthScreen(isSignUp: Boolean) {
-        uiState.update {
-            it.copy(
-                showAuthScreen = true,
-                authIsSignUp = isSignUp,
-                isAuthBusy = false,
-                authErrorMessage = null,
-                authNoticeMessage = null,
-                showForgotPasswordDialog = false,
-            )
-        }
-        onPersistState(false)
-    }
-
-    private fun handleAuthResult(result: Result<AccountState.SignedIn>) {
-        result.fold(
-            onSuccess = { signedIn ->
-                uiState.update {
-                    it
-                        .copy(
-                            showAuthScreen = false,
-                            isAuthBusy = false,
-                            authErrorMessage = null,
-                            authNoticeMessage = null,
-                        ).withStatus("Signed in as ${signedIn.displayName}")
-                }
-                onPersistState(false)
-            },
-            onFailure = { err ->
-                val reason = (err as? AuthFlowException)?.reason
-                val friendly =
-                    if (reason == AuthFailureReason.CANCELLED) {
-                        null
-                    } else {
-                        err.message ?: "Could not sign in right now. Please try again."
-                    }
-                uiState.update { it.copy(isAuthBusy = false, authErrorMessage = friendly) }
-            },
-        )
     }
 
     private suspend fun sendPasswordReset(email: String) {
@@ -287,9 +229,89 @@ private suspend fun applyPreferenceAction(
     return true
 }
 
+private suspend fun applyPreviewTier(
+    container: AppContainer,
+    uiState: MutableStateFlow<KeepBillUiState>,
+    onRefreshFiltered: () -> Unit,
+    tier: AppTier,
+) {
+    container.entitlementRepository.setPreviewTier(tier)
+    onRefreshFiltered()
+    val msg =
+        if (tier == AppTier.PRO) {
+            "KeepBill Pro enabled — structured vision parser & semantic search active"
+        } else {
+            "Switched to KeepBill Free"
+        }
+    uiState.update { it.copy(statusMessage = msg) }
+}
+
+private suspend fun restorePurchases(
+    container: AppContainer,
+    uiState: MutableStateFlow<KeepBillUiState>,
+) {
+    container.entitlementRepository.refreshEntitlements()
+    val active = container.entitlementRepository.tier.value == AppTier.PRO
+    val msg =
+        if (active) {
+            "KeepBill Pro access is active on this device."
+        } else {
+            "No active Play Store purchase found on this account."
+        }
+    uiState.update { it.withStatus(msg) }
+}
+
+private fun openAuthScreen(
+    uiState: MutableStateFlow<KeepBillUiState>,
+    onPersistState: (Boolean) -> Unit,
+    isSignUp: Boolean,
+) {
+    uiState.update {
+        it.copy(
+            showAuthScreen = true,
+            authIsSignUp = isSignUp,
+            isAuthBusy = false,
+            authErrorMessage = null,
+            authNoticeMessage = null,
+            showForgotPasswordDialog = false,
+        )
+    }
+    onPersistState(false)
+}
+
+private fun handleAuthResult(
+    uiState: MutableStateFlow<KeepBillUiState>,
+    onPersistState: (Boolean) -> Unit,
+    result: Result<AccountState.SignedIn>,
+) {
+    result.fold(
+        onSuccess = { signedIn ->
+            uiState.update {
+                it
+                    .copy(
+                        showAuthScreen = false,
+                        isAuthBusy = false,
+                        authErrorMessage = null,
+                        authNoticeMessage = null,
+                    ).withStatus("Signed in as ${signedIn.displayName}")
+            }
+            onPersistState(false)
+        },
+        onFailure = { err ->
+            val reason = (err as? AuthFlowException)?.reason
+            val friendly =
+                if (reason == AuthFailureReason.CANCELLED) {
+                    null
+                } else {
+                    err.message ?: "Could not sign in right now. Please try again."
+                }
+            uiState.update { it.copy(isAuthBusy = false, authErrorMessage = friendly) }
+        },
+    )
+}
+
 private suspend fun syncVaultSnapshot(
     exportCoordinator: VaultExportCoordinator,
-    container: AppContainer,
     uiState: MutableStateFlow<KeepBillUiState>,
 ) {
     val s = uiState.value

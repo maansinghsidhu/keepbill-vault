@@ -67,23 +67,17 @@ internal class VaultActionRouter(
             is KeepBillAction.AttachProductPhotoUri ->
                 launchSafe("Attach product photo", true) {
                     attachProductPhotoFromUri(
-                        appContext = appContext,
+                        deps = VaultActionDeps(appContext, container.vaultRepository, uiState, onPersistState),
                         captureCoordinator = captureCoordinator,
-                        vaultRepository = container.vaultRepository,
-                        uiState = uiState,
                         uri = action.uri,
-                        onPersistState = onPersistState,
                     )
                 }
             is KeepBillAction.AttachProductBitmap ->
                 launchSafe("Attach product photo", true) {
                     saveProductBitmap(
-                        appContext = appContext,
-                        vaultRepository = container.vaultRepository,
-                        uiState = uiState,
+                        deps = VaultActionDeps(appContext, container.vaultRepository, uiState, onPersistState),
                         bitmap = action.bitmap,
                         statusText = "Product / serial photo attached for Claim Packet PDF",
-                        onPersistState = onPersistState,
                     )
                 }
             is KeepBillAction.SaveDraft -> saveDraft(action.splitMultiItems)

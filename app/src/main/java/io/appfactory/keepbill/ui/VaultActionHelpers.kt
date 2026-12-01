@@ -16,6 +16,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
+internal data class VaultActionDeps(
+    val appContext: Context,
+    val vaultRepository: VaultRepository,
+    val uiState: MutableStateFlow<KeepBillUiState>,
+    val onPersistState: (Boolean) -> Unit,
+)
+
 internal suspend fun loadDemoSampleBitmap(
     captureCoordinator: CaptureCoordinator,
     uiState: MutableStateFlow<KeepBillUiState>,
@@ -33,17 +40,14 @@ internal suspend fun loadDemoSampleBitmap(
 }
 
 internal suspend fun attachProductPhotoFromUri(
-    appContext: Context,
+    deps: VaultActionDeps,
     captureCoordinator: CaptureCoordinator,
-    vaultRepository: VaultRepository,
-    uiState: MutableStateFlow<KeepBillUiState>,
     uri: Uri,
-    onPersistState: (Boolean) -> Unit,
 ) {
-    uiState.update { it.copy(captureDraft = it.captureDraft.copy(isProcessing = true)) }
+    deps.uiState.update { it.copy(captureDraft = it.captureDraft.copy(isProcessing = true)) }
     val decoded = captureCoordinator.decodeUriToBitmap(uri, "image/*")
     if (decoded == null) {
-        uiState.update {
+        deps.uiState.update {
             it
                 .copy(captureDraft = it.captureDraft.copy(isProcessing = false))
                 .withStatus("Could not decode selected product image")
@@ -51,26 +55,20 @@ internal suspend fun attachProductPhotoFromUri(
         return
     }
     saveProductBitmap(
-        appContext = appContext,
-        vaultRepository = vaultRepository,
-        uiState = uiState,
+        deps = deps,
         bitmap = decoded,
         statusText = "Product / serial photo attached",
-        onPersistState = onPersistState,
     )
 }
 
 internal suspend fun saveProductBitmap(
-    appContext: Context,
-    vaultRepository: VaultRepository,
-    uiState: MutableStateFlow<KeepBillUiState>,
+    deps: VaultActionDeps,
     bitmap: Bitmap,
     statusText: String,
-    onPersistState: (Boolean) -> Unit,
 ) {
-    val oldPath = uiState.value.captureDraft.savedProductPath
-    val savedPath = ThermalInkEnhancer.saveVaultBitmap(appContext, bitmap, "product")
-    uiState.update {
+    val oldPath = deps.uiState.value.captureDraft.savedProductPath
+    val savedPath = ThermalInkEnhancer.saveVaultBitmap(deps.appContext, bitmap, "product")
+    deps.uiState.update {
         val nextDraft =
             it.captureDraft.copy(
                 isProcessing = false,
@@ -80,9 +78,9 @@ internal suspend fun saveProductBitmap(
         it.copy(captureDraft = nextDraft).withStatus(statusText)
     }
     if (oldPath != null && oldPath != savedPath) {
-        vaultRepository.pruneOrphanedMediaPaths(listOf(oldPath))
+        deps.vaultRepository.pruneOrphanedMediaPaths(listOf(oldPath))
     }
-    onPersistState(false)
+    deps.onPersistState(false)
 }
 
 internal fun triggerLocalRadarAlert(
