@@ -14,6 +14,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -56,8 +57,7 @@ class AppRootUiTest {
 
     private val signInMatcher: SemanticsMatcher =
         hasText("Enable Local FOSS Profile") or
-            hasText("Sign In (Google OAuth Preview)") or
-            hasText("Sign In With Google")
+            hasText("Sign In / Create Account")
 
     @Before
     fun setUp() {
@@ -214,8 +214,13 @@ class AppRootUiTest {
 
         composeRule.onNodeWithText("Settings").performClick()
         composeRule.waitForText("Vault Settings")
+        composeRule.scrollLazyColumnTo("Developer & Preview Options")
+        composeRule.onNodeWithText("Developer & Preview Options").performClick()
+        composeRule.waitForText("Pro Preview")
+        composeRule.scrollLazyColumnTo("Pro Preview")
         composeRule.onNodeWithText("Pro Preview").performClick()
-        composeRule.waitForText("PRO UNLOCKED")
+        composeRule.scrollLazyColumnTo("KEEPBILL PRO")
+        composeRule.onNodeWithText("KEEPBILL PRO").assertIsDisplayed()
 
         composeRule.onNodeWithText("Snap").performClick()
         composeRule.waitForText("Snap & Extract")
@@ -290,9 +295,14 @@ class AppRootUiTest {
 
         composeRule.onNodeWithText("Settings").performClick()
         composeRule.waitForText("Vault Settings")
+        composeRule.scrollLazyColumnTo("Developer & Preview Options")
+        composeRule.onNodeWithText("Developer & Preview Options").performClick()
+        composeRule.waitForText("Pro Preview")
+        composeRule.scrollLazyColumnTo("Pro Preview")
         composeRule.onNodeWithText("Pro Preview").performClick()
-        composeRule.waitForText("PRO UNLOCKED")
-        composeRule.scrollLazyColumnTo("Theme, Currency & Alerts")
+        composeRule.scrollLazyColumnTo("KEEPBILL PRO")
+        composeRule.onNodeWithText("KEEPBILL PRO").assertIsDisplayed()
+        composeRule.scrollLazyColumnTo("App Preferences")
         composeRule.onNodeWithText("Vault Obsidian").performScrollTo().performClick()
         composeRule.onNodeWithText("EUR").performScrollTo().performClick()
 
@@ -308,14 +318,7 @@ class AppRootUiTest {
         composeRule.waitUntilWithIdle(5_000L) { !viewModel.uiState.value.settings.alerts30dEnabled }
         composeRule.onNode(alert30Switch).assertIsOff()
 
-        composeRule.scrollLazyColumnTo("Optional Account & Vault Sync")
-        composeRule.scrollLazyColumnTo(signInMatcher)
-        composeRule.onNode(signInMatcher).performClick()
-        composeRule.waitForText("Sync Snapshot")
-        composeRule.onNodeWithText("Sync Snapshot").performClick()
-        composeRule.waitForText("Last sync:", substring = true)
-        composeRule.onNodeWithText("Sign Out").performClick()
-        composeRule.waitForNode(signInMatcher)
+        exerciseSettingsAccountSyncAndLogout()
 
         composeRule.onNodeWithText("Claims & Tax").performClick()
         composeRule.waitForText("Claims, Radar & Tax")
@@ -369,6 +372,31 @@ class AppRootUiTest {
                 ),
             )
         }
+    }
+
+    private fun exerciseSettingsAccountSyncAndLogout() {
+        val accountHeader = hasText("Local Profile & Snapshots") or hasText("Account & Cloud Sync")
+        composeRule.scrollLazyColumnTo(accountHeader)
+        composeRule.scrollLazyColumnTo(signInMatcher)
+        composeRule.onNode(signInMatcher).performClick()
+
+        val postSignInAction = hasText("Save Snapshot") or hasText("Continue with Google")
+        composeRule.waitForNode(postSignInAction)
+        if (composeRule.onAllNodesWithText("Continue with Google").fetchSemanticsNodes().isNotEmpty()) {
+            composeRule.onNodeWithText("Continue with Google").performScrollTo().performClick()
+        }
+
+        val syncAction = hasText("Save Snapshot") or hasText("Sync Now")
+        composeRule.waitForNode(syncAction)
+        composeRule.scrollLazyColumnTo(syncAction)
+        composeRule.onNode(syncAction).performClick()
+        composeRule.waitForText("Last sync:", substring = true)
+
+        composeRule.scrollLazyColumnTo("Log Out")
+        composeRule.onNodeWithText("Log Out").performClick()
+        composeRule.waitForText("Log Out of Cloud Sync?")
+        composeRule.onAllNodesWithText("Log Out").onLast().performClick()
+        composeRule.waitForNode(signInMatcher)
     }
 
     private fun launchApp(widthSizeClass: WindowWidthSizeClass = WindowWidthSizeClass.Compact) {

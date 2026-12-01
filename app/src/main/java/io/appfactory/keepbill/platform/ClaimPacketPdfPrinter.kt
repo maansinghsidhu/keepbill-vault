@@ -116,6 +116,7 @@ object ClaimPacketPdfPrinter {
             }
 
             val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+            ShareFileHelper.pruneOldExports(dir)
             val safeName = item.title.lowercase(Locale.US).replace(Regex("""[^a-z0-9]+"""), "-").take(28)
             val outFile = File(dir, "keepbill-claim-$safeName-${System.currentTimeMillis()}.pdf")
             FileOutputStream(outFile).use { doc.writeTo(it) }
@@ -139,6 +140,7 @@ object ClaimPacketPdfPrinter {
                 drawTaxPage(doc, bundle, chunk, (pageIdx + 1) to chunks.size, paints)
             }
             val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+            ShareFileHelper.pruneOldExports(dir)
             val outFile = File(dir, "keepbill-tax-${bundle.taxYear}-${System.currentTimeMillis()}.pdf")
             FileOutputStream(outFile).use { doc.writeTo(it) }
             outFile
@@ -311,16 +313,25 @@ object ClaimPacketPdfPrinter {
         path: String?,
         maxDim: Int,
     ): Bitmap? {
-        val file = if (path.isNullOrBlank()) null else File(path)
-        return if (file == null || !file.exists()) {
-            null
-        } else {
-            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.absolutePath, opts)
-            val largest = maxOf(opts.outWidth, opts.outHeight)
-            var sample = 1
-            while (largest / sample > maxDim) sample *= 2
-            BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
-        }
+        val file =
+            path
+                ?.takeIf { it.isNotBlank() }
+                ?.let(::File)
+                ?.takeIf { it.exists() && it.isFile }
+                ?: return null
+        return runCatching { decodeDownsampledBitmap(file, maxDim) }.getOrNull()
+    }
+
+    private fun decodeDownsampledBitmap(
+        file: File,
+        maxDim: Int,
+    ): Bitmap? {
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, opts)
+        val largest = maxOf(opts.outWidth, opts.outHeight)
+        if (largest <= 0) return null
+        var sample = 1
+        while (largest / sample > maxDim) sample *= 2
+        return BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 }

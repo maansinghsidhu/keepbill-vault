@@ -10,6 +10,7 @@ import io.appfactory.keepbill.domain.model.ThemeMode
 import io.appfactory.keepbill.domain.model.VaultItem
 import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.ui.screens.capture.CaptureDraftState
+import io.appfactory.keepbill.ui.screens.vault.PolicyDocumentType
 
 sealed interface KeepBillAction {
     data class Navigate(val destination: KeepBillDestination) : KeepBillAction
@@ -99,11 +100,54 @@ sealed interface KeepBillAction {
 
     data class SetPreviewTier(val tier: AppTier) : KeepBillAction
 
+    data object RestorePurchases : KeepBillAction
+
+    data class OpenAuthScreen(val isSignUp: Boolean = false) : KeepBillAction
+
+    data object DismissAuthScreen : KeepBillAction
+
+    data class SetAuthMode(val isSignUp: Boolean) : KeepBillAction
+
+    data object ClearAuthMessages : KeepBillAction
+
     data class SignIn(val activity: Activity?) : KeepBillAction
+
+    data class SignInWithEmail(
+        val email: String,
+        val password: String,
+    ) : KeepBillAction
+
+    data class SignUpWithEmail(
+        val displayName: String,
+        val email: String,
+        val password: String,
+    ) : KeepBillAction
+
+    data class SetForgotPasswordOpen(val open: Boolean) : KeepBillAction
+
+    data class SendPasswordReset(val email: String) : KeepBillAction
+
+    data class SetLogoutConfirmOpen(val open: Boolean) : KeepBillAction
 
     data object SignOut : KeepBillAction
 
+    data class SetDeleteAccountStep(val step: Int) : KeepBillAction
+
+    data object ConfirmDeleteAccount : KeepBillAction
+
+    data class ReauthenticateGoogleAndDelete(val activity: Activity?) : KeepBillAction
+
+    data class ReauthenticatePasswordAndDelete(val password: String) : KeepBillAction
+
+    data object DismissReauthDialog : KeepBillAction
+
     data object SyncVaultSnapshot : KeepBillAction
+
+    data object ClearExportCache : KeepBillAction
+
+    data object RefreshExportCacheSize : KeepBillAction
+
+    data class OpenPolicyDocument(val doc: PolicyDocumentType?) : KeepBillAction
 
     data class SetThemeMode(val mode: ThemeMode) : KeepBillAction
 

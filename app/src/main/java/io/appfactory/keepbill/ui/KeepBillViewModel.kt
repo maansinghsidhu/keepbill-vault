@@ -13,6 +13,7 @@ import io.appfactory.keepbill.domain.model.VaultSettings
 import io.appfactory.keepbill.platform.AccountState
 import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.platform.EntitlementSource
+import io.appfactory.keepbill.platform.ShareFileHelper
 import io.appfactory.keepbill.platform.WarrantyAlertWorker
 import io.appfactory.keepbill.ui.screens.vault.KeepBillUiState
 import kotlinx.coroutines.CancellationException
@@ -81,8 +82,17 @@ class KeepBillViewModel(
                     null
                 }
             val mergedInitial =
-                if (sidecar != null && _uiState.value.captureDraft == initialSnapshot) {
-                    sidecar
+                if (sidecar != null) {
+                    val curDraft = _uiState.value.captureDraft
+                    if (curDraft == initialSnapshot) {
+                        sidecar
+                    } else {
+                        curDraft.copy(
+                            ocrRawText = curDraft.ocrRawText.ifBlank { sidecar.ocrRawText },
+                            detectedLines = curDraft.detectedLines.ifEmpty { sidecar.detectedLines },
+                            batchQueue = curDraft.batchQueue.ifEmpty { sidecar.batchQueue },
+                        )
+                    }
                 } else {
                     initialSnapshot
                 }
@@ -109,8 +119,12 @@ class KeepBillViewModel(
                 }
             }
             val rc = runCatching { container.remoteServices.fetchRemoteConfig() }.getOrNull()
-            if (rc != null) {
-                _uiState.update { it.copy(remoteConfig = rc) }
+            val cacheBytes = ShareFileHelper.exportCacheSizeBytes(appContext)
+            _uiState.update { cur ->
+                cur.copy(
+                    remoteConfig = rc ?: cur.remoteConfig,
+                    exportCacheBytes = cacheBytes,
+                )
             }
         }
     }
@@ -184,8 +198,14 @@ class KeepBillViewModel(
     fun onAction(action: KeepBillAction) {
         when (action) {
             is KeepBillAction.Navigate -> {
-                _uiState.update { it.copy(currentDestination = action.destination) }
-                VaultSavedStateBinder.persist(savedStateHandle, _uiState.value)
+                _uiState.update {
+                    it.copy(
+                        currentDestination = action.destination,
+                        showAuthScreen = false,
+                        showProSheet = false,
+                    )
+                }
+                persistDraftAndHandle(debounced = false)
             }
             is KeepBillAction.LaunchMode -> applyLaunchMode(action.mode)
             is KeepBillAction.SetSearchQuery,
@@ -289,22 +309,33 @@ class KeepBillViewModel(
                 "snap_receipt" ->
                     _uiState.value.copy(
                         currentDestination = KeepBillDestination.CAPTURE,
+                        selectedItemId = null,
+                        showAuthScreen = false,
+                        showProSheet = false,
                         captureDraft = _uiState.value.captureDraft.copy(captureMode = CaptureMode.RECEIPT),
                     )
                 "scan_serial" ->
                     _uiState.value.copy(
                         currentDestination = KeepBillDestination.CAPTURE,
+                        selectedItemId = null,
+                        showAuthScreen = false,
+                        showProSheet = false,
                         captureDraft = _uiState.value.captureDraft.copy(captureMode = CaptureMode.SERIAL_PLATE),
                     )
                 "expiry_radar" ->
                     _uiState.value.copy(
                         currentDestination = KeepBillDestination.VAULT,
+                        selectedItemId = null,
+                        searchQuery = "",
+                        activeCategoryFilter = null,
+                        showAuthScreen = false,
+                        showProSheet = false,
                         activeFilterChip = VaultFilterChip.EXPIRING_SOON,
                     )
                 else -> _uiState.value
             }
         _uiState.value = next
-        VaultSavedStateBinder.persist(savedStateHandle, next)
+        persistDraftAndHandle(debounced = false)
         refreshFilteredItems()
     }
 

@@ -180,15 +180,11 @@ class VaultRepository(
         KeepBillWidgetUpdater.refreshAll(context)
     }
 
-    suspend fun pruneOrphanedMediaFor(item: VaultItem) = withContext(Dispatchers.IO) {
+    suspend fun pruneOrphanedMediaPaths(candidatePaths: List<String>) = withContext(Dispatchers.IO) {
+        if (candidatePaths.isEmpty()) return@withContext
         deleteOrphanedMediaForPaths(
             filesDir = context.filesDir,
-            candidatePaths =
-            listOfNotNull(
-                item.receiptImagePath,
-                item.enhancedReceiptImagePath,
-                item.productImagePath,
-            ),
+            candidatePaths = candidatePaths,
             remaining = dao.getAllWithLinesSync(),
         )
     }
@@ -251,6 +247,16 @@ class VaultRepository(
         }
         return savedId
     }
+}
+
+internal suspend fun VaultRepository.pruneOrphanedMediaFor(item: VaultItem) {
+    pruneOrphanedMediaPaths(
+        listOfNotNull(
+            item.receiptImagePath,
+            item.enhancedReceiptImagePath,
+            item.productImagePath,
+        ),
+    )
 }
 
 private suspend fun rebuildFtsIndex(

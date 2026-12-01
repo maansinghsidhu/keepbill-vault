@@ -7,6 +7,7 @@ import io.appfactory.keepbill.ui.screens.capture.CaptureDraftMapper
 import io.appfactory.keepbill.ui.screens.capture.CaptureDraftState
 import io.appfactory.keepbill.ui.screens.capture.PersistableCaptureDraft
 import io.appfactory.keepbill.ui.screens.vault.KeepBillUiState
+import io.appfactory.keepbill.ui.screens.vault.PolicyDocumentType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -22,6 +23,12 @@ internal object VaultSavedStateBinder {
     private const val KEY_CATEGORY = "kb_category"
     private const val KEY_TAX_YEAR = "kb_tax_year"
     private const val KEY_SHOW_PRO = "kb_show_pro"
+    private const val KEY_SHOW_AUTH = "kb_show_auth"
+    private const val KEY_AUTH_SIGNUP = "kb_auth_signup"
+    private const val KEY_LOGOUT_CONFIRM = "kb_logout_confirm"
+    private const val KEY_DELETE_STEP = "kb_delete_step"
+    private const val KEY_REAUTH_DIALOG = "kb_reauth_dialog"
+    private const val KEY_POLICY_DOC = "kb_policy_doc"
     private const val KEY_DRAFT_JSON = "kb_draft_json"
     private const val MAX_BINDER_DRAFT_CHARS = 16_384
     private const val SIDECAR_FILENAME = "keepbill_draft_sidecar.json"
@@ -32,26 +39,11 @@ internal object VaultSavedStateBinder {
         handle: SavedStateHandle,
         base: KeepBillUiState,
     ): KeepBillUiState {
-        val dest =
-            handle
-                .get<String>(KEY_DEST)
-                ?.let { runCatching { KeepBillDestination.valueOf(it) }.getOrNull() }
-                ?: base.currentDestination
-        val chip =
-            handle
-                .get<String>(KEY_FILTER_CHIP)
-                ?.let { runCatching { VaultFilterChip.valueOf(it) }.getOrNull() }
-                ?: base.activeFilterChip
-        val cat =
-            handle
-                .get<String>(KEY_CATEGORY)
-                ?.let { runCatching { ItemCategory.valueOf(it) }.getOrNull() }
-        val draft =
-            handle
-                .get<String>(KEY_DRAFT_JSON)
-                ?.let { raw -> runCatching { json.decodeFromString<PersistableCaptureDraft>(raw) }.getOrNull() }
-                ?.let { CaptureDraftMapper.fromPersistable(it) }
-                ?: base.captureDraft
+        val dest = handle.readEnum<KeepBillDestination>(KEY_DEST) ?: base.currentDestination
+        val chip = handle.readEnum<VaultFilterChip>(KEY_FILTER_CHIP) ?: base.activeFilterChip
+        val cat = handle.readEnum<ItemCategory>(KEY_CATEGORY)
+        val policyDoc = handle.readEnum<PolicyDocumentType>(KEY_POLICY_DOC)
+        val draft = restoreDraftFromHandle(handle) ?: base.captureDraft
 
         return base.copy(
             currentDestination = dest,
@@ -62,8 +54,26 @@ internal object VaultSavedStateBinder {
             activeCategoryFilter = cat,
             taxYearFilter = handle.get<Int>(KEY_TAX_YEAR) ?: base.taxYearFilter,
             showProSheet = handle.get<Boolean>(KEY_SHOW_PRO) ?: base.showProSheet,
+            showAuthScreen = handle.get<Boolean>(KEY_SHOW_AUTH) ?: base.showAuthScreen,
+            authIsSignUp = handle.get<Boolean>(KEY_AUTH_SIGNUP) ?: base.authIsSignUp,
+            showLogoutConfirm = handle.get<Boolean>(KEY_LOGOUT_CONFIRM) ?: base.showLogoutConfirm,
+            deleteAccountStep = handle.get<Int>(KEY_DELETE_STEP) ?: base.deleteAccountStep,
+            showReauthDialog = handle.get<Boolean>(KEY_REAUTH_DIALOG) ?: base.showReauthDialog,
+            activePolicyDoc = policyDoc,
             captureDraft = draft,
         )
+    }
+
+    private inline fun <reified E : Enum<E>> SavedStateHandle.readEnum(key: String): E? {
+        val name = get<String>(key) ?: return null
+        return runCatching { enumValueOf<E>(name) }.getOrNull()
+    }
+
+    private fun restoreDraftFromHandle(handle: SavedStateHandle): CaptureDraftState? {
+        val raw = handle.get<String>(KEY_DRAFT_JSON) ?: return null
+        return runCatching { json.decodeFromString<PersistableCaptureDraft>(raw) }
+            .getOrNull()
+            ?.let(CaptureDraftMapper::fromPersistable)
     }
 
     fun persist(
@@ -78,6 +88,12 @@ internal object VaultSavedStateBinder {
         handle[KEY_CATEGORY] = state.activeCategoryFilter?.name
         handle[KEY_TAX_YEAR] = state.taxYearFilter
         handle[KEY_SHOW_PRO] = state.showProSheet
+        handle[KEY_SHOW_AUTH] = state.showAuthScreen
+        handle[KEY_AUTH_SIGNUP] = state.authIsSignUp
+        handle[KEY_LOGOUT_CONFIRM] = state.showLogoutConfirm
+        handle[KEY_DELETE_STEP] = state.deleteAccountStep
+        handle[KEY_REAUTH_DIALOG] = state.showReauthDialog
+        handle[KEY_POLICY_DOC] = state.activePolicyDoc?.name
         val compact = CaptureDraftMapper.toPersistable(state.captureDraft, boundedForBinder = true)
         val encoded =
             runCatching { json.encodeToString(compact) }.getOrNull()?.let { raw ->

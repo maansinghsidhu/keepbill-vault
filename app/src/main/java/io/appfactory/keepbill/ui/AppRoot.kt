@@ -10,7 +10,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -38,20 +42,25 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.keepbill.domain.model.ThemeMode
-import io.appfactory.keepbill.ui.components.ProPreviewSheet
 import io.appfactory.keepbill.ui.screens.capture.CaptureScreen
 import io.appfactory.keepbill.ui.screens.claims.ClaimsTaxScreen
+import io.appfactory.keepbill.ui.screens.settings.AuthScreen
+import io.appfactory.keepbill.ui.screens.settings.SettingsAccountAndPolicyDialogs
 import io.appfactory.keepbill.ui.screens.settings.SettingsScreen
+import io.appfactory.keepbill.ui.screens.settings.SubscriptionScreen
 import io.appfactory.keepbill.ui.screens.vault.KeepBillUiState
 import io.appfactory.keepbill.ui.screens.vault.VaultScreen
 import io.appfactory.keepbill.ui.theme.AppFactoryTheme
+import kotlinx.coroutines.CancellationException
 
 @Composable
 fun KeepBillApp(
@@ -98,6 +107,7 @@ fun AppRoot(
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val saveableStateHolder = rememberSaveableStateHolder()
     val useRail = widthSizeClass != WindowWidthSizeClass.Compact
 
     UndoDeleteSnackbarEffect(
@@ -106,70 +116,104 @@ fun AppRoot(
         onAction = onAction,
     )
 
-    BackHandler(enabled = state.selectedItemId != null || state.currentDestination != KeepBillDestination.VAULT) {
-        if (state.selectedItemId != null) {
-            onAction(KeepBillAction.SelectItem(null))
-        } else {
-            onAction(KeepBillAction.Navigate(KeepBillDestination.VAULT))
-        }
-    }
+    AppRootBackHandler(state = state, onAction = onAction)
 
     Box(modifier = modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = {},
-            floatingActionButton = {
-                if (state.currentDestination == KeepBillDestination.VAULT) {
-                    FloatingActionButton(
-                        onClick = { onAction(KeepBillAction.Navigate(KeepBillDestination.CAPTURE)) },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ) {
-                        Icon(Icons.Outlined.DocumentScanner, contentDescription = "Quick Snap Receipt")
-                    }
+        when {
+            state.showAuthScreen -> AuthScreen(state = state, onAction = onAction)
+            state.showProSheet -> SubscriptionScreen(state = state, onAction = onAction)
+            else ->
+                saveableStateHolder.SaveableStateProvider("main_scaffold") {
+                    MainAppScaffold(
+                        state = state,
+                        useRail = useRail,
+                        onAction = onAction,
+                    )
                 }
-            },
-            bottomBar = {
-                if (!useRail) {
-                    KeepBillBottomBar(current = state.currentDestination, onNavigate = {
-                        onAction(KeepBillAction.Navigate(it))
-                    })
-                }
-            },
-        ) { innerPadding ->
-            Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                if (useRail) {
-                    KeepBillNavRail(current = state.currentDestination, onNavigate = {
-                        onAction(KeepBillAction.Navigate(it))
-                    })
-                }
-                Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                    KeepBillContentPane(state = state, useRail = useRail, onAction = onAction)
-                }
-            }
         }
 
-        // Top-aligned status banner keeps bottom Capture/Vault CTAs clear of transient feedback.
+        // Top-aligned status banner keeps bottom Capture/Vault CTAs clear of transient feedback,
+        // while staying below top app bars on Auth and Subscription screens so Back stays clickable.
+        val snackbarTopPadding = if (state.showAuthScreen || state.showProSheet) 64.dp else 8.dp
         SnackbarHost(
             hostState = snackbarHostState,
             modifier =
             Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(start = 16.dp, top = snackbarTopPadding, end = 16.dp, bottom = 8.dp)
                 .widthIn(max = 560.dp),
         )
-    }
 
-    if (state.showProSheet) {
-        ProPreviewSheet(
-            currentTier = state.tier,
-            isBillingLive = state.isBillingLive,
-            onToggleTier = { next -> onAction(KeepBillAction.SetPreviewTier(next)) },
-            onDismiss = { onAction(KeepBillAction.SetShowProSheet(false)) },
-        )
+        SettingsAccountAndPolicyDialogs(state = state, onAction = onAction)
     }
+}
+
+@Composable
+private fun MainAppScaffold(
+    state: KeepBillUiState,
+    useRail: Boolean,
+    onAction: (KeepBillAction) -> Unit,
+) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
+        snackbarHost = {},
+        floatingActionButton = {
+            if (state.currentDestination == KeepBillDestination.VAULT) {
+                FloatingActionButton(
+                    onClick = { onAction(KeepBillAction.Navigate(KeepBillDestination.CAPTURE)) },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
+                    Icon(Icons.Outlined.DocumentScanner, contentDescription = "Quick Snap Receipt")
+                }
+            }
+        },
+        bottomBar = {
+            if (!useRail) {
+                KeepBillBottomBar(current = state.currentDestination, onNavigate = {
+                    onAction(KeepBillAction.Navigate(it))
+                })
+            }
+        },
+    ) { innerPadding ->
+        Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            if (useRail) {
+                KeepBillNavRail(current = state.currentDestination, onNavigate = {
+                    onAction(KeepBillAction.Navigate(it))
+                })
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                KeepBillContentPane(state = state, useRail = useRail, onAction = onAction)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppRootBackHandler(
+    state: KeepBillUiState,
+    onAction: (KeepBillAction) -> Unit,
+) {
+    val backAction = resolveBackAction(state)
+    val trapBusyDelete = state.isDeletingAccount && (state.showReauthDialog || state.deleteAccountStep > 0)
+    BackHandler(enabled = trapBusyDelete || backAction != null) {
+        backAction?.let(onAction)
+    }
+}
+
+private fun resolveBackAction(state: KeepBillUiState): KeepBillAction? = when {
+    state.activePolicyDoc != null -> KeepBillAction.OpenPolicyDocument(null)
+    state.showReauthDialog -> if (state.isDeletingAccount) null else KeepBillAction.DismissReauthDialog
+    state.deleteAccountStep > 0 -> if (state.isDeletingAccount) null else KeepBillAction.SetDeleteAccountStep(0)
+    state.showLogoutConfirm -> KeepBillAction.SetLogoutConfirmOpen(false)
+    state.showForgotPasswordDialog -> KeepBillAction.SetForgotPasswordOpen(false)
+    state.showAuthScreen -> KeepBillAction.DismissAuthScreen
+    state.showProSheet -> KeepBillAction.SetShowProSheet(false)
+    state.selectedItemId != null -> KeepBillAction.SelectItem(null)
+    state.currentDestination != KeepBillDestination.VAULT -> KeepBillAction.Navigate(KeepBillDestination.VAULT)
+    else -> null
 }
 
 @Composable
@@ -182,16 +226,23 @@ private fun UndoDeleteSnackbarEffect(
         val msg = state.statusMessage
         if (!msg.isNullOrBlank()) {
             val isUndoableDelete = state.lastDeletedItem != null
-            val result =
-                snackbarHostState.showSnackbar(
-                    message = msg,
-                    actionLabel = if (isUndoableDelete) "Undo" else null,
-                )
-            onAction(KeepBillAction.DismissStatus)
-            if (result == SnackbarResult.ActionPerformed && isUndoableDelete) {
-                onAction(KeepBillAction.RestoreDeletedItem)
-            } else if (isUndoableDelete) {
-                onAction(KeepBillAction.DismissUndoDelete)
+            try {
+                val result =
+                    snackbarHostState.showSnackbar(
+                        message = msg,
+                        actionLabel = if (isUndoableDelete) "Undo" else null,
+                    )
+                onAction(KeepBillAction.DismissStatus)
+                if (result == SnackbarResult.ActionPerformed && isUndoableDelete) {
+                    onAction(KeepBillAction.RestoreDeletedItem)
+                } else if (isUndoableDelete) {
+                    onAction(KeepBillAction.DismissUndoDelete)
+                }
+            } catch (cancelled: CancellationException) {
+                if (isUndoableDelete) {
+                    onAction(KeepBillAction.DismissUndoDelete)
+                }
+                throw cancelled
             }
         }
     }
@@ -202,13 +253,15 @@ private fun KeepBillBottomBar(
     current: KeepBillDestination,
     onNavigate: (KeepBillDestination) -> Unit,
 ) {
-    NavigationBar {
+    NavigationBar(
+        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+    ) {
         KeepBillDestination.entries.forEach { dest ->
             NavigationBarItem(
                 selected = current == dest,
                 onClick = { onNavigate(dest) },
                 icon = { Icon(iconForDestination(dest), contentDescription = dest.label) },
-                label = { Text(dest.label) },
+                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -225,7 +278,7 @@ private fun KeepBillNavRail(
                 selected = current == dest,
                 onClick = { onNavigate(dest) },
                 icon = { Icon(iconForDestination(dest), contentDescription = dest.label) },
-                label = { Text(dest.label) },
+                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

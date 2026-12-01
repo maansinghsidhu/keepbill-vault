@@ -5,7 +5,7 @@
 [![Google Play](https://img.shields.io/badge/Google%20Play-KeepBill-0F4C5C?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.appfactory.keepbill)
 [![F-Droid](https://img.shields.io/badge/F--Droid-KeepBill-1976D2?logo=fdroid&logoColor=white)](https://f-droid.org/packages/io.appfactory.keepbill/)
 [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-KeepBill-1B6B56?logo=android&logoColor=white)](https://apt.izzysoft.de/fdroid/index/apk/io.appfactory.keepbill)
-[![GitHub Releases](https://img.shields.io/badge/GitHub%20Releases-FOSS%20APK-232830?logo=github&logoColor=white)](https://github.com/appfactory/keepbill-vault/releases)
+[![GitHub Releases](https://img.shields.io/badge/GitHub%20Releases-FOSS%20APK-232830?logo=github&logoColor=white)](https://github.com/maansinghsidhu/keepbill-vault/releases)
 [![License](https://img.shields.io/badge/License-Apache%202.0-D97706.svg)](LICENSE)
 
 KeepBill is a native Kotlin + Jetpack Compose Android app engineered around an **Archival Ledger & Thermal Cardstock** design identity (`io.appfactory.keepbill`). It launches directly into your private local vault so you can capture receipts, restore faded thermal ink, track return windows and warranty expirations, and generate insurer-ready Claim Packet PDFs completely offline.
@@ -14,7 +14,7 @@ KeepBill is a native Kotlin + Jetpack Compose Android app engineered around an *
 
 ## Key Capabilities: Free vs. On-Device Pro
 
-KeepBill stores **unlimited items** in the free tier and includes a runtime `Free <-> Pro Preview` switcher in **Settings** (`BuildConfig.BILLING_ENABLED = false`) so every capability can be evaluated without paywalls.
+KeepBill stores **unlimited items** in the free tier and includes an optional Pro feature preview in **Settings** so every capability can be evaluated without paywalls.
 
 | Capability | Free Tier | On-Device Pro Tier |
 | :--- | :--- | :--- |
@@ -34,10 +34,10 @@ KeepBill enforces strict compile-time separation between its `foss` and `play` p
 
 | Guarantee | `foss` Flavor (F-Droid / IzzyOnDroid / GitHub) | `play` Flavor (Google Play) |
 | :--- | :--- | :--- |
-| **Internet / Network Access** | Zero `INTERNET` permission required; 100% offline | Optional only for user-initiated OAuth/Cloud sync |
+| **Internet / Network Access** | Zero `INTERNET` permission required; 100% offline | Optional user-initiated Tenant Auth & Named Firestore backup sync |
 | **Analytics, Ads & Trackers** | Zero ads, zero analytics, zero telemetry | Zero ads, zero third-party ad SDKs |
 | **Proprietary Binaries / GMS** | Zero Play Services, zero Firebase, zero ML Kit | Google Credential Manager, Firebase Auth/Sync & ML Kit Vision strictly isolated under `src/play/` |
-| **Reproducible Builds** | `dependenciesInfo` excluded; Maven Central & Google Maven only | Conditional `google-services` plugin with automatic Local Preview fallback when unprovisioned |
+| **Account & Data Control** | Local-only export/import; zero accounts | Play-compliant in-app account deletion & data export |
 
 ---
 

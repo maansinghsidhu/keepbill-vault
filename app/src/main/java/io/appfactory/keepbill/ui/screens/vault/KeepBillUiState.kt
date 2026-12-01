@@ -14,6 +14,12 @@ import io.appfactory.keepbill.ui.KeepBillDestination
 import io.appfactory.keepbill.ui.VaultFilterChip
 import io.appfactory.keepbill.ui.screens.capture.CaptureDraftState
 
+enum class PolicyDocumentType {
+    PRIVACY_POLICY,
+    TERMS_OF_SERVICE,
+    OPEN_SOURCE_LICENSES,
+}
+
 data class KeepBillUiState(
     val currentDestination: KeepBillDestination = KeepBillDestination.VAULT,
     val tier: AppTier = AppTier.FREE,
@@ -36,9 +42,22 @@ data class KeepBillUiState(
     val isFirebaseConfigured: Boolean = false,
     val lastSyncAtMs: Long? = null,
     val lastSyncTarget: String? = null,
-    val remoteConfig: RemoteConfigSnapshot = RemoteConfigSnapshot("Local Defaults"),
+    val remoteConfig: RemoteConfigSnapshot = RemoteConfigSnapshot("On-Device Defaults"),
     val captureDraft: CaptureDraftState = CaptureDraftState(),
     val showProSheet: Boolean = false,
+    val showAuthScreen: Boolean = false,
+    val authIsSignUp: Boolean = false,
+    val isAuthBusy: Boolean = false,
+    val authErrorMessage: String? = null,
+    val authNoticeMessage: String? = null,
+    val showForgotPasswordDialog: Boolean = false,
+    val showLogoutConfirm: Boolean = false,
+    val deleteAccountStep: Int = 0,
+    val showReauthDialog: Boolean = false,
+    val reauthErrorMessage: String? = null,
+    val isDeletingAccount: Boolean = false,
+    val exportCacheBytes: Long = 0L,
+    val activePolicyDoc: PolicyDocumentType? = null,
     val lastDeletedItem: VaultItem? = null,
     val statusMessage: String? = null,
     val statusSequence: Long = 0L,

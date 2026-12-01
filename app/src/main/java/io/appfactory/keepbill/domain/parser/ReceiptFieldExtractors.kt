@@ -8,9 +8,18 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private val usDateRegex = Regex("""\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](20[1-3]\d|\d{2})\b""")
+private val priceAtEndRegex =
+    Regex(
+        """(.+?)\s+(?:[$€£¥]|CAD|CA\$|USD|JPY)?\s*(\d{1,7}(?:,\d{3})*\.\d{2})\s*[A-Z]?\s*$""",
+    )
+private val wholeYenAtEndRegex =
+    Regex(
+        """(.+?)\s+(?:¥|JPY)\s*(\d{1,7}(?:,\d{3})*)\s*$""",
+    )
+
 internal object ReceiptFieldExtractors {
     private val isoRegex = Regex("""\b(20[1-3]\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b""")
-    private val usDateRegex = Regex("""\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](20[1-3]\d|\d{2})\b""")
     private val monthNameRegex =
         Regex(
             """\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+(20[1-3]\d)\b""",
@@ -18,7 +27,11 @@ internal object ReceiptFieldExtractors {
         )
     private val priceAtEndRegex =
         Regex(
-            """(.+?)\s+(?:[$€£¥]|CAD|CA\$|USD)?\s*(\d{1,5}(?:,\d{3})*\.\d{2})\s*[A-Z]?\s*$""",
+            """(.+?)\s+(?:[$€£¥]|CAD|CA\$|USD|JPY)?\s*(\d{1,7}(?:,\d{3})*\.\d{2})\s*[A-Z]?\s*$""",
+        )
+    private val wholeYenAtEndRegex =
+        Regex(
+            """(.+?)\s+(?:¥|JPY)\s*(\d{1,7}(?:,\d{3})*)\s*$""",
         )
     private val qtyPrefixRegex = Regex("""^(\d{1,2})\s*[xX×]\s+(.+)$""")
     val skuInlineRegex = Regex("""\b(?:SKU|ITEM|PART|#)[:\s#-]*([A-Z0-9-]{4,18})\b""", RegexOption.IGNORE_CASE)
@@ -84,14 +97,14 @@ internal object ReceiptFieldExtractors {
         labels: List<String> = emptyList(),
     ): Long = if (labels.isEmpty()) {
         lines
-            .mapNotNull { line -> priceAtEndRegex.find(line)?.groupValues?.get(2) }
+            .mapNotNull(::extractPriceToken)
             .maxOfOrNull { MoneyFormatter.parseMajorToMinor(it) } ?: 0L
     } else {
         lines
             .asReversed()
             .asSequence()
             .filter { line -> matchesAmountLabel(line.lowercase(Locale.US), labels) }
-            .mapNotNull { line -> priceAtEndRegex.find(line)?.groupValues?.get(2) }
+            .mapNotNull(::extractPriceToken)
             .map { MoneyFormatter.parseMajorToMinor(it) }
             .firstOrNull { it > 0L } ?: 0L
     }
@@ -110,30 +123,6 @@ internal object ReceiptFieldExtractors {
         val months = warrantyMonthsRegex.find(rawText)?.groupValues?.get(1)?.toIntOrNull()
         val years = warrantyYearsRegex.find(rawText)?.groupValues?.get(1)?.toIntOrNull()?.times(12)
         return months ?: years
-    }
-
-    private fun parseSlashDate(rawText: String): Long? {
-        val match = usDateRegex.find(rawText) ?: return null
-        val m = match.groupValues[1].toIntOrNull()
-        val d = match.groupValues[2].toIntOrNull()
-        val yRaw = match.groupValues[3].toIntOrNull()
-        val y = if (yRaw != null && yRaw < 100) 2000 + yRaw else yRaw
-        return if (m != null && d != null && y != null) {
-            runCatching { LocalDate.of(y, m, d).toEpochDay() }.getOrNull()
-        } else {
-            null
-        }
-    }
-
-    private fun matchesAmountLabel(
-        lower: String,
-        labels: List<String>,
-    ): Boolean {
-        val excludeSubtotal = "total" in labels && lower.contains("subtotal") && !labels.contains("subtotal")
-        if (excludeSubtotal) return false
-        return labels.any { label ->
-            lower.startsWith(label) || lower.contains(" $label") || lower.contains("$label:")
-        }
     }
 
     private fun parseSingleLineItem(line: String): ParsedLineItem? {
@@ -171,5 +160,34 @@ internal object ReceiptFieldExtractors {
                 sku = sku,
             )
         }
+    }
+}
+
+private fun extractPriceToken(line: String): String? = priceAtEndRegex.find(line)?.groupValues?.get(2)
+    ?: wholeYenAtEndRegex.find(line)?.groupValues?.get(2)
+
+private fun parseSlashDate(rawText: String): Long? {
+    val match = usDateRegex.find(rawText) ?: return null
+    val m = match.groupValues[1].toIntOrNull()
+    val d = match.groupValues[2].toIntOrNull()
+    val yRaw = match.groupValues[3].toIntOrNull()
+    val y = if (yRaw != null && yRaw < 100) 2000 + yRaw else yRaw
+    return if (m != null && d != null && y != null) {
+        runCatching { LocalDate.of(y, m, d).toEpochDay() }.getOrNull()
+    } else {
+        null
+    }
+}
+
+private fun matchesAmountLabel(
+    lower: String,
+    labels: List<String>,
+): Boolean {
+    val isSubtotalLine =
+        lower.contains("subtotal") || lower.contains("sub-total") || lower.contains("sub total")
+    val excludeSubtotal = "total" in labels && isSubtotalLine && !labels.contains("subtotal")
+    if (excludeSubtotal) return false
+    return labels.any { label ->
+        lower.startsWith(label) || lower.contains(" $label") || lower.contains("$label:")
     }
 }

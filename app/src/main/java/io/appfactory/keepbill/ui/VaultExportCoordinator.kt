@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Coordinates Claim PDF generation, ZIP/CSV/JSON exports, bounded JSON URI imports, and snapshot sync.
+ * Coordinates Claim PDF generation, ZIP/CSV/JSON exports, bounded JSON/ZIP URI imports, and snapshot sync.
  */
 class VaultExportCoordinator(
     private val context: Context,
@@ -126,7 +126,17 @@ class VaultExportCoordinator(
         uri: Uri,
         replaceExisting: Boolean,
     ): Result<Int> {
-        val text = ShareFileHelper.readBoundedTextFromUri(context, uri).getOrElse { return Result.failure(it) }
+        val mime = runCatching { context.contentResolver.getType(uri) }.getOrNull()
+        val isZip =
+            mime?.contains("zip", ignoreCase = true) == true ||
+                uri.toString().lowercase().endsWith(".zip")
+        val textResult =
+            if (isZip) {
+                VaultZipBackupHelper.readVaultJsonFromZip(context, uri)
+            } else {
+                ShareFileHelper.readBoundedTextFromUri(context, uri)
+            }
+        val text = textResult.getOrElse { return Result.failure(it) }
         return vaultRepository.importJsonBackup(text, replaceExisting)
     }
 

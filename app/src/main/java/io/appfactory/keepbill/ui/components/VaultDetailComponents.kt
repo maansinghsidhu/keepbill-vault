@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.keepbill.domain.math.MoneyFormatter
 import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
@@ -81,14 +82,19 @@ fun VaultDetailInspector(
         ) {
             Icon(Icons.Outlined.PictureAsPdf, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Generate 1-Tap Claim Packet PDF")
+            Text("Generate 1-Tap Claim Packet PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
 
         OutlinedButton(
             onClick = { onDeleteItem(item) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
-            Text("Remove From Vault", color = MaterialTheme.colorScheme.error)
+            Text(
+                text = "Remove From Vault",
+                color = MaterialTheme.colorScheme.error,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

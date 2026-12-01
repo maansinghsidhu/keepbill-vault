@@ -1,11 +1,12 @@
 {
   "auth": {
     "providers": {
+      "emailPassword": true,
       "googleSignIn": {
-        "oAuthBrandDisplayName": "KeepBill",
+        "oAuthBrandDisplayName": "KeepBill Vault",
         "supportEmail": "maanindersinghsidhu@gmail.com",
         "authorizedRedirectUris": [
-          "https://app5-keepbill.firebaseapp.com/__/auth/handler"
+          "https://maani-apps.firebaseapp.com/__/auth/handler"
         ]
       }
     }

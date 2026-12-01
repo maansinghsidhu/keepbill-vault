@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -33,11 +34,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.keepbill.domain.export.VaultBackupSerializer
 import io.appfactory.keepbill.domain.math.MoneyFormatter
@@ -51,6 +58,7 @@ import io.appfactory.keepbill.ui.components.stampIfEnabled
 import io.appfactory.keepbill.ui.components.tickIfEnabled
 import io.appfactory.keepbill.ui.components.urgencyPalette
 import io.appfactory.keepbill.ui.screens.vault.KeepBillUiState
+import io.appfactory.keepbill.ui.theme.AmberReturnInk
 import io.appfactory.keepbill.ui.theme.TabularMonoStyle
 
 @Composable
@@ -65,9 +73,10 @@ fun ClaimsTaxScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
             onAction(KeepBillAction.TestLocalRadarAlert)
         }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
     val jsonImportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-            uri?.let { onAction(KeepBillAction.ImportJsonUri(it, replaceExisting = false)) }
+            uri?.let { pendingRestoreUri = it }
         }
 
     ClaimsTaxList(
@@ -81,10 +90,47 @@ fun ClaimsTaxScreen(
                 onAction(KeepBillAction.TestLocalRadarAlert)
             }
         },
-        onImportJson = { jsonImportLauncher.launch(arrayOf("application/json", "text/*")) },
+        onImportJson = {
+            jsonImportLauncher.launch(
+                arrayOf("application/json", "application/zip", "application/octet-stream", "text/*"),
+            )
+        },
         onAction = onAction,
         modifier = modifier,
     )
+
+    pendingRestoreUri?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingRestoreUri = null },
+            title = { Text("Restore Backup") },
+            text = {
+                Text(
+                    "Merge imported receipts alongside your existing vault, or replace your current vault " +
+                        "with this backup?",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingRestoreUri = null
+                        onAction(KeepBillAction.ImportJsonUri(uri, replaceExisting = false))
+                    },
+                ) {
+                    Text("Merge")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        pendingRestoreUri = null
+                        onAction(KeepBillAction.ImportJsonUri(uri, replaceExisting = true))
+                    },
+                ) {
+                    Text("Replace Vault")
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -157,7 +203,11 @@ private fun DeadlineRadarCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Return & Warranty Alerts (30d / 7d)", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Return & Warranty Alerts (30d / 7d)",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
                 BadgePill(text = "${state.pendingAlerts.size} ACTIVE", mono = true)
             }
             if (state.pendingAlerts.isEmpty()) {
@@ -253,7 +303,7 @@ private fun ClaimPacketSection(
                         Button(onClick = { onGeneratePdf(item) }, modifier = Modifier.heightIn(min = 48.dp)) {
                             Icon(Icons.Outlined.PictureAsPdf, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Claim PDF")
+                            Text("Claim PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -287,16 +337,16 @@ private fun PortableBackupSection(
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("CSV Register")
+                    Text("CSV Register", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("JSON Backup")
+                    Text("JSON Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             OutlinedButton(onClick = onImportJson, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.FileOpen, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Restore / Merge JSON Backup")
+                Text("Restore / Merge Backup (JSON / ZIP)", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -335,11 +385,13 @@ private fun YearEndTaxBundleCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+            val taxTint = if (isDark) MaterialTheme.colorScheme.tertiary else AmberReturnInk
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(
                     Icons.AutoMirrored.Outlined.ReceiptLong,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.tertiary,
+                    tint = taxTint,
                 )
                 Text("Year-End Deductible Tax Bundle (Pro)", style = MaterialTheme.typography.titleMedium)
             }
@@ -396,7 +448,7 @@ private fun TaxBundleActionsRow(
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
-                Text("Tax Bundle PDF")
+                Text("Tax Bundle PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = {
@@ -405,7 +457,7 @@ private fun TaxBundleActionsRow(
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
-                Text("Tax CSV")
+                Text("Tax CSV", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     } else {
