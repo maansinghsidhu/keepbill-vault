@@ -132,14 +132,16 @@ fun AppRoot(
                 }
         }
 
-        // Top-aligned status banner keeps bottom Capture/Vault CTAs clear of transient feedback.
+        // Top-aligned status banner keeps bottom Capture/Vault CTAs clear of transient feedback,
+        // while staying below top app bars on Auth and Subscription screens so Back stays clickable.
+        val snackbarTopPadding = if (state.showAuthScreen || state.showProSheet) 64.dp else 8.dp
         SnackbarHost(
             hostState = snackbarHostState,
             modifier =
             Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(start = 16.dp, top = snackbarTopPadding, end = 16.dp, bottom = 8.dp)
                 .widthIn(max = 560.dp),
         )
     }
