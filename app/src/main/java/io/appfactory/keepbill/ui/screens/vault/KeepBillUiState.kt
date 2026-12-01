@@ -1,0 +1,50 @@
+package io.appfactory.keepbill.ui.screens.vault
+
+import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
+import io.appfactory.keepbill.domain.model.ItemCategory
+import io.appfactory.keepbill.domain.model.PendingAlertCandidate
+import io.appfactory.keepbill.domain.model.VaultItem
+import io.appfactory.keepbill.domain.model.VaultRadarSummary
+import io.appfactory.keepbill.domain.model.VaultSettings
+import io.appfactory.keepbill.platform.AccountState
+import io.appfactory.keepbill.platform.AppTier
+import io.appfactory.keepbill.platform.EntitlementSource
+import io.appfactory.keepbill.platform.RemoteConfigSnapshot
+import io.appfactory.keepbill.ui.KeepBillDestination
+import io.appfactory.keepbill.ui.VaultFilterChip
+import io.appfactory.keepbill.ui.screens.capture.CaptureDraftState
+
+data class KeepBillUiState(
+    val currentDestination: KeepBillDestination = KeepBillDestination.VAULT,
+    val tier: AppTier = AppTier.FREE,
+    val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val isBillingLive: Boolean = false,
+    val allItems: List<VaultItem> = emptyList(),
+    val visibleItems: List<VaultItem> = emptyList(),
+    val semanticMatchReasons: Map<Long, List<String>> = emptyMap(),
+    val radarSummary: VaultRadarSummary =
+        VaultRadarSummary(0, 0, 0, 0, 0, 0L, 0L, "USD"),
+    val pendingAlerts: List<PendingAlertCandidate> = emptyList(),
+    val searchQuery: String = "",
+    val useSemanticSearch: Boolean = true,
+    val activeFilterChip: VaultFilterChip = VaultFilterChip.ALL,
+    val activeCategoryFilter: ItemCategory? = null,
+    val selectedItemId: Long? = null,
+    val taxYearFilter: Int = WarrantyDeadlineCalculator.taxYearOf(WarrantyDeadlineCalculator.todayEpochDay()),
+    val settings: VaultSettings = VaultSettings(),
+    val accountState: AccountState = AccountState.SignedOut,
+    val isFirebaseConfigured: Boolean = false,
+    val lastSyncAtMs: Long? = null,
+    val lastSyncTarget: String? = null,
+    val remoteConfig: RemoteConfigSnapshot = RemoteConfigSnapshot("Local Defaults"),
+    val captureDraft: CaptureDraftState = CaptureDraftState(),
+    val showProSheet: Boolean = false,
+    val lastDeletedItem: VaultItem? = null,
+    val statusMessage: String? = null,
+    val statusSequence: Long = 0L,
+) {
+    fun withStatus(message: String?): KeepBillUiState = copy(
+        statusMessage = message,
+        statusSequence = if (message != null) statusSequence + 1L else statusSequence,
+    )
+}

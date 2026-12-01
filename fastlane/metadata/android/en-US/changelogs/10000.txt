@@ -1,0 +1,9 @@
+KeepBill 1.0.0 — Initial Release
+
+• Unlimited offline receipt, warranty & serial vault (zero ads or login wall)
+• CameraX capture + Thermal-Ink high-contrast paper enhancement
+• Offline 30-day & 7-day return and warranty expiry alerts
+• 1-Tap Claim Packet PDF generator (receipt + photo + serial)
+• Instant Room FTS5 search & portable ZIP/CSV/JSON backups
+• Glance radar widget, Share Target & App Shortcuts
+• On-device Pro Vision parser, semantic search & tax bundle export

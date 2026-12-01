@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Archival Thermal Receipt Card with serrated bottom edge -->
+    <path
+        android:fillColor="#F6F4EE"
+        android:pathData="M31,26C31,23.8 32.8,22 35,22H67L77,32V79L72,75L67,79L62,75L57,79L52,75L47,79L42,75L37,79L31,75Z" />
+    <!-- Folded archival corner -->
+    <path
+        android:fillColor="#DFDACB"
+        android:pathData="M67,22V32H77Z" />
+    <!-- Ledger lines on receipt -->
+    <path
+        android:fillColor="#0F4C5C"
+        android:pathData="M39,34H60V38H39Z" />
+    <path
+        android:fillColor="#7B8087"
+        android:pathData="M39,43H68V46H39Z" />
+    <path
+        android:fillColor="#7B8087"
+        android:pathData="M39,50H62V53H39Z" />
+    <!-- Warranty Seal Shield Badge -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M66,54L77,58.5V67C77,73.5 72.2,79 66,81.5C59.8,79 55,73.5 55,67V58.5Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64.2,71.2L60.5,67.5L62.3,65.7L64.2,67.6L69.7,62.1L71.5,63.9Z" />
+</vector>

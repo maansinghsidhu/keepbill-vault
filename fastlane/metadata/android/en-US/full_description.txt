@@ -1,0 +1,22 @@
+KeepBill is an offline receipt and warranty tracker built to replace shoebox clutter and subscription-locked apps. Store unlimited receipts, appliance serial numbers, and return deadlines locally on your device — with zero 2–10 item caps, zero ads, and zero login wall.
+
+If you want a receipt scanner no subscription offline users can trust, KeepBill launches straight into your private vault. Snap store receipts, import invoice PDFs, enhance faded thermal paper, and generate insurer-ready claim packets in seconds.
+
+WHY KEEP-BILL?
+Most warranty apps gate your archive behind monthly plans or 5-item limits. KeepBill gives you an unlimited appliance serial number and receipt organizer, plus a reliable warranty expiration reminder app that runs 100% locally.
+
+FREE CORE FEATURES (UNLIMITED ITEMS)
+• CameraX Capture & Thermal-Ink Enhancer: Snap receipts or serial plates and boost faded grey thermal ink into crisp, legible black-on-white proof.
+• Return & Warranty Alerts (30d & 7d Prior): Offline WorkManager reminders notify you 30 days and 7 days before return windows close or warranties expire.
+• 1-Tap Claim Packet PDF Generator: Bundle your receipt image, product photo, store details, purchase price, model, and serial number into a clean Claim Packet PDF ready to share.
+• Instant Room FTS5 Keyword Search: Search across store names, product titles, SKUs, serial numbers, categories, and receipt text in milliseconds.
+• Portable ZIP, CSV & JSON Backups: Export your entire vault—including manifest JSON, CSV ledger, and proof images—and restore anytime with zero lock-in.
+• Native Android Superpowers: Pin the Jetpack Glance Return & Warranty Radar Widget to your home screen, share PDFs or photos straight into KeepBill via Share Target, or jump in with App Shortcuts.
+
+ON-DEVICE PRO VISION & TAX FEATURES
+• Structured Receipt & Serial-Plate Parser: Automatically extract merchant, date, tax, total, return window, warranty duration, model, and serial numbers, with 1-tap multi-item receipt splitting into individual warranties.
+• On-Device Semantic Receipt Search: Find receipts by meaning (e.g., "kitchen appliance" or "winter tires") completely on-device with match reasons.
+• Batch Shoebox Scanner & Year-End Deductible Tax Bundle: File stacks of receipts in one pass and export chronological tax-year registers with per-row categories as CSV or multi-page PDF.
+
+PRIVACY & OPEN SOURCE
+Zero ads, zero trackers, zero internet permission required in FOSS builds. KeepBill is open source under the Apache 2.0 license, with strictly isolated FOSS and Play builds so your financial and home inventory records stay under your control.

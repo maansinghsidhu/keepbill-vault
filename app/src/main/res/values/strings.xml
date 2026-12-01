@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KeepBill</string>
+    <string name="widget_description">Return &amp; Warranty Radar: track upcoming return deadlines, expiring warranties, and snap receipts offline.</string>
+    <string name="shortcut_snap_short">Snap Receipt</string>
+    <string name="shortcut_snap_long">Quick Snap Receipt</string>
+    <string name="shortcut_serial_short">Serial Plate</string>
+    <string name="shortcut_serial_long">Scan Appliance Serial Plate</string>
+    <string name="shortcut_radar_short">Expiry Radar</string>
+    <string name="shortcut_radar_long">Open Return &amp; Warranty Radar</string>
+</resources>

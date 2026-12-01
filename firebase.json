@@ -1,0 +1,13 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "KeepBill",
+        "supportEmail": "maanindersinghsidhu@gmail.com",
+        "authorizedRedirectUris": [
+          "https://app5-keepbill.firebaseapp.com/__/auth/handler"
+        ]
+      }
+    }
+  }
+}
