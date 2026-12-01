@@ -90,24 +90,28 @@ fun AuthScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .imePadding()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AuthTopBar(onBack = { onAction(KeepBillAction.DismissAuthScreen) })
-            AuthScreenBody(
-                state = state,
-                activity = activity,
-                displayName = displayName,
-                onDisplayNameChange = { displayName = it },
-                email = email,
-                onEmailChange = { email = it },
-                password = password,
-                onPasswordChange = { password = it },
-                passwordVisible = passwordVisible,
-                onTogglePasswordVisible = { passwordVisible = !passwordVisible },
-                onAction = onAction,
-            )
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AuthScreenBody(
+                    state = state,
+                    activity = activity,
+                    displayName = displayName,
+                    onDisplayNameChange = { displayName = it },
+                    email = email,
+                    onEmailChange = { email = it },
+                    password = password,
+                    onPasswordChange = { password = it },
+                    passwordVisible = passwordVisible,
+                    onTogglePasswordVisible = { passwordVisible = !passwordVisible },
+                    onAction = onAction,
+                )
+            }
         }
     }
 

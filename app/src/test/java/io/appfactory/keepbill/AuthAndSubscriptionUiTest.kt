@@ -106,7 +106,9 @@ class AuthAndSubscriptionUiTest {
         openAndClosePolicySheet(buttonLabel = "Terms of Service", bodyMarker = "Personal Record Keeping")
 
         composeRule.onNodeWithContentDescription("Back").performClick()
-        composeRule.waitForText("Vault Settings")
+        composeRule.waitUntilWithIdle(5_000L) { !viewModel.uiState.value.showProSheet }
+        composeRule.scrollLazyColumnTo("Vault Settings")
+        composeRule.onNodeWithText("Vault Settings").assertIsDisplayed()
     }
 
     @Test
