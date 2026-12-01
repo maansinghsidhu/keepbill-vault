@@ -94,77 +94,20 @@ fun AuthScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AuthTopBar(
-                onBack = { onAction(KeepBillAction.DismissAuthScreen) },
+            AuthTopBar(onBack = { onAction(KeepBillAction.DismissAuthScreen) })
+            AuthScreenBody(
+                state = state,
+                activity = activity,
+                displayName = displayName,
+                onDisplayNameChange = { displayName = it },
+                email = email,
+                onEmailChange = { email = it },
+                password = password,
+                onPasswordChange = { password = it },
+                passwordVisible = passwordVisible,
+                onTogglePasswordVisible = { passwordVisible = !passwordVisible },
+                onAction = onAction,
             )
-            Column(
-                modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                AuthBrandHero(isSignUp = state.authIsSignUp, isCloudLive = state.isFirebaseConfigured)
-                AuthModeSelector(
-                    isSignUp = state.authIsSignUp,
-                    onSelectMode = { signUp -> onAction(KeepBillAction.SetAuthMode(signUp)) },
-                )
-                AuthStatusBanners(
-                    errorMessage = state.authErrorMessage,
-                    noticeMessage = state.authNoticeMessage,
-                )
-                Button(
-                    onClick = { onAction(KeepBillAction.SignIn(activity)) },
-                    enabled = !state.isAuthBusy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) {
-                    if (state.isAuthBusy) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-                    Text("Continue with Google", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                AuthOrDivider()
-                AuthEmailPasswordForm(
-                    isSignUp = state.authIsSignUp,
-                    isBusy = state.isAuthBusy,
-                    displayName = displayName,
-                    onDisplayNameChange = { displayName = it },
-                    email = email,
-                    onEmailChange = {
-                        email = it
-                        if (state.authErrorMessage != null) onAction(KeepBillAction.ClearAuthMessages)
-                    },
-                    password = password,
-                    onPasswordChange = {
-                        password = it
-                        if (state.authErrorMessage != null) onAction(KeepBillAction.ClearAuthMessages)
-                    },
-                    passwordVisible = passwordVisible,
-                    onTogglePasswordVisible = { passwordVisible = !passwordVisible },
-                    onForgotPassword = { onAction(KeepBillAction.SetForgotPasswordOpen(true)) },
-                    onSubmit = {
-                        if (state.authIsSignUp) {
-                            onAction(KeepBillAction.SignUpWithEmail(displayName, email, password))
-                        } else {
-                            onAction(KeepBillAction.SignInWithEmail(email, password))
-                        }
-                    },
-                )
-                OutlinedButton(
-                    onClick = { onAction(KeepBillAction.DismissAuthScreen) },
-                    enabled = !state.isAuthBusy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) {
-                    Text(
-                        "Continue Without Account (Offline Mode)",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-            }
         }
     }
 
@@ -175,6 +118,87 @@ fun AuthScreen(
             onDismiss = { onAction(KeepBillAction.SetForgotPasswordOpen(false)) },
             onSubmit = { targetEmail -> onAction(KeepBillAction.SendPasswordReset(targetEmail)) },
         )
+    }
+}
+
+@Composable
+private fun AuthScreenBody(
+    state: KeepBillUiState,
+    activity: Activity?,
+    displayName: String,
+    onDisplayNameChange: (String) -> Unit,
+    email: String,
+    onEmailChange: (String) -> Unit,
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    passwordVisible: Boolean,
+    onTogglePasswordVisible: () -> Unit,
+    onAction: (KeepBillAction) -> Unit,
+) {
+    Column(
+        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        AuthBrandHero(isSignUp = state.authIsSignUp, isCloudLive = state.isFirebaseConfigured)
+        AuthModeSelector(
+            isSignUp = state.authIsSignUp,
+            onSelectMode = { signUp -> onAction(KeepBillAction.SetAuthMode(signUp)) },
+        )
+        AuthStatusBanners(errorMessage = state.authErrorMessage, noticeMessage = state.authNoticeMessage)
+        Button(
+            onClick = { onAction(KeepBillAction.SignIn(activity)) },
+            enabled = !state.isAuthBusy,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            if (state.isAuthBusy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text("Continue with Google", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        AuthOrDivider()
+        AuthEmailPasswordForm(
+            isSignUp = state.authIsSignUp,
+            isBusy = state.isAuthBusy,
+            displayName = displayName,
+            onDisplayNameChange = onDisplayNameChange,
+            email = email,
+            onEmailChange = {
+                onEmailChange(it)
+                if (state.authErrorMessage != null) onAction(KeepBillAction.ClearAuthMessages)
+            },
+            password = password,
+            onPasswordChange = {
+                onPasswordChange(it)
+                if (state.authErrorMessage != null) onAction(KeepBillAction.ClearAuthMessages)
+            },
+            passwordVisible = passwordVisible,
+            onTogglePasswordVisible = onTogglePasswordVisible,
+            onForgotPassword = { onAction(KeepBillAction.SetForgotPasswordOpen(true)) },
+            onSubmit = {
+                if (state.authIsSignUp) {
+                    onAction(KeepBillAction.SignUpWithEmail(displayName, email, password))
+                } else {
+                    onAction(KeepBillAction.SignInWithEmail(email, password))
+                }
+            },
+        )
+        OutlinedButton(
+            onClick = { onAction(KeepBillAction.DismissAuthScreen) },
+            enabled = !state.isAuthBusy,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Text(
+                "Continue Without Account (Offline Mode)",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
     }
 }
 

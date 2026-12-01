@@ -39,30 +39,11 @@ internal object VaultSavedStateBinder {
         handle: SavedStateHandle,
         base: KeepBillUiState,
     ): KeepBillUiState {
-        val dest =
-            handle
-                .get<String>(KEY_DEST)
-                ?.let { runCatching { KeepBillDestination.valueOf(it) }.getOrNull() }
-                ?: base.currentDestination
-        val chip =
-            handle
-                .get<String>(KEY_FILTER_CHIP)
-                ?.let { runCatching { VaultFilterChip.valueOf(it) }.getOrNull() }
-                ?: base.activeFilterChip
-        val cat =
-            handle
-                .get<String>(KEY_CATEGORY)
-                ?.let { runCatching { ItemCategory.valueOf(it) }.getOrNull() }
-        val policyDoc =
-            handle
-                .get<String>(KEY_POLICY_DOC)
-                ?.let { runCatching { PolicyDocumentType.valueOf(it) }.getOrNull() }
-        val draft =
-            handle
-                .get<String>(KEY_DRAFT_JSON)
-                ?.let { raw -> runCatching { json.decodeFromString<PersistableCaptureDraft>(raw) }.getOrNull() }
-                ?.let { CaptureDraftMapper.fromPersistable(it) }
-                ?: base.captureDraft
+        val dest = handle.readEnum<KeepBillDestination>(KEY_DEST) ?: base.currentDestination
+        val chip = handle.readEnum<VaultFilterChip>(KEY_FILTER_CHIP) ?: base.activeFilterChip
+        val cat = handle.readEnum<ItemCategory>(KEY_CATEGORY)
+        val policyDoc = handle.readEnum<PolicyDocumentType>(KEY_POLICY_DOC)
+        val draft = restoreDraftFromHandle(handle) ?: base.captureDraft
 
         return base.copy(
             currentDestination = dest,
@@ -81,6 +62,18 @@ internal object VaultSavedStateBinder {
             activePolicyDoc = policyDoc,
             captureDraft = draft,
         )
+    }
+
+    private inline fun <reified E : Enum<E>> SavedStateHandle.readEnum(key: String): E? {
+        val name = get<String>(key) ?: return null
+        return runCatching { enumValueOf<E>(name) }.getOrNull()
+    }
+
+    private fun restoreDraftFromHandle(handle: SavedStateHandle): CaptureDraftState? {
+        val raw = handle.get<String>(KEY_DRAFT_JSON) ?: return null
+        return runCatching { json.decodeFromString<PersistableCaptureDraft>(raw) }
+            .getOrNull()
+            ?.let(CaptureDraftMapper::fromPersistable)
     }
 
     fun persist(

@@ -313,24 +313,25 @@ object ClaimPacketPdfPrinter {
         path: String?,
         maxDim: Int,
     ): Bitmap? {
-        val file = if (path.isNullOrBlank()) null else File(path)
-        return if (file == null || !file.exists() || !file.isFile) {
-            null
-        } else {
-            try {
-                val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeFile(file.absolutePath, opts)
-                val largest = maxOf(opts.outWidth, opts.outHeight)
-                if (largest <= 0) {
-                    null
-                } else {
-                    var sample = 1
-                    while (largest / sample > maxDim) sample *= 2
-                    BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
-                }
-            } catch (_: OutOfMemoryError) {
-                null
-            }
-        }
+        val file =
+            path
+                ?.takeIf { it.isNotBlank() }
+                ?.let(::File)
+                ?.takeIf { it.exists() && it.isFile }
+                ?: return null
+        return runCatching { decodeDownsampledBitmap(file, maxDim) }.getOrNull()
+    }
+
+    private fun decodeDownsampledBitmap(
+        file: File,
+        maxDim: Int,
+    ): Bitmap? {
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, opts)
+        val largest = maxOf(opts.outWidth, opts.outHeight)
+        if (largest <= 0) return null
+        var sample = 1
+        while (largest / sample > maxDim) sample *= 2
+        return BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 }

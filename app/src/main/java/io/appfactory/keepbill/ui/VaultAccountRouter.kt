@@ -2,6 +2,8 @@ package io.appfactory.keepbill.ui
 
 import android.content.Context
 import io.appfactory.keepbill.AppContainer
+import io.appfactory.keepbill.data.preferences.UserPreferencesRepository
+import io.appfactory.keepbill.platform.AccountState
 import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.platform.AuthFailureReason
 import io.appfactory.keepbill.platform.AuthFlowException
@@ -19,9 +21,29 @@ internal class VaultAccountRouter(
     private val onPersistState: (Boolean) -> Unit,
 ) {
     suspend fun handleAction(action: KeepBillAction) {
+        if (handleAuthFlowAction(action) ||
+            handleAccountDeletionAction(action) ||
+            applyPreferenceAction(container.preferencesRepository, action)
+        ) {
+            return
+        }
         when (action) {
             is KeepBillAction.SetPreviewTier -> applyPreviewTier(action.tier)
             KeepBillAction.RestorePurchases -> restorePurchases()
+            KeepBillAction.SyncVaultSnapshot -> syncVaultSnapshot(exportCoordinator, container, uiState)
+            KeepBillAction.ClearExportCache -> clearExportCache(appContext, uiState)
+            KeepBillAction.RefreshExportCacheSize ->
+                uiState.update { it.copy(exportCacheBytes = ShareFileHelper.exportCacheSizeBytes(appContext)) }
+            is KeepBillAction.OpenPolicyDocument -> {
+                uiState.update { it.copy(activePolicyDoc = action.doc) }
+                onPersistState(false)
+            }
+            else -> Unit
+        }
+    }
+
+    private suspend fun handleAuthFlowAction(action: KeepBillAction): Boolean {
+        when (action) {
             is KeepBillAction.OpenAuthScreen -> openAuthScreen(action.isSignUp)
             KeepBillAction.DismissAuthScreen -> {
                 uiState.update {
@@ -37,11 +59,7 @@ internal class VaultAccountRouter(
             }
             is KeepBillAction.SetAuthMode -> {
                 uiState.update {
-                    it.copy(
-                        authIsSignUp = action.isSignUp,
-                        authErrorMessage = null,
-                        authNoticeMessage = null,
-                    )
+                    it.copy(authIsSignUp = action.isSignUp, authErrorMessage = null, authNoticeMessage = null)
                 }
                 onPersistState(false)
             }
@@ -52,15 +70,18 @@ internal class VaultAccountRouter(
                 handleAuthResult(container.accountAuthRepository.signInWithEmail(action.email, action.password))
             is KeepBillAction.SignUpWithEmail ->
                 handleAuthResult(
-                    container.accountAuthRepository.signUpWithEmail(
-                        displayName = action.displayName,
-                        email = action.email,
-                        password = action.password,
-                    ),
+                    container.accountAuthRepository.signUpWithEmail(action.displayName, action.email, action.password),
                 )
             is KeepBillAction.SetForgotPasswordOpen ->
                 uiState.update { it.copy(showForgotPasswordDialog = action.open, authErrorMessage = null) }
             is KeepBillAction.SendPasswordReset -> sendPasswordReset(action.email)
+            else -> return false
+        }
+        return true
+    }
+
+    private suspend fun handleAccountDeletionAction(action: KeepBillAction): Boolean {
+        when (action) {
             is KeepBillAction.SetLogoutConfirmOpen -> {
                 uiState.update { it.copy(showLogoutConfirm = action.open) }
                 onPersistState(false)
@@ -81,22 +102,9 @@ internal class VaultAccountRouter(
                 }
                 onPersistState(false)
             }
-            KeepBillAction.SyncVaultSnapshot -> syncVaultSnapshot()
-            KeepBillAction.ClearExportCache -> clearExportCache()
-            KeepBillAction.RefreshExportCacheSize -> refreshExportCacheSize()
-            is KeepBillAction.OpenPolicyDocument -> {
-                uiState.update { it.copy(activePolicyDoc = action.doc) }
-                onPersistState(false)
-            }
-            is KeepBillAction.SetThemeMode -> container.preferencesRepository.setThemeMode(action.mode)
-            is KeepBillAction.SetDynamicColor -> container.preferencesRepository.setDynamicColor(action.enabled)
-            is KeepBillAction.SetDefaultCurrency ->
-                container.preferencesRepository.setDefaultCurrency(action.currency)
-            is KeepBillAction.SetAlerts30d -> container.preferencesRepository.setAlerts30d(action.enabled)
-            is KeepBillAction.SetAlerts7d -> container.preferencesRepository.setAlerts7d(action.enabled)
-            is KeepBillAction.SetHapticFeedback -> container.preferencesRepository.setHapticFeedback(action.enabled)
-            else -> Unit
+            else -> return false
         }
+        return true
     }
 
     private suspend fun applyPreviewTier(tier: AppTier) {
@@ -137,16 +145,17 @@ internal class VaultAccountRouter(
         onPersistState(false)
     }
 
-    private fun handleAuthResult(result: Result<io.appfactory.keepbill.platform.AccountState.SignedIn>) {
+    private fun handleAuthResult(result: Result<AccountState.SignedIn>) {
         result.fold(
             onSuccess = { signedIn ->
                 uiState.update {
-                    it.copy(
-                        showAuthScreen = false,
-                        isAuthBusy = false,
-                        authErrorMessage = null,
-                        authNoticeMessage = null,
-                    ).withStatus("Signed in as ${signedIn.displayName}")
+                    it
+                        .copy(
+                            showAuthScreen = false,
+                            isAuthBusy = false,
+                            authErrorMessage = null,
+                            authNoticeMessage = null,
+                        ).withStatus("Signed in as ${signedIn.displayName}")
                 }
                 onPersistState(false)
             },
@@ -158,12 +167,7 @@ internal class VaultAccountRouter(
                     } else {
                         err.message ?: "Could not sign in right now. Please try again."
                     }
-                uiState.update {
-                    it.copy(
-                        isAuthBusy = false,
-                        authErrorMessage = friendly,
-                    )
-                }
+                uiState.update { it.copy(isAuthBusy = false, authErrorMessage = friendly) }
             },
         )
     }
@@ -196,11 +200,12 @@ internal class VaultAccountRouter(
         container.accountAuthRepository.signOut()
         container.preferencesRepository.clearSyncOutcome()
         uiState.update {
-            it.copy(
-                showLogoutConfirm = false,
-                deleteAccountStep = 0,
-                showReauthDialog = false,
-            ).withStatus("Signed out. Your on-device receipts remain safe offline.")
+            it
+                .copy(
+                    showLogoutConfirm = false,
+                    deleteAccountStep = 0,
+                    showReauthDialog = false,
+                ).withStatus("Signed out. Your on-device receipts remain safe offline.")
         }
         onPersistState(false)
     }
@@ -215,12 +220,13 @@ internal class VaultAccountRouter(
             onSuccess = {
                 container.preferencesRepository.clearSyncOutcome()
                 uiState.update {
-                    it.copy(
-                        deleteAccountStep = 0,
-                        showReauthDialog = false,
-                        reauthErrorMessage = null,
-                        isDeletingAccount = false,
-                    ).withStatus("Cloud account and synced backups deleted. Local receipts stay on this device.")
+                    it
+                        .copy(
+                            deleteAccountStep = 0,
+                            showReauthDialog = false,
+                            reauthErrorMessage = null,
+                            isDeletingAccount = false,
+                        ).withStatus("Cloud account and synced backups deleted. Local receipts stay on this device.")
                 }
                 onPersistState(false)
             },
@@ -235,16 +241,16 @@ internal class VaultAccountRouter(
                             isDeletingAccount = false,
                         )
                     }
-                    onPersistState(false)
                 } else {
                     uiState.update {
-                        it.copy(
-                            deleteAccountStep = 0,
-                            isDeletingAccount = false,
-                        ).withStatus(err.message ?: "Could not delete account right now.")
+                        it
+                            .copy(
+                                deleteAccountStep = 0,
+                                isDeletingAccount = false,
+                            ).withStatus(err.message ?: "Could not delete account right now.")
                     }
-                    onPersistState(false)
                 }
+                onPersistState(false)
             },
         )
     }
@@ -263,24 +269,40 @@ internal class VaultAccountRouter(
             },
         )
     }
+}
 
-    private suspend fun syncVaultSnapshot() {
-        val s = uiState.value
-        val res = exportCoordinator.syncSnapshot(s.accountState, s.allItems, s.settings.defaultCurrency)
-        val msg = res.fold(onSuccess = { it }, onFailure = { "Sync failed: ${it.localizedMessage}" })
-        uiState.update { it.withStatus(msg) }
+private suspend fun applyPreferenceAction(
+    preferencesRepository: UserPreferencesRepository,
+    action: KeepBillAction,
+): Boolean {
+    when (action) {
+        is KeepBillAction.SetThemeMode -> preferencesRepository.setThemeMode(action.mode)
+        is KeepBillAction.SetDynamicColor -> preferencesRepository.setDynamicColor(action.enabled)
+        is KeepBillAction.SetDefaultCurrency -> preferencesRepository.setDefaultCurrency(action.currency)
+        is KeepBillAction.SetAlerts30d -> preferencesRepository.setAlerts30d(action.enabled)
+        is KeepBillAction.SetAlerts7d -> preferencesRepository.setAlerts7d(action.enabled)
+        is KeepBillAction.SetHapticFeedback -> preferencesRepository.setHapticFeedback(action.enabled)
+        else -> return false
     }
+    return true
+}
 
-    private suspend fun clearExportCache() {
-        val removed = ShareFileHelper.clearExportCache(appContext)
-        val remaining = ShareFileHelper.exportCacheSizeBytes(appContext)
-        uiState.update {
-            it.copy(exportCacheBytes = remaining).withStatus("Cleared $removed cached export file(s)")
-        }
-    }
+private suspend fun syncVaultSnapshot(
+    exportCoordinator: VaultExportCoordinator,
+    container: AppContainer,
+    uiState: MutableStateFlow<KeepBillUiState>,
+) {
+    val s = uiState.value
+    val res = exportCoordinator.syncSnapshot(s.accountState, s.allItems, s.settings.defaultCurrency)
+    val msg = res.fold(onSuccess = { it }, onFailure = { "Sync failed: ${it.localizedMessage}" })
+    uiState.update { it.withStatus(msg) }
+}
 
-    private suspend fun refreshExportCacheSize() {
-        val bytes = ShareFileHelper.exportCacheSizeBytes(appContext)
-        uiState.update { it.copy(exportCacheBytes = bytes) }
-    }
+private suspend fun clearExportCache(
+    appContext: Context,
+    uiState: MutableStateFlow<KeepBillUiState>,
+) {
+    val removed = ShareFileHelper.clearExportCache(appContext)
+    val remaining = ShareFileHelper.exportCacheSizeBytes(appContext)
+    uiState.update { it.copy(exportCacheBytes = remaining).withStatus("Cleared $removed cached export file(s)") }
 }

@@ -6,9 +6,6 @@ import android.net.Uri
 import io.appfactory.keepbill.AppContainer
 import io.appfactory.keepbill.domain.demo.DemoDocumentId
 import io.appfactory.keepbill.platform.AppTier
-import io.appfactory.keepbill.platform.ShareFileHelper
-import io.appfactory.keepbill.platform.ThermalInkEnhancer
-import io.appfactory.keepbill.platform.WarrantyAlertWorker
 import io.appfactory.keepbill.ui.screens.capture.CaptureDraftState
 import io.appfactory.keepbill.ui.screens.vault.KeepBillUiState
 import kotlinx.coroutines.CancellationException
@@ -61,74 +58,45 @@ internal class VaultActionRouter(
             }
             is KeepBillAction.LoadDemoSample ->
                 launchBitmapPipeline("Demo load", action.sampleId) {
-                    val (sample, bmp) = captureCoordinator.prepareDemoDraft(action.sampleId)
-                    uiState.update { cur ->
-                        val targetMode = resolveDemoCaptureMode(sample.isSerialPlate, cur.captureDraft.captureMode)
-                        cur.copy(
-                            currentDestination = KeepBillDestination.CAPTURE,
-                            captureDraft =
-                            cur.captureDraft.copy(
-                                captureMode = targetMode,
-                                selectedDemoId = action.sampleId,
-                            ),
-                        )
-                    }
-                    bmp
+                    loadDemoSampleBitmap(captureCoordinator, uiState, action.sampleId)
                 }
             is KeepBillAction.ProcessCapturedBitmap ->
                 launchBitmapPipeline("Process capture", action.demoHint) { action.bitmap }
             is KeepBillAction.ImportSharedOrPickedUri -> importUri(action.uri, action.mimeType)
             is KeepBillAction.ImportBatchUris -> importBatchUris(action.uris)
             is KeepBillAction.AttachProductPhotoUri ->
-                launchSafe("Attach product photo", isCaptureOp = true) {
-                    uiState.update { it.copy(captureDraft = it.captureDraft.copy(isProcessing = true)) }
-                    val decoded = captureCoordinator.decodeUriToBitmap(action.uri, "image/*")
-                    if (decoded == null) {
-                        uiState.update {
-                            it
-                                .copy(captureDraft = it.captureDraft.copy(isProcessing = false))
-                                .withStatus("Could not decode selected product image")
-                        }
-                    } else {
-                        val oldPath = uiState.value.captureDraft.savedProductPath
-                        val savedPath = ThermalInkEnhancer.saveVaultBitmap(appContext, decoded, "product")
-                        uiState.update {
-                            val nextDraft =
-                                it.captureDraft.copy(
-                                    isProcessing = false,
-                                    productBitmap = decoded,
-                                    savedProductPath = savedPath,
-                                )
-                            it.copy(captureDraft = nextDraft).withStatus("Product / serial photo attached")
-                        }
-                        if (oldPath != null && oldPath != savedPath) {
-                            container.vaultRepository.pruneOrphanedMediaPaths(listOf(oldPath))
-                        }
-                        onPersistState(false)
-                    }
+                launchSafe("Attach product photo", true) {
+                    attachProductPhotoFromUri(
+                        appContext = appContext,
+                        captureCoordinator = captureCoordinator,
+                        vaultRepository = container.vaultRepository,
+                        uiState = uiState,
+                        uri = action.uri,
+                        onPersistState = onPersistState,
+                    )
                 }
             is KeepBillAction.AttachProductBitmap ->
-                launchSafe("Attach product photo", isCaptureOp = true) {
-                    val oldPath = uiState.value.captureDraft.savedProductPath
-                    val savedPath = ThermalInkEnhancer.saveVaultBitmap(appContext, action.bitmap, "product")
-                    uiState.update {
-                        val nextDraft =
-                            it.captureDraft.copy(
-                                productBitmap = action.bitmap,
-                                savedProductPath = savedPath,
-                            )
-                        it.copy(captureDraft = nextDraft)
-                            .withStatus("Product / serial photo attached for Claim Packet PDF")
-                    }
-                    if (oldPath != null && oldPath != savedPath) {
-                        container.vaultRepository.pruneOrphanedMediaPaths(listOf(oldPath))
-                    }
-                    onPersistState(false)
+                launchSafe("Attach product photo", true) {
+                    saveProductBitmap(
+                        appContext = appContext,
+                        vaultRepository = container.vaultRepository,
+                        uiState = uiState,
+                        bitmap = action.bitmap,
+                        statusText = "Product / serial photo attached for Claim Packet PDF",
+                        onPersistState = onPersistState,
+                    )
                 }
             is KeepBillAction.SaveDraft -> saveDraft(action.splitMultiItems)
             is KeepBillAction.AddDraftToBatchQueue -> queueCurrentDraft()
             is KeepBillAction.CommitBatchQueue -> commitQueue()
-            is KeepBillAction.RemoveBatchEntry -> removeBatchEntry(action.entryId)
+            is KeepBillAction.RemoveBatchEntry ->
+                removeBatchEntryFromState(
+                    entryId = action.entryId,
+                    vaultRepository = container.vaultRepository,
+                    uiState = uiState,
+                    launchSafe = ::launchSafe,
+                    onPersistState = onPersistState,
+                )
             else -> Unit
         }
     }
@@ -145,46 +113,8 @@ internal class VaultActionRouter(
                 uiState.update { it.copy(taxYearFilter = action.year) }
                 onPersistState(false)
             }
-            is KeepBillAction.TestLocalRadarAlert -> {
-                val alerts = uiState.value.pendingAlerts
-                val canNotify = WarrantyAlertWorker.canPostNotifications(appContext)
-                if (canNotify && alerts.isNotEmpty()) {
-                    WarrantyAlertWorker.postGroupedAlerts(appContext, alerts)
-                }
-                val msg =
-                    when {
-                        !canNotify && alerts.isNotEmpty() ->
-                            "Notifications blocked in system settings — ${alerts.size} deadline(s) found in Radar"
-                        !canNotify ->
-                            "Notifications blocked in system settings — no deadlines in the 30-day window"
-                        alerts.isNotEmpty() ->
-                            "Radar checked: ${alerts.size} deadline(s) in 30d/7d alert window"
-                        else ->
-                            "Radar checked: no deadlines within the 30-day window"
-                    }
-                uiState.update { it.withStatus(msg) }
-            }
-            else ->
-                launchSafe("Export") {
-                    val s = uiState.value
-                    val res =
-                        exportCoordinator.handleAction(
-                            action = action,
-                            items = s.allItems,
-                            taxYear = s.taxYearFilter,
-                            currency = s.settings.defaultCurrency,
-                        ) ?: Result.success("")
-                    val cacheBytes = ShareFileHelper.exportCacheSizeBytes(appContext)
-                    val msg =
-                        res.fold(
-                            onSuccess = { m -> m.ifBlank { null } },
-                            onFailure = { e -> "Export error: ${e.localizedMessage ?: "failed"}" },
-                        )
-                    uiState.update { cur ->
-                        val updated = cur.copy(exportCacheBytes = cacheBytes)
-                        if (msg != null) updated.withStatus(msg) else updated
-                    }
-                }
+            is KeepBillAction.TestLocalRadarAlert -> triggerLocalRadarAlert(appContext, uiState)
+            else -> launchSafe("Export") { executeExportAction(appContext, exportCoordinator, uiState, action) }
         }
     }
 
@@ -195,25 +125,7 @@ internal class VaultActionRouter(
         ) {
             uiState.update { it.copy(isAuthBusy = true, authErrorMessage = null, authNoticeMessage = null) }
         }
-        launchSafe("Settings") {
-            accountRouter.handleAction(action)
-        }
-    }
-
-    private fun removeBatchEntry(entryId: String) {
-        val removedEntry = uiState.value.captureDraft.batchQueue.firstOrNull { it.id == entryId }
-        uiState.update { s ->
-            val filtered = s.captureDraft.batchQueue.filterNot { it.id == entryId }
-            s.copy(captureDraft = s.captureDraft.copy(batchQueue = filtered))
-        }
-        if (removedEntry != null) {
-            launchSafe("Prune media") {
-                container.vaultRepository.pruneOrphanedMediaPaths(
-                    listOfNotNull(removedEntry.receiptImagePath, removedEntry.enhancedImagePath),
-                )
-            }
-        }
-        onPersistState(false)
+        launchSafe("Settings") { accountRouter.handleAction(action) }
     }
 
     private fun launchBitmapPipeline(
@@ -240,24 +152,9 @@ internal class VaultActionRouter(
                     val merged = mergeConcurrentDraftEdits(baselineDraft, cur.captureDraft, parsedDraft)
                     cur.copy(captureDraft = merged).withStatus(message)
                 }
-                pruneReplacedMedia(baselineDraft, uiState.value.captureDraft)
+                pruneReplacedMedia(container.vaultRepository, baselineDraft, uiState.value.captureDraft)
                 onPersistState(false)
             }
-    }
-
-    private suspend fun pruneReplacedMedia(
-        before: CaptureDraftState,
-        after: CaptureDraftState,
-    ) {
-        val oldPaths =
-            listOfNotNull(
-                before.savedReceiptPath?.takeIf { it != after.savedReceiptPath },
-                before.savedEnhancedPath?.takeIf { it != after.savedEnhancedPath },
-                before.savedProductPath?.takeIf { it != after.savedProductPath },
-            )
-        if (oldPaths.isNotEmpty()) {
-            container.vaultRepository.pruneOrphanedMediaPaths(oldPaths)
-        }
     }
 
     private fun saveDraft(splitMultiItems: Boolean) {
@@ -313,7 +210,7 @@ internal class VaultActionRouter(
                         val merged = mergeConcurrentDraftEdits(baselineDraft, cur.captureDraft, parsedDraft)
                         cur.copy(captureDraft = merged).withStatus(message)
                     }
-                    pruneReplacedMedia(baselineDraft, uiState.value.captureDraft)
+                    pruneReplacedMedia(container.vaultRepository, baselineDraft, uiState.value.captureDraft)
                     onPersistState(false)
                 }
             }
@@ -415,75 +312,3 @@ internal class VaultActionRouter(
         }
     }
 }
-
-private fun handleDeleteAction(
-    action: KeepBillAction,
-    launchSafe: (String, Boolean, suspend () -> Unit) -> Job,
-    container: AppContainer,
-    uiState: MutableStateFlow<KeepBillUiState>,
-    onPersistState: (Boolean) -> Unit,
-): Boolean {
-    when (action) {
-        is KeepBillAction.DeleteItem ->
-            launchSafe("Delete item", false) {
-                val previousDeleted = uiState.value.lastDeletedItem
-                if (previousDeleted != null && previousDeleted.id != action.item.id) {
-                    container.vaultRepository.pruneOrphanedMediaFor(previousDeleted)
-                }
-                container.vaultRepository.deleteItem(action.item.id, pruneOrphanedMedia = false)
-                uiState.update {
-                    it
-                        .copy(
-                            selectedItemId = if (it.selectedItemId == action.item.id) null else it.selectedItemId,
-                            lastDeletedItem = action.item,
-                        ).withStatus("Removed ${action.item.title} from vault")
-                }
-                onPersistState(false)
-            }
-        KeepBillAction.RestoreDeletedItem ->
-            launchSafe("Restore item", false) {
-                val itemToRestore = uiState.value.lastDeletedItem ?: return@launchSafe
-                val restoredId = container.vaultRepository.upsertItem(itemToRestore)
-                uiState.update {
-                    it
-                        .copy(
-                            selectedItemId = restoredId,
-                            lastDeletedItem = null,
-                        ).withStatus("Restored ${itemToRestore.title} to vault")
-                }
-                onPersistState(false)
-            }
-        KeepBillAction.DismissUndoDelete ->
-            launchSafe("Finalize delete", false) {
-                val pending = uiState.value.lastDeletedItem ?: return@launchSafe
-                uiState.update { it.copy(lastDeletedItem = null) }
-                container.vaultRepository.pruneOrphanedMediaFor(pending)
-            }
-        else -> return false
-    }
-    return true
-}
-
-private fun resolveDemoCaptureMode(
-    isSerialPlate: Boolean,
-    currentMode: CaptureMode,
-): CaptureMode = when {
-    isSerialPlate -> CaptureMode.SERIAL_PLATE
-    currentMode == CaptureMode.BATCH_SHOEBOX -> CaptureMode.BATCH_SHOEBOX
-    else -> CaptureMode.RECEIPT
-}
-
-private fun mergeConcurrentDraftEdits(
-    before: CaptureDraftState,
-    latest: CaptureDraftState,
-    parsed: CaptureDraftState,
-): CaptureDraftState = parsed.copy(
-    merchant = if (latest.merchant != before.merchant) latest.merchant else parsed.merchant,
-    title = if (latest.title != before.title) latest.title else parsed.title,
-    purchaseDateIso =
-    if (latest.purchaseDateIso != before.purchaseDateIso) latest.purchaseDateIso else parsed.purchaseDateIso,
-    totalText = if (latest.totalText != before.totalText) latest.totalText else parsed.totalText,
-    modelNumber = if (latest.modelNumber != before.modelNumber) latest.modelNumber else parsed.modelNumber,
-    serialNumber = if (latest.serialNumber != before.serialNumber) latest.serialNumber else parsed.serialNumber,
-    notes = if (latest.notes != before.notes) latest.notes else parsed.notes,
-)

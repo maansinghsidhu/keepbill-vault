@@ -144,32 +144,33 @@ fun SettingsScreen(
     }
 
     if (showClearCacheConfirm) {
-        AlertDialog(
-            onDismissRequest = { showClearCacheConfirm = false },
-            title = { Text("Clear Export Cache?") },
-            text = {
-                Text(
-                    "Removes temporary PDF, CSV, and ZIP share files from cache. Your vaulted receipts, " +
-                        "serials, and proof photos are not affected.",
-                )
+        ClearExportCacheDialog(
+            onConfirm = {
+                showClearCacheConfirm = false
+                onAction(KeepBillAction.ClearExportCache)
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showClearCacheConfirm = false
-                        onAction(KeepBillAction.ClearExportCache)
-                    },
-                ) {
-                    Text("Clear Cache")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearCacheConfirm = false }) {
-                    Text("Cancel")
-                }
-            },
+            onDismiss = { showClearCacheConfirm = false },
         )
     }
+}
+
+@Composable
+private fun ClearExportCacheDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Clear Export Cache?") },
+        text = {
+            Text(
+                "Removes temporary PDF, CSV, and ZIP share files from cache. Your vaulted receipts, " +
+                    "serials, and proof photos are not affected.",
+            )
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Clear Cache") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -392,7 +393,6 @@ private fun DeveloperPreviewSection(
     onSwitchTier: (AppTier) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val haptics = LocalHapticFeedback.current
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -400,11 +400,7 @@ private fun DeveloperPreviewSection(
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             Row(
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable { expanded = !expanded },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { expanded = !expanded },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -431,52 +427,66 @@ private fun DeveloperPreviewSection(
                 )
             }
             AnimatedVisibility(visible = expanded) {
-                Column(
-                    modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = "Test Free and Pro capabilities locally without billing ($entitlementSource).",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        FilterChip(
-                            selected = tier == AppTier.FREE,
-                            onClick = {
-                                haptics.tickIfEnabled(hapticsEnabled)
-                                onSwitchTier(AppTier.FREE)
-                            },
-                            label = { Text("Free Tier", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            modifier = Modifier.weight(1f),
-                        )
-                        FilterChip(
-                            selected = tier == AppTier.PRO,
-                            onClick = {
-                                haptics.tickIfEnabled(hapticsEnabled)
-                                onSwitchTier(AppTier.PRO)
-                            },
-                            label = { Text("Pro Preview", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            onSwitchTier(if (tier == AppTier.PRO) AppTier.FREE else AppTier.PRO)
-                        },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) {
-                        Text(
-                            if (tier == AppTier.PRO) "Reset to Free Tier" else "Activate Pro Preview",
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+                DeveloperPreviewContent(
+                    tier = tier,
+                    entitlementSource = entitlementSource,
+                    hapticsEnabled = hapticsEnabled,
+                    onSwitchTier = onSwitchTier,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun DeveloperPreviewContent(
+    tier: AppTier,
+    entitlementSource: String,
+    hapticsEnabled: Boolean,
+    onSwitchTier: (AppTier) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    Column(
+        modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = "Test Free and Pro capabilities locally without billing ($entitlementSource).",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = tier == AppTier.FREE,
+                onClick = {
+                    haptics.tickIfEnabled(hapticsEnabled)
+                    onSwitchTier(AppTier.FREE)
+                },
+                label = { Text("Free Tier", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.weight(1f),
+            )
+            FilterChip(
+                selected = tier == AppTier.PRO,
+                onClick = {
+                    haptics.tickIfEnabled(hapticsEnabled)
+                    onSwitchTier(AppTier.PRO)
+                },
+                label = { Text("Pro Preview", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        OutlinedButton(
+            onClick = { onSwitchTier(if (tier == AppTier.PRO) AppTier.FREE else AppTier.PRO) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Text(
+                if (tier == AppTier.PRO) "Reset to Free Tier" else "Activate Pro Preview",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

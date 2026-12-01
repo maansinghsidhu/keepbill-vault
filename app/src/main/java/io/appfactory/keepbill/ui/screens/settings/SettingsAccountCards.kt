@@ -220,6 +220,47 @@ private fun SignedInAccountSection(
     onRequestSignOut: () -> Unit,
     onRequestDeleteAccount: () -> Unit,
 ) {
+    SignedInIdentityHeader(account = account)
+
+    lastSyncAtMs?.let { syncTime ->
+        val formatted = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(syncTime))
+        Text(
+            text = "Last sync: $formatted (${lastSyncTarget.orEmpty()})",
+            style = TabularMonoStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
+            color = MaterialTheme.colorScheme.secondary,
+        )
+    }
+
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = onSyncNow, modifier = Modifier.weight(1.25f).heightIn(min = 48.dp)) {
+            Icon(Icons.Outlined.CloudSync, contentDescription = null)
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = if (DistributionInfo.IS_FOSS) "Save Snapshot" else "Sync Now",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        OutlinedButton(onClick = onRequestSignOut, modifier = Modifier.weight(0.9f).heightIn(min = 48.dp)) {
+            Text("Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+
+    if (!DistributionInfo.IS_FOSS) {
+        TextButton(
+            onClick = onRequestDeleteAccount,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Icon(Icons.Outlined.DeleteForever, contentDescription = null)
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Delete Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun SignedInIdentityHeader(account: AccountState.SignedIn) {
     val initials =
         account.displayName
             .split(Regex("""\s+"""))
@@ -267,42 +308,6 @@ private fun SignedInAccountSection(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-        }
-    }
-
-    lastSyncAtMs?.let { syncTime ->
-        val formatted = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(syncTime))
-        Text(
-            text = "Last sync: $formatted (${lastSyncTarget.orEmpty()})",
-            style = TabularMonoStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-            color = MaterialTheme.colorScheme.secondary,
-        )
-    }
-
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = onSyncNow, modifier = Modifier.weight(1.25f).heightIn(min = 48.dp)) {
-            Icon(Icons.Outlined.CloudSync, contentDescription = null)
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = if (DistributionInfo.IS_FOSS) "Save Snapshot" else "Sync Now",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        OutlinedButton(onClick = onRequestSignOut, modifier = Modifier.weight(0.9f).heightIn(min = 48.dp)) {
-            Text("Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-
-    if (!DistributionInfo.IS_FOSS) {
-        TextButton(
-            onClick = onRequestDeleteAccount,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) {
-            Icon(Icons.Outlined.DeleteForever, contentDescription = null)
-            Spacer(modifier = Modifier.width(6.dp))
-            Text("Delete Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

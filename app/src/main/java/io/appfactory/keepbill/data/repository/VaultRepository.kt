@@ -180,16 +180,6 @@ class VaultRepository(
         KeepBillWidgetUpdater.refreshAll(context)
     }
 
-    suspend fun pruneOrphanedMediaFor(item: VaultItem) = withContext(Dispatchers.IO) {
-        pruneOrphanedMediaPaths(
-            listOfNotNull(
-                item.receiptImagePath,
-                item.enhancedReceiptImagePath,
-                item.productImagePath,
-            ),
-        )
-    }
-
     suspend fun pruneOrphanedMediaPaths(candidatePaths: List<String>) = withContext(Dispatchers.IO) {
         if (candidatePaths.isEmpty()) return@withContext
         deleteOrphanedMediaForPaths(
@@ -257,6 +247,16 @@ class VaultRepository(
         }
         return savedId
     }
+}
+
+internal suspend fun VaultRepository.pruneOrphanedMediaFor(item: VaultItem) {
+    pruneOrphanedMediaPaths(
+        listOfNotNull(
+            item.receiptImagePath,
+            item.enhancedReceiptImagePath,
+            item.productImagePath,
+        ),
+    )
 }
 
 private suspend fun rebuildFtsIndex(
