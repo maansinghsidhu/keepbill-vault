@@ -144,9 +144,9 @@ fun AppRoot(
                 .padding(start = 16.dp, top = snackbarTopPadding, end = 16.dp, bottom = 8.dp)
                 .widthIn(max = 560.dp),
         )
-    }
 
-    SettingsAccountAndPolicyDialogs(state = state, onAction = onAction)
+        SettingsAccountAndPolicyDialogs(state = state, onAction = onAction)
+    }
 }
 
 @Composable
@@ -198,6 +198,10 @@ private fun AppRootBackHandler(
 ) {
     val enabled =
         state.activePolicyDoc != null ||
+            state.showReauthDialog ||
+            state.deleteAccountStep > 0 ||
+            state.showLogoutConfirm ||
+            state.showForgotPasswordDialog ||
             state.showAuthScreen ||
             state.showProSheet ||
             state.selectedItemId != null ||
@@ -205,6 +209,11 @@ private fun AppRootBackHandler(
     BackHandler(enabled = enabled) {
         when {
             state.activePolicyDoc != null -> onAction(KeepBillAction.OpenPolicyDocument(null))
+            state.showReauthDialog -> if (!state.isDeletingAccount) onAction(KeepBillAction.DismissReauthDialog)
+            state.deleteAccountStep > 0 ->
+                if (!state.isDeletingAccount) onAction(KeepBillAction.SetDeleteAccountStep(0))
+            state.showLogoutConfirm -> onAction(KeepBillAction.SetLogoutConfirmOpen(false))
+            state.showForgotPasswordDialog -> onAction(KeepBillAction.SetForgotPasswordOpen(false))
             state.showAuthScreen -> onAction(KeepBillAction.DismissAuthScreen)
             state.showProSheet -> onAction(KeepBillAction.SetShowProSheet(false))
             state.selectedItemId != null -> onAction(KeepBillAction.SelectItem(null))

@@ -1,12 +1,21 @@
 package io.appfactory.keepbill.ui.screens.settings
 
 import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,8 +41,10 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -145,27 +157,11 @@ private fun DeleteAccountStepTwoDialog(
     var confirmText by rememberSaveable { mutableStateOf("") }
     val confirmed = confirmText.trim().equals("DELETE", ignoreCase = true)
 
-    AlertDialog(
-        onDismissRequest = { if (!isDeleting) onDismiss() },
-        title = { Text("Confirm Permanent Deletion") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    "This action cannot be undone. Type DELETE below to permanently remove your cloud account " +
-                        "and synced cloud vault backups.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                OutlinedTextField(
-                    value = confirmText,
-                    onValueChange = { confirmText = it },
-                    label = { Text("Type DELETE to confirm") },
-                    singleLine = true,
-                    enabled = !isDeleting,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
+    ArchivalFormModalOverlay(
+        title = "Confirm Permanent Deletion",
+        onDismiss = onDismiss,
+        dismissOnScrimClick = !isDeleting,
+        confirmContent = {
             TextButton(
                 onClick = onConfirmDelete,
                 enabled = confirmed && !isDeleting,
@@ -174,12 +170,26 @@ private fun DeleteAccountStepTwoDialog(
                 Text(if (isDeleting) "Deleting..." else "Delete Forever")
             }
         },
-        dismissButton = {
+        dismissContent = {
             TextButton(onClick = onDismiss, enabled = !isDeleting) {
                 Text("Keep Account")
             }
         },
-    )
+    ) {
+        Text(
+            "This action cannot be undone. Type DELETE below to permanently remove your cloud account " +
+                "and synced cloud vault backups.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        OutlinedTextField(
+            value = confirmText,
+            onValueChange = { confirmText = it },
+            label = { Text("Type DELETE to confirm") },
+            singleLine = true,
+            enabled = !isDeleting,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @Composable
@@ -196,78 +206,160 @@ private fun ReauthBeforeDeleteDialog(
     val showPasswordOption = account?.hasPasswordProvider == true
     val showGoogleOption = account?.hasGoogleProvider != false
 
-    AlertDialog(
-        onDismissRequest = { if (!isDeleting) onDismiss() },
-        title = { Text("Verify Identity to Delete") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text =
-                    "For your security, please re-confirm your sign-in before we delete your cloud backups " +
-                        "and account.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                if (!errorMessage.isNullOrBlank()) {
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = errorMessage,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(10.dp),
-                        )
-                    }
-                }
-                if (showGoogleOption) {
-                    Button(
-                        onClick = onVerifyGoogle,
-                        enabled = !isDeleting,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) {
-                        Text("Verify with Google")
-                    }
-                }
-                if (showPasswordOption) {
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Current Password") },
-                        singleLine = true,
-                        enabled = !isDeleting,
-                        visualTransformation =
-                        if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(
-                                    imageVector =
-                                    if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (passwordVisible) "Hide password" else "Show password",
-                                )
-                            }
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedButton(
-                        onClick = { onVerifyPassword(password) },
-                        enabled = !isDeleting && password.isNotBlank(),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) {
-                        Text(if (isDeleting) "Deleting..." else "Verify Password & Delete")
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
+    ArchivalFormModalOverlay(
+        title = "Verify Identity to Delete",
+        onDismiss = onDismiss,
+        dismissOnScrimClick = !isDeleting,
+        confirmContent = {},
+        dismissContent = {
             TextButton(onClick = onDismiss, enabled = !isDeleting) {
                 Text("Cancel")
             }
         },
+    ) {
+        Text(
+            text =
+            "For your security, please re-confirm your sign-in before we delete your cloud backups " +
+                "and account.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (!errorMessage.isNullOrBlank()) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = errorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(10.dp),
+                )
+            }
+        }
+        if (showGoogleOption) {
+            Button(
+                onClick = onVerifyGoogle,
+                enabled = !isDeleting,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text("Verify with Google")
+            }
+        }
+        if (showPasswordOption) {
+            ReauthPasswordSection(
+                password = password,
+                onPasswordChange = { password = it },
+                passwordVisible = passwordVisible,
+                onToggleVisible = { passwordVisible = !passwordVisible },
+                isDeleting = isDeleting,
+                onVerifyPassword = { onVerifyPassword(password) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReauthPasswordSection(
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    passwordVisible: Boolean,
+    onToggleVisible: () -> Unit,
+    isDeleting: Boolean,
+    onVerifyPassword: () -> Unit,
+) {
+    OutlinedTextField(
+        value = password,
+        onValueChange = onPasswordChange,
+        label = { Text("Current Password") },
+        singleLine = true,
+        enabled = !isDeleting,
+        visualTransformation =
+        if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        trailingIcon = {
+            IconButton(onClick = onToggleVisible) {
+                Icon(
+                    imageVector =
+                    if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                )
+            }
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        modifier = Modifier.fillMaxWidth(),
     )
+    OutlinedButton(
+        onClick = onVerifyPassword,
+        enabled = !isDeleting && password.isNotBlank(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    ) {
+        Text(if (isDeleting) "Deleting..." else "Verify Password & Delete")
+    }
+}
+
+@Composable
+internal fun ArchivalFormModalOverlay(
+    title: String,
+    onDismiss: () -> Unit,
+    confirmContent: @Composable () -> Unit,
+    dismissContent: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissOnScrimClick: Boolean = true,
+    bodyContent: @Composable () -> Unit,
+) {
+    val scrimInteraction = remember { MutableInteractionSource() }
+    val cardInteraction = remember { MutableInteractionSource() }
+    Box(
+        modifier =
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
+            .clickable(
+                interactionSource = scrimInteraction,
+                indication = null,
+                onClick = { if (dismissOnScrimClick) onDismiss() },
+            ).statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            shadowElevation = 6.dp,
+            modifier =
+            Modifier
+                .widthIn(min = 280.dp, max = 420.dp)
+                .fillMaxWidth()
+                .clickable(interactionSource = cardInteraction, indication = null, onClick = {}),
+        ) {
+            Column(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = AlertDialogDefaults.titleContentColor,
+                )
+                bodyContent()
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    dismissContent()
+                    confirmContent()
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

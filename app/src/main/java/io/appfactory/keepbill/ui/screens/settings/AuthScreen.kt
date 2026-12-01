@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -79,49 +78,51 @@ fun AuthScreen(
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Column(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+    Box(modifier = modifier.fillMaxSize()) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
         ) {
-            AuthTopBar(onBack = { onAction(KeepBillAction.DismissAuthScreen) })
             Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                modifier =
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                AuthScreenBody(
-                    state = state,
-                    activity = activity,
-                    displayName = displayName,
-                    onDisplayNameChange = { displayName = it },
-                    email = email,
-                    onEmailChange = { email = it },
-                    password = password,
-                    onPasswordChange = { password = it },
-                    passwordVisible = passwordVisible,
-                    onTogglePasswordVisible = { passwordVisible = !passwordVisible },
-                    onAction = onAction,
-                )
+                AuthTopBar(onBack = { onAction(KeepBillAction.DismissAuthScreen) })
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    AuthScreenBody(
+                        state = state,
+                        activity = activity,
+                        displayName = displayName,
+                        onDisplayNameChange = { displayName = it },
+                        email = email,
+                        onEmailChange = { email = it },
+                        password = password,
+                        onPasswordChange = { password = it },
+                        passwordVisible = passwordVisible,
+                        onTogglePasswordVisible = { passwordVisible = !passwordVisible },
+                        onAction = onAction,
+                    )
+                }
             }
         }
-    }
 
-    if (state.showForgotPasswordDialog) {
-        ForgotPasswordDialog(
-            initialEmail = email,
-            isBusy = state.isAuthBusy,
-            onDismiss = { onAction(KeepBillAction.SetForgotPasswordOpen(false)) },
-            onSubmit = { targetEmail -> onAction(KeepBillAction.SendPasswordReset(targetEmail)) },
-        )
+        if (state.showForgotPasswordDialog) {
+            ForgotPasswordDialog(
+                initialEmail = email,
+                isBusy = state.isAuthBusy,
+                onDismiss = { onAction(KeepBillAction.SetForgotPasswordOpen(false)) },
+                onSubmit = { targetEmail -> onAction(KeepBillAction.SendPasswordReset(targetEmail)) },
+            )
+        }
     }
 }
 
@@ -511,26 +512,10 @@ private fun ForgotPasswordDialog(
     onSubmit: (String) -> Unit,
 ) {
     var resetEmail by rememberSaveable(initialEmail) { mutableStateOf(initialEmail) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Reset Password") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "Enter your email address and we'll send a password reset link if an account exists.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                OutlinedTextField(
-                    value = resetEmail,
-                    onValueChange = { resetEmail = it },
-                    label = { Text("Email Address") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
+    ArchivalFormModalOverlay(
+        title = "Reset Password",
+        onDismiss = onDismiss,
+        confirmContent = {
             TextButton(
                 onClick = { onSubmit(resetEmail) },
                 enabled = !isBusy && resetEmail.isNotBlank(),
@@ -538,10 +523,23 @@ private fun ForgotPasswordDialog(
                 Text("Send Reset Link")
             }
         },
-        dismissButton = {
+        dismissContent = {
             TextButton(onClick = onDismiss) {
                 Text("Cancel")
             }
         },
-    )
+    ) {
+        Text(
+            text = "Enter your email address and we'll send a password reset link if an account exists.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        OutlinedTextField(
+            value = resetEmail,
+            onValueChange = { resetEmail = it },
+            label = { Text("Email Address") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
