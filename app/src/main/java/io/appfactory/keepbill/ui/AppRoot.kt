@@ -42,6 +42,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -106,6 +107,7 @@ fun AppRoot(
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val saveableStateHolder = rememberSaveableStateHolder()
     val useRail = widthSizeClass != WindowWidthSizeClass.Compact
 
     UndoDeleteSnackbarEffect(
@@ -117,49 +119,17 @@ fun AppRoot(
     AppRootBackHandler(state = state, onAction = onAction)
 
     Box(modifier = modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
-            snackbarHost = {},
-            floatingActionButton = {
-                if (!state.showAuthScreen &&
-                    !state.showProSheet &&
-                    state.currentDestination == KeepBillDestination.VAULT
-                ) {
-                    FloatingActionButton(
-                        onClick = { onAction(KeepBillAction.Navigate(KeepBillDestination.CAPTURE)) },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ) {
-                        Icon(Icons.Outlined.DocumentScanner, contentDescription = "Quick Snap Receipt")
-                    }
+        when {
+            state.showAuthScreen -> AuthScreen(state = state, onAction = onAction)
+            state.showProSheet -> SubscriptionScreen(state = state, onAction = onAction)
+            else ->
+                saveableStateHolder.SaveableStateProvider("main_scaffold") {
+                    MainAppScaffold(
+                        state = state,
+                        useRail = useRail,
+                        onAction = onAction,
+                    )
                 }
-            },
-            bottomBar = {
-                if (!useRail && !state.showAuthScreen && !state.showProSheet) {
-                    KeepBillBottomBar(current = state.currentDestination, onNavigate = {
-                        onAction(KeepBillAction.Navigate(it))
-                    })
-                }
-            },
-        ) { innerPadding ->
-            Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                if (useRail && !state.showAuthScreen && !state.showProSheet) {
-                    KeepBillNavRail(current = state.currentDestination, onNavigate = {
-                        onAction(KeepBillAction.Navigate(it))
-                    })
-                }
-                Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                    KeepBillContentPane(state = state, useRail = useRail, onAction = onAction)
-                }
-            }
-        }
-
-        if (state.showProSheet) {
-            SubscriptionScreen(state = state, onAction = onAction)
-        }
-        if (state.showAuthScreen) {
-            AuthScreen(state = state, onAction = onAction)
         }
 
         // Top-aligned status banner keeps bottom Capture/Vault CTAs clear of transient feedback.
@@ -175,6 +145,48 @@ fun AppRoot(
     }
 
     SettingsAccountAndPolicyDialogs(state = state, onAction = onAction)
+}
+
+@Composable
+private fun MainAppScaffold(
+    state: KeepBillUiState,
+    useRail: Boolean,
+    onAction: (KeepBillAction) -> Unit,
+) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
+        snackbarHost = {},
+        floatingActionButton = {
+            if (state.currentDestination == KeepBillDestination.VAULT) {
+                FloatingActionButton(
+                    onClick = { onAction(KeepBillAction.Navigate(KeepBillDestination.CAPTURE)) },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
+                    Icon(Icons.Outlined.DocumentScanner, contentDescription = "Quick Snap Receipt")
+                }
+            }
+        },
+        bottomBar = {
+            if (!useRail) {
+                KeepBillBottomBar(current = state.currentDestination, onNavigate = {
+                    onAction(KeepBillAction.Navigate(it))
+                })
+            }
+        },
+    ) { innerPadding ->
+        Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            if (useRail) {
+                KeepBillNavRail(current = state.currentDestination, onNavigate = {
+                    onAction(KeepBillAction.Navigate(it))
+                })
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                KeepBillContentPane(state = state, useRail = useRail, onAction = onAction)
+            }
+        }
+    }
 }
 
 @Composable

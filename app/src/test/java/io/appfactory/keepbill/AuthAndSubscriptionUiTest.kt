@@ -173,6 +173,7 @@ class AuthAndSubscriptionUiTest {
         composeRule
             .onAllNodesWithText("Close")
             .onLast()
+            .performScrollTo()
             .assertIsDisplayed()
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitUntilWithIdle(5_000L) {

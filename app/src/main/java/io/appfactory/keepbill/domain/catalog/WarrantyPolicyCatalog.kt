@@ -374,13 +374,16 @@ object WarrantyPolicyCatalog {
         cluster: SemanticConceptCluster,
         tokens: List<String>,
     ): Boolean = tokens.any { query ->
-        query in cluster.terms ||
-            (
-                query.length >= MIN_PREFIX_LENGTH && cluster.terms.any { term ->
-                    term.startsWith(query) || (term.length >= MIN_PREFIX_LENGTH && query.startsWith(term))
-                }
-                )
+        query in cluster.terms || prefixMatchesCluster(query, cluster.terms)
     }
+
+    private fun prefixMatchesCluster(
+        query: String,
+        terms: Set<String>,
+    ): Boolean = query.length >= MIN_PREFIX_LENGTH &&
+        terms.any { term ->
+            term.startsWith(query) || (term.length >= MIN_PREFIX_LENGTH && query.startsWith(term))
+        }
 
     private fun tokenize(rawText: String): List<String> = rawText
         .lowercase()
