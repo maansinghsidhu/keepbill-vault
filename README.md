@@ -1,14 +1,19 @@
 # KeepBill: Receipt & Warranty Vault
 
+![KeepBill: Receipt & Warranty Vault Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 **Offline receipt, warranty & serial vault with 1-tap claim PDFs — zero ads, zero item caps, zero login wall.**
 
 > **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
 
+[![Product Page](https://img.shields.io/badge/Website-Northfield%20Software-0F4C5C?logo=googlechrome&logoColor=white)](https://maansinghsidhu.github.io/northfield-software-ltd/apps/keepbill-vault.html)
 [![Google Play](https://img.shields.io/badge/Google%20Play-KeepBill-0F4C5C?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.appfactory.keepbill)
 [![F-Droid](https://img.shields.io/badge/F--Droid-KeepBill-1976D2?logo=fdroid&logoColor=white)](https://f-droid.org/packages/io.appfactory.keepbill/)
 [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-KeepBill-1B6B56?logo=android&logoColor=white)](https://apt.izzysoft.de/fdroid/index/apk/io.appfactory.keepbill)
 [![GitHub Releases](https://img.shields.io/badge/GitHub%20Releases-FOSS%20APK-232830?logo=github&logoColor=white)](https://github.com/maansinghsidhu/keepbill-vault/releases)
 [![License](https://img.shields.io/badge/License-Apache%202.0-D97706.svg)](LICENSE)
+
+Explore the [KeepBill App Page](https://maansinghsidhu.github.io/northfield-software-ltd/apps/keepbill-vault.html) or download signed FOSS APKs directly from [GitHub Releases](https://github.com/maansinghsidhu/keepbill-vault/releases).
 
 KeepBill is a native Kotlin + Jetpack Compose Android app engineered around an **Archival Ledger & Thermal Cardstock** design identity (`io.appfactory.keepbill`). It launches directly into your private local vault so you can capture receipts, restore faded thermal ink, track return windows and warranty expirations, and generate insurer-ready Claim Packet PDFs completely offline.
 

@@ -147,13 +147,15 @@ fun SettingsScreen(
                 },
             )
         }
-        item {
-            DeveloperPreviewSection(
-                tier = state.tier,
-                entitlementSource = state.entitlementSource.name,
-                hapticsEnabled = state.settings.hapticFeedbackEnabled,
-                onSwitchTier = { onAction(KeepBillAction.SetPreviewTier(it)) },
-            )
+        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
+            item {
+                DeveloperPreviewSection(
+                    tier = state.tier,
+                    entitlementSource = state.entitlementSource.name,
+                    hapticsEnabled = state.settings.hapticFeedbackEnabled,
+                    onSwitchTier = { onAction(KeepBillAction.SetPreviewTier(it)) },
+                )
+            }
         }
     }
 

@@ -10,12 +10,14 @@ appId: io.appfactory.keepbill
     visible: "Claims, Radar & Tax"
     timeout: 10000
 - assertVisible: "Claims, Radar & Tax"
+- takeScreenshot: "maestro-artifacts/05-claims-radar-tax"
 
 - tapOn: "Settings"
 - extendedWaitUntil:
     visible: "Vault Settings"
     timeout: 10000
 - assertVisible: "Vault Settings"
+- takeScreenshot: "maestro-artifacts/06-settings"
 
 - scrollUntilVisible:
     element: "Manage Plan & Compare"
@@ -26,6 +28,7 @@ appId: io.appfactory.keepbill
     visible: "KeepBill Plans & Pro"
     timeout: 10000
 - assertVisible: "KeepBill Plans & Pro"
+- takeScreenshot: "maestro-artifacts/07-plans-and-pro"
 
 - tapOn: "Back"
 - extendedWaitUntil:

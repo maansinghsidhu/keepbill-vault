@@ -6,6 +6,7 @@ appId: io.appfactory.keepbill
 
 - assertVisible: "KeepBill"
 - assertVisible: "Your Archival Vault Is Empty"
+- takeScreenshot: "maestro-artifacts/01-vault-empty"
 
 - tapOn: "Try Sample"
 - extendedWaitUntil:
@@ -14,6 +15,7 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Thermal-Ink Contrast Filter"
     timeout: 15000
+- takeScreenshot: "maestro-artifacts/02-capture-workbench"
 
 - scrollUntilVisible:
     element: "Store / Manufacturer"
@@ -44,9 +46,11 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Claim Progress"
     timeout: 15000
+- takeScreenshot: "maestro-artifacts/03-item-detail"
 - back
 
 - extendedWaitUntil:
     visible: "PROTECTED VAULT VALUE"
     timeout: 10000
 - assertVisible: "PROTECTED VAULT VALUE"
+- takeScreenshot: "maestro-artifacts/04-vault-populated"
