@@ -12,4 +12,6 @@ object PlatformProviders {
     fun createReceiptOcrEngine(): ReceiptOcrEngine = PlatformReceiptOcrEngine()
 
     fun createRemoteServices(context: Context): VaultRemoteServices = PlatformVaultRemoteServices(context)
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }
