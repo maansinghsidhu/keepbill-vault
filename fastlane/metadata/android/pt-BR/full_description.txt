@@ -1,0 +1,22 @@
+KeepBill é um organizador offline de recibos e garantias criado para substituir caixas de papel e apps presos a assinaturas. Armazene recibos ilimitados, números de série de aparelhos e prazos de devolução localmente no seu dispositivo — sem limite de itens, sem anúncios e sem tela de login obrigatória.
+
+Se você procura um scanner de recibos e rastreador de garantias offline confiável sem assinaturas, o KeepBill abre direto no seu cofre privado. Fotografe recibos, importe faturas em PDF, restaure papel térmico desbotado e gere pacotes de solicitação prontos para seguradoras em segundos, com backup criptografado opcional na nuvem nos builds do Google Play.
+
+POR QUE O KEEPBILL?
+A maioria dos apps de garantia bloqueia seu arquivo com planos mensais ou limites rígidos. O KeepBill oferece um organizador ilimitado de recibos e números de série, além de lembretes confiáveis de vencimento de garantia 100% locais.
+
+RECURSOS GRATUITOS PRINCIPAIS (ITENS ILIMITADOS)
+• Captura CameraX e Realce de Tinta Térmica: Fotografe recibos ou etiquetas de série e transforme tinta térmica cinza desbotada em provas nítidas em preto e branco.
+• Alertas de Devolução e Garantia (30d e 7d antes): Lembretes offline via WorkManager avisam 30 dias e 7 dias antes de o prazo de devolução fechar ou a garantia vencer.
+• Gerador de PDF de Solicitação em 1 Toque: Reúna imagem do recibo, foto do produto, dados da loja, valor, modelo e número de série em um PDF limpo pronto para compartilhar.
+• Busca Instantânea Room FTS5: Pesquise por nome da loja, produto, SKU, número de série, categoria e texto do recibo em milissegundos.
+• Backups Portáteis ZIP, CSV e JSON: Exporte todo o seu cofre — incluindo manifesto JSON, planilha CSV e fotos — e restaure quando quiser sem aprisionamento.
+• Superpoderes Nativos do Android: Fixe o widget Radar de Devoluções e Garantias (Jetpack Glance) na tela inicial, compartilhe PDFs ou fotos direto para o KeepBill ou use Atalhos do App.
+
+RECURSOS PRO DE VISÃO NO DISPOSITIVO E IMPOSTOS
+• Analisador Estruturado de Recibos e Séries: Extraia automaticamente loja, data, impostos, total, prazo de devolução, garantia, modelo e número de série, com divisão de recibos multi-itens em 1 toque.
+• Busca Semântica no Dispositivo: Encontre recibos pelo significado (ex.: "eletrodoméstico de cozinha" ou "pneus de inverno") totalmente no aparelho com motivos da correspondência.
+• Scanner em Lote e Pacote Fiscal Anual: Arquive pilhas de recibos de uma só vez e exporte registros cronológicos do ano fiscal com categorias por linha em CSV ou PDF multipágina.
+
+PRIVACIDADE E CÓDIGO ABERTO
+Zero anúncios, zero rastreadores e zero permissão de internet exigida nos builds FOSS (com sincronização criptografada opcional controlada pelo usuário no Google Play). O KeepBill é código aberto sob licença Apache 2.0, com builds FOSS e Play estritamente isolados.

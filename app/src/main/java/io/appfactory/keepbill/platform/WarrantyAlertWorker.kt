@@ -86,10 +86,10 @@ class WarrantyAlertWorker(
                 val channel =
                     NotificationChannel(
                         CHANNEL_ID,
-                        "Return & Warranty Alerts",
+                        context.getString(R.string.notif_channel_name),
                         NotificationManager.IMPORTANCE_DEFAULT,
                     ).apply {
-                        description = "Offline 30-day and 7-day reminders for store return windows and warranties."
+                        description = context.getString(R.string.notif_channel_desc)
                     }
                 mgr.createNotificationChannel(channel)
             }
@@ -126,15 +126,26 @@ class WarrantyAlertWorker(
             val top = alerts.first()
             val body =
                 if (alerts.size == 1) {
-                    "${top.merchant} — ${top.title} (${top.alertKind}: ${top.daysRemaining}d left)"
+                    context.getString(
+                        R.string.notif_body_single,
+                        top.merchant,
+                        top.title,
+                        context.getString(top.windowKind.labelRes),
+                        top.daysRemaining,
+                    )
                 } else {
-                    "${top.title} (${top.daysRemaining}d left) + ${alerts.size - 1} more upcoming deadline(s)"
+                    context.getString(
+                        R.string.notif_body_multi,
+                        top.title,
+                        top.daysRemaining,
+                        alerts.size - 1,
+                    )
                 }
             val notification =
                 NotificationCompat
                     .Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_notification_vault)
-                    .setContentTitle("KeepBill Return & Warranty Radar")
+                    .setContentTitle(context.getString(R.string.notif_title))
                     .setContentText(body)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                     .setContentIntent(pendingIntent)

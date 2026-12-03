@@ -8,4 +8,450 @@
     <string name="shortcut_serial_long">Scan Appliance Serial Plate</string>
     <string name="shortcut_radar_short">Expiry Radar</string>
     <string name="shortcut_radar_long">Open Return &amp; Warranty Radar</string>
+
+    <!-- Navigation & Filters -->
+    <string name="nav_vault">Vault</string>
+    <string name="nav_capture">Snap</string>
+    <string name="nav_claims_tax">Claims &amp; Tax</string>
+    <string name="nav_settings">Settings</string>
+    <string name="filter_all">All</string>
+    <string name="filter_return_open">Return Open</string>
+    <string name="filter_expiring_soon">Expiring &lt;=30d</string>
+    <string name="filter_protected">Protected</string>
+    <string name="filter_tax_deductible">Tax Deductible</string>
+    <string name="capture_mode_receipt">Receipt / Invoice</string>
+    <string name="capture_mode_serial_plate">Serial Plate</string>
+    <string name="capture_mode_batch_shoebox">Batch Shoebox</string>
+    <string name="capture_mode_pro_suffix">%1$s (Pro)</string>
+
+    <!-- Domain Enums & Categories -->
+    <string name="category_kitchen_appliance">Kitchen &amp; Appliances</string>
+    <string name="category_electronics">Electronics &amp; Computing</string>
+    <string name="category_tools_hardware">Tools &amp; Hardware</string>
+    <string name="category_auto_tires">Auto &amp; Tires</string>
+    <string name="category_home_furniture">Home &amp; Furniture</string>
+    <string name="category_office_deductible">Office &amp; Deductible</string>
+    <string name="category_apparel_gear">Outdoor &amp; Gear</string>
+    <string name="category_other">General Receipt</string>
+
+    <string name="claim_status_none">Filed</string>
+    <string name="claim_status_return_planned">Return Window</string>
+    <string name="claim_status_claim_ready">Claim Ready</string>
+    <string name="claim_status_submitted">Submitted</string>
+    <string name="claim_status_resolved">Resolved</string>
+
+    <string name="urgency_glyph_return_open">◆ RETURN</string>
+    <string name="urgency_glyph_urgent_7d">▲ URGENT</string>
+    <string name="urgency_glyph_expiring_30d">◆ SOON</string>
+    <string name="urgency_glyph_protected">● SAFE</string>
+    <string name="urgency_glyph_expired">■ ENDED</string>
+    <string name="urgency_label_return_open">Return Open</string>
+    <string name="urgency_label_urgent_7d">Urgent &lt;= 7d</string>
+    <string name="urgency_label_expiring_30d">Expiring &lt;= 30d</string>
+    <string name="urgency_label_protected">Active</string>
+    <string name="urgency_label_expired">Ended</string>
+
+    <string name="theme_system">System</string>
+    <string name="theme_light">Archival Stone</string>
+    <string name="theme_dark">Vault Obsidian</string>
+
+    <string name="alert_kind_return_7d">Return Deadline (7d)</string>
+    <string name="alert_kind_return_30d">Return Deadline (30d)</string>
+    <string name="alert_kind_warranty_7d">Warranty Expiry (7d)</string>
+    <string name="alert_kind_warranty_30d">Warranty Expiry (30d)</string>
+
+    <!-- Demo Bench Samples -->
+    <string name="demo_best_buy_label">Best Buy · Stand Mixer</string>
+    <string name="demo_best_buy_subtitle">KitchenAid Artisan · 15-day return + 1Y warranty</string>
+    <string name="demo_home_depot_label">Home Depot · Multi-Tool</string>
+    <string name="demo_home_depot_subtitle">3 hardware line items · 90-day return + 36M warranty</string>
+    <string name="demo_bosch_label">Bosch · Serial Plate</string>
+    <string name="demo_bosch_subtitle">800 Series Dishwasher rating label · E-Nr &amp; S/N</string>
+    <string name="demo_discount_tire_label">Discount Tire · Winter Set</string>
+    <string name="demo_discount_tire_subtitle">4x Michelin X-Ice Snow · 60M treadwear warranty</string>
+    <string name="demo_apple_laptop_label">Apple Store · MacBook Pro</string>
+    <string name="demo_apple_laptop_subtitle">Tax-deductible workstation · 14-day return + 12M</string>
+
+    <!-- Timeline Status -->
+    <string name="status_return_ends_in_days">Return ends in %1$dd</string>
+    <string name="status_return_open_days_left">Return open: %1$dd left</string>
+    <string name="status_warranty_ended_days_ago">Warranty ended %1$dd ago</string>
+    <string name="status_warranty_expires_today">Warranty expires today</string>
+    <string name="status_warranty_ends_in_days">Warranty ends in %1$dd</string>
+    <string name="status_warranty_days_left">%1$dd warranty left</string>
+    <string name="status_archived_receipt">Archived receipt</string>
+    <string name="status_secondary_warranty">Warranty: %1$s</string>
+    <string name="status_secondary_return_closed">Return closed %1$s</string>
+    <string name="status_secondary_expires">Expires %1$s</string>
+    <string name="status_secondary_purchased">Purchased %1$s</string>
+
+    <!-- Common Actions & Navigation -->
+    <string name="cd_quick_snap_receipt">Quick Snap Receipt</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_continue">Continue</string>
+
+    <!-- Archival Components -->
+    <string name="urgency_pill_cd">%1$s: %2$s</string>
+    <string name="radar_protected_vault_value">PROTECTED VAULT VALUE</string>
+    <string name="radar_filed_count">%1$d FILED</string>
+    <string name="radar_returns_open">Returns Open</string>
+    <string name="radar_due_30d">Due &lt;=30d</string>
+    <string name="radar_deductible">Deductible</string>
+    <string name="thermal_filter_title">Thermal-Ink Contrast Filter</string>
+    <string name="thermal_original">Original</string>
+    <string name="thermal_enhanced">Enhanced</string>
+    <string name="thermal_cd_enhanced">Thermal-ink enhanced receipt preview</string>
+    <string name="thermal_cd_original">Original receipt photo preview</string>
+    <string name="badge_model_number">M/N %1$s</string>
+    <string name="cd_model_number">Model number %1$s</string>
+    <string name="badge_serial_number">S/N %1$s</string>
+    <string name="cd_serial_number">Serial number %1$s</string>
+    <string name="badge_tax_deductible">TAX DEDUCTIBLE</string>
+    <string name="badge_ai_match">AI match: %1$s</string>
+    <string name="empty_vault_title">Your Archival Vault Is Empty</string>
+    <string name="empty_vault_body">Snap thermal receipts, appliance serial plates, or email PDFs. Unlimited offline items with automatic return &amp; warranty alerts.</string>
+    <string name="empty_vault_snap_first">Snap First Receipt</string>
+    <string name="empty_vault_try_sample">Try Sample</string>
+    <string name="empty_vault_import_pdf">Import PDF</string>
+
+    <!-- Vault Detail Inspector -->
+    <string name="detail_claim_progress">Claim Progress</string>
+    <string name="detail_generate_claim_pdf">Generate 1-Tap Claim Packet PDF</string>
+    <string name="detail_remove_from_vault">Remove From Vault</string>
+    <string name="detail_none">None</string>
+    <string name="detail_dash">—</string>
+    <string name="detail_purchase_date">Purchase Date</string>
+    <string name="detail_return_deadline">Return Deadline</string>
+    <string name="detail_warranty_expiry">Warranty Expiry</string>
+    <string name="detail_model_number">Model Number</string>
+    <string name="detail_serial_number">Serial Number</string>
+    <string name="detail_sku_part">SKU / Part</string>
+    <string name="detail_tax_included">Tax Included</string>
+    <string name="detail_line_items_count">Line Items (%1$d)</string>
+    <string name="detail_line_item_qty_name">%1$dx %2$s</string>
+    <string name="detail_photo_thermal_receipt">Thermal Receipt</string>
+    <string name="detail_photo_product_serial">Product / Serial</string>
+
+    <!-- Vault Screen -->
+    <string name="dialog_remove_title">Remove From Vault?</string>
+    <string name="dialog_remove_body">Remove \"%1$s\" and its warranty deadline tracking? You can undo right afterward.</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_keep">Keep</string>
+    <string name="vault_two_pane_empty_prompt">Select a receipt or snap your first item to inspect warranty coverage and generate Claim PDFs.</string>
+    <string name="vault_no_matches">No vaulted receipts match this filter.</string>
+    <string name="vault_clear_filters">Clear Search &amp; Filters</string>
+    <string name="vault_header_subtitle">Offline Receipt &amp; Warranty Vault</string>
+    <string name="tier_pro_active_chip">PRO ACTIVE</string>
+    <string name="tier_free_try_pro_chip">FREE • TRY PRO</string>
+    <string name="search_cd">Search receipts, serials, or concepts</string>
+    <string name="search_clear_cd">Clear search</string>
+    <string name="search_placeholder_semantic">Search \'kitchen appliance\', \'winter tires\', serial...</string>
+    <string name="search_placeholder_keyword">Search store, model, serial, SKU, keyword...</string>
+    <string name="search_mode_semantic">On-Device Semantic Vector Search</string>
+    <string name="search_mode_keyword">Instant Offline Keyword Search</string>
+    <string name="search_chip_semantic_pro">Semantic AI</string>
+    <string name="search_chip_semantic_free">Semantic (Pro)</string>
+    <string name="filter_all_categories">All Categories</string>
+
+    <!-- Claims & Tax Screen -->
+    <string name="dialog_restore_title">Restore Backup</string>
+    <string name="dialog_restore_body">Merge imported receipts alongside your existing vault, or replace your current vault with this backup?</string>
+    <string name="action_merge">Merge</string>
+    <string name="action_replace_vault">Replace Vault</string>
+    <string name="claims_title">Claims, Radar &amp; Tax</string>
+    <string name="claims_subtitle">30d/7d deadline alerts, 1-Tap Claim PDFs, ZIP backups &amp; Tax Bundles</string>
+    <string name="claims_alerts_title">Return &amp; Warranty Alerts (30d / 7d)</string>
+    <string name="claims_alerts_active_badge">%1$d ACTIVE</string>
+    <string name="claims_alerts_empty">No returns or warranties expiring within the next 30 days.</string>
+    <string name="claims_alert_merchant_kind">%1$s • %2$s</string>
+    <string name="claims_alert_days_left">%1$dd left</string>
+    <string name="claims_run_radar_check">Run Offline Radar Alert Check Now</string>
+    <string name="claims_pdf_section_title">1-Tap Claim Packet PDF Generator</string>
+    <string name="claims_pdf_section_subtitle">Bundles receipt photo, product photo, model/serial number, and store details into one PDF.</string>
+    <string name="claims_pdf_empty">Save a receipt or appliance serial plate first to build a Claim Packet PDF.</string>
+    <string name="claims_pdf_sn_prefix">%1$s • S/N: %2$s</string>
+    <string name="claims_pdf_button">Claim PDF</string>
+    <string name="claims_backup_title">Portable Offline Backups (%1$d items)</string>
+    <string name="claims_export_zip">Export Complete ZIP (JSON + CSV + Photos)</string>
+    <string name="claims_csv_register">CSV Register</string>
+    <string name="claims_json_backup">JSON Backup</string>
+    <string name="claims_restore_backup">Restore / Merge Backup (JSON / ZIP)</string>
+    <string name="claims_tax_title">Year-End Deductible Tax Bundle (Pro)</string>
+    <string name="claims_tax_summary">Deductible Items (%1$d): %2$d  •  Total: %3$s  •  Tax: %4$s</string>
+    <string name="claims_tax_pdf">Tax Bundle PDF</string>
+    <string name="claims_tax_csv">Tax CSV</string>
+    <string name="claims_tax_preview_pro">Preview Pro for Tax Bundle Exports</string>
+
+    <!-- Capture & Camera Screen -->
+    <string name="capture_title">Snap &amp; Extract</string>
+    <string name="capture_subtitle">Thermal-ink archival capture, serial-plate reading &amp; Pro structured parsing</string>
+    <string name="capture_btn_photo">Photo</string>
+    <string name="capture_btn_pdf">PDF Invoice</string>
+    <string name="capture_btn_product">Product</string>
+    <string name="capture_product_plate_title">Product / Serial Plate Attached</string>
+    <string name="capture_product_plate_cd">Product or serial plate preview</string>
+    <string name="capture_demo_bench_title">Interactive Demo Receipt &amp; Serial-Plate Bench</string>
+    <string name="capture_splitter_title">Pro Multi-Item Receipt Splitter (%1$d items detected)</string>
+    <string name="capture_splitter_line_sub">%1$s • %2$dmo warranty</string>
+    <string name="capture_splitter_button">Split Into %1$d Individual Warranties</string>
+    <string name="capture_batch_title">Pro Batch Shoebox Queue (%1$d)</string>
+    <string name="capture_batch_subtitle">Queue multiple snapped/shared receipts and auto-file them into your vault at once.</string>
+    <string name="capture_batch_queue_photos">Queue Photos</string>
+    <string name="capture_batch_demo_receipt">Demo Receipt</string>
+    <string name="capture_batch_auto_file">Auto-File %1$d Shoebox Receipts</string>
+    <string name="capture_batch_remove_cd">Remove queued item</string>
+    <string name="capture_fields_title">Archival Record Fields</string>
+    <string name="capture_pro_auto_parse">Pro Auto-Parse</string>
+    <string name="capture_field_merchant">Store / Manufacturer</string>
+    <string name="capture_field_title">Product / Receipt Title</string>
+    <string name="capture_field_date">Date (YYYY-MM-DD)</string>
+    <string name="capture_error_date">Use YYYY-MM-DD (1970-2100)</string>
+    <string name="capture_field_total">Total (%1$s)</string>
+    <string name="capture_error_total">Enter valid amount (e.g. 129.99)</string>
+    <string name="capture_field_return_days">Return Days</string>
+    <string name="capture_field_warranty_months">Warranty Months</string>
+    <string name="capture_field_model">Model #</string>
+    <string name="capture_field_serial">Serial #</string>
+    <string name="capture_field_category">Category</string>
+    <string name="capture_flag_tax_deductible">Flag as Tax Deductible</string>
+    <string name="capture_field_notes">Warranty Policy / Claim Notes</string>
+    <string name="capture_submit_save">Seal &amp; Save to Vault</string>
+    <string name="capture_submit_queue">Queue in Batch Shoebox</string>
+    <string name="camera_unavailable">Camera hardware unavailable here — use Gallery, PDF Import, or Demo Bench below.</string>
+    <string name="camera_permission_prompt">Camera optional: grant permission to snap receipts &amp; serial plates, or use Demo Bench / Gallery.</string>
+    <string name="camera_enable_btn">Enable Camera Viewfinder</string>
+    <string name="camera_cd_torch_off">Turn off flashlight</string>
+    <string name="camera_cd_torch_on">Turn on flashlight</string>
+    <string name="camera_snap_serial">Snap Serial Plate</string>
+    <string name="camera_snap_receipt">Snap Receipt</string>
+    <string name="camera_decode_error">Could not decode frame</string>
+    <string name="camera_capture_failed">Capture failed</string>
+
+    <!-- Settings Screen & Language Picker -->
+    <string name="settings_title">Vault Settings</string>
+    <string name="settings_subtitle">Account, plan, appearance, backups &amp; privacy</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_change">Change</string>
+    <string name="settings_language_dialog_title">Choose App Language</string>
+    <string name="language_system_default">System Default</string>
+    <string name="settings_clear_cache_title">Clear Export Cache?</string>
+    <string name="settings_clear_cache_body">Removes temporary PDF, CSV, and ZIP share files from cache. Your vaulted receipts, serials, and proof photos are not affected.</string>
+    <string name="settings_clear_cache_btn">Clear Cache</string>
+    <string name="settings_prefs_title">App Preferences</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_dynamic_color">Material You Dynamic Palette</string>
+    <string name="settings_alerts_30d">30-Day Return &amp; Warranty Alerts</string>
+    <string name="settings_alerts_7d">7-Day Critical Deadline Alerts</string>
+    <string name="settings_haptics">Archival Tactile Haptics</string>
+    <string name="settings_currency_label">Default Currency</string>
+    <string name="settings_data_privacy_title">Data &amp; Privacy</string>
+    <string name="settings_export_restore_title">Export &amp; Restore Backups</string>
+    <string name="settings_export_restore_sub">ZIP archives, CSV registers, and JSON backups</string>
+    <string name="settings_clear_cache_row_title">Clear Export Cache (%1$s)</string>
+    <string name="settings_clear_cache_row_sub">Remove temporary shared PDF and archive files</string>
+    <string name="settings_privacy_policy_title">Privacy Policy</string>
+    <string name="settings_privacy_foss_sub">Zero trackers, zero analytics, zero internet permission</string>
+    <string name="settings_privacy_play_sub">Offline-first local vault with optional user-initiated cloud sync</string>
+    <string name="settings_terms_title">Terms of Service</string>
+    <string name="settings_terms_sub">Apache 2.0 license &amp; personal record terms</string>
+    <string name="settings_about_title">About KeepBill</string>
+    <string name="settings_rate_title">Rate KeepBill</string>
+    <string name="settings_rate_sub">Support open-source development</string>
+    <string name="settings_share_title">Share KeepBill</string>
+    <string name="settings_share_sub">Recommend an offline receipt &amp; warranty vault</string>
+    <string name="settings_feedback_title">Send Feedback</string>
+    <string name="settings_feedback_sub">Report a bug or suggest a feature</string>
+    <string name="settings_licenses_title">Open-Source Licenses</string>
+    <string name="settings_version_sub">Version %1$s (%2$d) • %3$s</string>
+    <string name="settings_dev_title">Developer &amp; Preview Options</string>
+    <string name="settings_dev_cd_collapse">Collapse developer options</string>
+    <string name="settings_dev_cd_expand">Expand developer options</string>
+    <string name="settings_dev_desc">Test Free and Pro capabilities locally without billing (%1$s).</string>
+    <string name="settings_dev_free_chip">Free Tier</string>
+    <string name="settings_dev_pro_chip">Pro Preview</string>
+    <string name="settings_dev_reset_free">Reset to Free Tier</string>
+    <string name="settings_dev_activate_pro">Activate Pro Preview</string>
+    <string name="settings_share_app_text">Track receipts, appliance serials, and warranty return deadlines offline with KeepBill Vault: %1$s</string>
+    <string name="settings_share_app_chooser">Share KeepBill Vault</string>
+    <string name="settings_feedback_subject">KeepBill Vault v%1$s Feedback</string>
+
+    <!-- Settings Account & Plan Cards -->
+    <string name="settings_sub_title">Subscription &amp; Plan</string>
+    <string name="settings_sub_badge_pro">KEEPBILL PRO</string>
+    <string name="settings_sub_badge_free">FREE PLAN</string>
+    <string name="settings_sub_desc_pro">KeepBill Pro unlocked: structured receipt &amp; serial parsing, semantic vault search, Batch Shoebox scanner, and year-end tax bundles.</string>
+    <string name="settings_sub_desc_free">Unlimited receipts, thermal enhancement, reminders, and Claim PDFs are free forever. Upgrade anytime for on-device vision parsing &amp; tax bundles.</string>
+    <string name="settings_sub_manage_btn">Manage Plan &amp; Compare</string>
+    <string name="settings_account_title_foss">Local Profile &amp; Snapshots</string>
+    <string name="settings_account_title_play">Account &amp; Cloud Sync</string>
+    <string name="settings_account_badge_offline">OFFLINE</string>
+    <string name="settings_account_badge_sync_ready">SYNC READY</string>
+    <string name="settings_account_badge_optional">OPTIONAL</string>
+    <string name="settings_account_sub_foss">Zero internet permission, zero trackers, and zero cloud accounts. Enable a local profile to save offline snapshots inside this device.</string>
+    <string name="settings_account_sub_play">Back up your receipt &amp; warranty ledger to your private cloud vault. Signing in is completely optional — KeepBill always works offline first.</string>
+    <string name="settings_account_btn_foss">Enable Local FOSS Profile</string>
+    <string name="settings_account_btn_play">Sign In / Create Account</string>
+    <string name="settings_account_last_sync">Last sync: %1$s (%2$s)</string>
+    <string name="settings_account_btn_save_snapshot">Save Snapshot</string>
+    <string name="settings_account_btn_sync_now">Sync Now</string>
+    <string name="settings_account_btn_logout">Log Out</string>
+    <string name="settings_account_btn_delete">Delete Account</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_continue_google">Continue with Google</string>
+    <string name="auth_continue_without_account">Continue Without Account (Offline Mode)</string>
+    <string name="auth_cd_back">Back to Settings</string>
+    <string name="auth_continue_offline">Continue Offline</string>
+    <string name="auth_hero_title_signup">Create Your Cloud Vault</string>
+    <string name="auth_hero_title_signin">Sign In to KeepBill</string>
+    <string name="auth_hero_sub_live">Optional backup for your receipts, serial numbers, and warranties. Everything always stays stored offline first.</string>
+    <string name="auth_hero_sub_preview" formatted="false">Optional backup profile for your receipts and warranties. Core vault features always work 100% offline.</string>
+    <string name="auth_tab_signin">Sign In</string>
+    <string name="auth_tab_signup">Create Account</string>
+    <string name="auth_or_email">OR WITH EMAIL</string>
+    <string name="auth_field_display_name">Display Name (Optional)</string>
+    <string name="auth_field_email">Email Address</string>
+    <string name="auth_field_password">Password</string>
+    <string name="auth_password_hint">Minimum 8 characters</string>
+    <string name="auth_cd_hide_password">Hide password</string>
+    <string name="auth_cd_show_password">Show password</string>
+    <string name="auth_forgot_password">Forgot Password?</string>
+    <string name="auth_submit_signup">Create Account with Email</string>
+    <string name="auth_submit_signin">Sign In with Email</string>
+    <string name="auth_reset_title">Reset Password</string>
+    <string name="auth_reset_send">Send Reset Link</string>
+    <string name="auth_reset_desc">Enter your email address and we\'ll send a password reset link if an account exists.</string>
+
+    <!-- Policy & Account Dialogs -->
+    <string name="dialog_logout_title">Log Out of Cloud Sync?</string>
+    <string name="dialog_logout_body">Your receipts, warranty dates, and proof photos remain safely stored offline on this device. Cloud backup sync will pause until you sign in again.</string>
+    <string name="dialog_logout_confirm">Log Out</string>
+    <string name="dialog_logout_dismiss">Stay Signed In</string>
+    <string name="dialog_delete_step1_title">Delete Account?</string>
+    <string name="dialog_delete_step1_body">Deleting your account permanently removes your cloud sign-in and all synced cloud vault backups. On-device receipts stay on your phone unless you clear app data or uninstall.</string>
+    <string name="dialog_delete_step2_title">Confirm Permanent Deletion</string>
+    <string name="dialog_delete_step2_deleting">Deleting...</string>
+    <string name="dialog_delete_step2_confirm">Delete Forever</string>
+    <string name="dialog_delete_step2_keep">Keep Account</string>
+    <string name="dialog_delete_step2_body">This action cannot be undone. Type DELETE below to permanently remove your cloud account and synced cloud vault backups.</string>
+    <string name="dialog_delete_step2_label">Type DELETE to confirm</string>
+    <string name="dialog_reauth_title">Verify Identity to Delete</string>
+    <string name="dialog_reauth_body">For your security, please re-confirm your sign-in before we delete your cloud backups and account.</string>
+    <string name="dialog_reauth_google">Verify with Google</string>
+    <string name="dialog_reauth_password_label">Current Password</string>
+    <string name="dialog_reauth_password_btn">Verify Password &amp; Delete</string>
+    <string name="policy_privacy_body">KeepBill Vault is built offline-first so your receipts, warranties, serial numbers, and proof photos stay on your device under your control.\n\n1. Local On-Device Storage\n• All captured receipts, enhanced thermal images, product photos, warranty deadlines, and full-text search indexes are stored locally on your device.\n• On-device thermal image enhancement, PDF Claim Packet generation, and semantic search run completely offline without sending receipt photos to external servers.\n\n2. FOSS vs. Google Play Builds\n• FOSS builds (F-Droid / IzzyOnDroid / GitHub Releases) include zero analytics, zero advertising SDKs, zero Firebase/Play Services, and zero internet permissions.\n• Google Play builds support optional user-initiated cloud backup using Firebase Authentication and an isolated Cloud Firestore vault database. Cloud sync never activates unless you explicitly sign in and trigger Sync Now.\n\n3. Account Deletion &amp; Data Portability\n• Export your complete archive anytime as portable ZIP, CSV, or JSON files from Claims &amp; Tax.\n• In Google Play builds, you may delete your cloud account and all synced cloud vault documents directly from Settings -&gt; Account &amp; Cloud Sync -&gt; Delete Account.</string>
+    <string name="policy_terms_body">KeepBill Vault is open-source software licensed under the Apache License, Version 2.0.\n\n1. Personal Record Keeping\nKeepBill helps organize store receipts, return windows, warranty dates, and claim packets. Always retain original receipts or verify merchant return and warranty terms directly with the seller or manufacturer.\n\n2. Your Data Responsibility\nLocal vaults live on your device. Please keep regular portable backups (ZIP/JSON) or use optional Cloud Sync before resetting or replacing your device.\n\n3. Pro Capabilities &amp; Subscriptions\nCore receipt storage, thermal enhancement, reminders, Claim Packet PDFs, and portable exports remain unlimited and free. Optional Pro capabilities on Google Play may be offered via Google Play Billing and managed through your Google Play account subscriptions.</string>
+    <string name="policy_licenses_body">KeepBill Vault — Apache License 2.0\nhttps://github.com/maansinghsidhu/keepbill-vault\n\nBuilt with open-source libraries &amp; typefaces:\n• Kotlin &amp; Kotlinx Coroutines / Serialization — Apache 2.0\n• AndroidX Jetpack Compose, Material 3, Navigation, Room, DataStore, CameraX, Glance, WorkManager — Apache 2.0\n• DM Serif Display, Inter, and JetBrains Mono typefaces — SIL Open Font License 1.1</string>
+
+    <!-- Subscription Screen -->
+    <string name="plan_monthly_title">Monthly</string>
+    <string name="plan_monthly_cadence">per month</string>
+    <string name="plan_yearly_title">Annual</string>
+    <string name="plan_yearly_cadence">per year • cancel anytime</string>
+    <string name="plan_yearly_badge" formatted="false">SAVE 44%</string>
+    <string name="plan_lifetime_title">Lifetime Vault</string>
+    <string name="plan_lifetime_cadence">one-time unlock • own forever</string>
+    <string name="plan_lifetime_badge">BEST VALUE</string>
+    <string name="sub_top_title">KeepBill Plans &amp; Pro</string>
+    <string name="sub_hero_pro_title">KeepBill Pro Active</string>
+    <string name="sub_hero_free_title">KeepBill Free</string>
+    <string name="sub_badge_pro">PRO PLAN</string>
+    <string name="sub_badge_free">FREE PLAN</string>
+    <string name="sub_desc_pro">On-device vision extraction, multi-item receipt splitting, semantic concept search, Batch Shoebox scanning, and tax-year PDF/CSV bundles are unlocked.</string>
+    <string name="sub_desc_live">Your core offline vault is unlimited forever. Upgrade anytime for on-device Pro vision extraction and year-end tax bundles.</string>
+    <string name="sub_desc_preview">Core receipt &amp; warranty vault features are free and unlimited forever. Try Pro features freely on this device before Play billing opens.</string>
+    <string name="sub_compare_title">Free vs. KeepBill Pro</string>
+    <string name="sub_compare_free_header">INCLUDED FREE (UNLIMITED ITEMS)</string>
+    <string name="sub_compare_free_1">Unlimited receipts, warranties &amp; serial plates offline</string>
+    <string name="sub_compare_free_2">Thermal-ink high-contrast photo restoration</string>
+    <string name="sub_compare_free_3">30-day &amp; 7-day offline return &amp; warranty alerts</string>
+    <string name="sub_compare_free_4">1-Tap Claim Packet PDF + ZIP/CSV/JSON backups</string>
+    <string name="sub_compare_free_5">Home-screen Radar Widget &amp; Share Target</string>
+    <string name="sub_compare_pro_header">KEEPBILL PRO (ON-DEVICE AI &amp; TAX)</string>
+    <string name="sub_compare_pro_1">Auto-parse receipts, invoice PDFs &amp; serial plates</string>
+    <string name="sub_compare_pro_2">1-Tap Multi-Item Receipt Splitter into warranties</string>
+    <string name="sub_compare_pro_3">On-Device Semantic Search (\'kitchen appliance\', \'winter tires\')</string>
+    <string name="sub_compare_pro_4">Batch Shoebox Scanner for stacks of receipts</string>
+    <string name="sub_compare_pro_5">Year-End Deductible Tax Bundle (CSV &amp; PDF)</string>
+    <string name="sub_plan_options_title">Plan Options</string>
+    <string name="sub_cta_switch_free">Switch Back to Free Tier</string>
+    <string name="sub_cta_upgrade">Upgrade (%1$s • %2$s)</string>
+    <string name="sub_cta_unlock_preview">Unlock Pro Preview (%1$s)</string>
+    <string name="sub_restore_purchases">Restore Purchases</string>
+    <string name="sub_manage_plan">Manage Plan</string>
+
+    <!-- Widget & Notifications -->
+    <string name="widget_title">Return &amp; Warranty Radar</string>
+    <string name="widget_items_count">%1$d items</string>
+    <string name="widget_tap_to_open">Tap to open vault</string>
+    <string name="widget_empty">No items vaulted yet</string>
+    <string name="widget_all_healthy">All warranties healthy</string>
+    <string name="widget_next_deadline">%1$s • %2$dd</string>
+    <string name="widget_summary">Returns: %1$d • &lt;=30d: %2$d • %3$s</string>
+    <string name="widget_btn_quick_snap">Quick Snap</string>
+    <string name="widget_btn_open_radar">Open Radar</string>
+    <string name="notif_channel_name">Return &amp; Warranty Alerts</string>
+    <string name="notif_channel_desc">Offline 30-day and 7-day reminders for store return windows and warranties.</string>
+    <string name="notif_title">KeepBill Return &amp; Warranty Radar</string>
+    <string name="notif_body_single">%1$s — %2$s (%3$s: %4$dd left)</string>
+    <string name="notif_body_multi">%1$s (%2$dd left) + %3$d more upcoming deadline(s)</string>
+
+    <!-- Status & Coordinator Feedback -->
+    <string name="status_product_attached_pdf">Product / serial photo attached for Claim Packet PDF</string>
+    <string name="status_product_attached">Product / serial photo attached</string>
+    <string name="status_product_decode_error">Could not decode selected product image</string>
+    <string name="status_shared_decode_error">Could not decode shared document</string>
+    <string name="status_claim_updated">Updated claim status to %1$s</string>
+    <string name="status_queued_shoebox">Queued %1$d shoebox document(s)</string>
+    <string name="status_added_shoebox">Added %1$s to Batch Shoebox queue</string>
+    <string name="status_unexpected_failure">unexpected failure</string>
+    <string name="status_op_error">%1$s error: %2$s</string>
+    <string name="status_radar_blocked_found">Notifications blocked in system settings — %1$d deadline(s) found in Radar</string>
+    <string name="status_radar_blocked_none">Notifications blocked in system settings — no deadlines in the 30-day window</string>
+    <string name="status_radar_checked_found">Radar checked: %1$d deadline(s) in 30d/7d alert window</string>
+    <string name="status_radar_checked_none">Radar checked: no deadlines within the 30-day window</string>
+    <string name="status_export_failed">failed</string>
+    <string name="status_export_error">Export error: %1$s</string>
+    <string name="status_removed_item">Removed %1$s from vault</string>
+    <string name="status_restored_item">Restored %1$s to vault</string>
+    <string name="status_reset_link_sent">If an account exists for %1$s, a password reset link has been sent.</string>
+    <string name="status_reset_link_error">Could not send password reset email.</string>
+    <string name="status_signed_out">Signed out. Your on-device receipts remain safe offline.</string>
+    <string name="status_account_deleted">Cloud account and synced backups deleted. Local receipts stay on this device.</string>
+    <string name="status_account_delete_error">Could not delete account right now.</string>
+    <string name="status_reauth_error">Verification could not be completed.</string>
+    <string name="status_pro_enabled">KeepBill Pro enabled — structured vision parser &amp; semantic search active</string>
+    <string name="status_switched_free">Switched to KeepBill Free</string>
+    <string name="status_restore_active">KeepBill Pro access is active on this device.</string>
+    <string name="status_restore_none">No active Play Store purchase found on this account.</string>
+    <string name="status_signed_in_as">Signed in as %1$s</string>
+    <string name="status_sign_in_error">Could not sign in right now. Please try again.</string>
+    <string name="status_sync_failed">Sync failed: %1$s</string>
+    <string name="status_cleared_cache">Cleared %1$d cached export file(s)</string>
+    <string name="status_claim_pdf_ready">Claim PDF ready: %1$s</string>
+    <string name="status_zip_exported">ZIP exported: %1$s</string>
+    <string name="status_csv_exported">CSV exported: %1$s</string>
+    <string name="status_json_saved">JSON saved: %1$s</string>
+    <string name="status_imported_items">Imported %1$d vaulted item(s)</string>
+    <string name="status_tax_csv_exported">Tax CSV exported: %1$s</string>
+    <string name="status_tax_pdf_exported">Tax Bundle PDF exported: %1$s</string>
+    <string name="share_claim_pdf">Share Claim Packet PDF</string>
+    <string name="share_zip_backup">Share KeepBill ZIP Backup</string>
+    <string name="share_csv_export">Export Vault CSV</string>
+    <string name="share_json_export">Export Vault JSON</string>
+    <string name="share_tax_csv">Export %1$d Tax CSV</string>
+    <string name="share_tax_pdf">Export %1$d Tax Bundle PDF</string>
+    <string name="capture_serial_parsed">Serial plate attached &amp; parsed (%1$s)</string>
+    <string name="capture_serial_attached">Product / serial plate attached (%1$s)</string>
+    <string name="capture_pro_parsed">Parsed with %1$s + Pro Vision Extractor</string>
+    <string name="capture_thermal_enhanced">Thermal-ink enhanced (%1$s) — review or enable Pro auto-fill</string>
+    <string name="capture_split_saved">Split receipt into %1$d individual warranties</string>
+    <string name="capture_filed_saved">Filed %1$s into archival vault</string>
+    <string name="capture_batch_committed">Batch-filed %1$d receipts into vault</string>
+    <string name="capture_shoebox_doc_fallback">Shoebox Doc #%1$d</string>
+    <string name="capture_batch_item_fallback">Batch Item</string>
 </resources>

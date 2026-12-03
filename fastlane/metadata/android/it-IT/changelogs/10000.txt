@@ -1,0 +1,9 @@
+KeepBill 1.0.0 — Rilascio iniziale
+
+• Archivio offline illimitato per scontrini, garanzie e seriali (zero pubblicità)
+• Acquisizione CameraX + alto contrasto per carta termica
+• Avvisi offline 30 e 7 giorni prima di resi e garanzie
+• PDF Fascicolo di Reclamo in 1 tocco (scontrino + foto + seriale)
+• Ricerca Room FTS5 e backup portatili ZIP/CSV/JSON
+• Widget Radar Glance, Share Target e Scorciatoie
+• Parser Pro locale, ricerca semantica ed export fiscale

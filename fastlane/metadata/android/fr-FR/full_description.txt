@@ -1,0 +1,22 @@
+KeepBill est un gestionnaire de reçus et de garanties hors ligne conçu pour remplacer les boîtes à chaussures pleines de papiers et les applications par abonnement. Conservez un nombre illimité de reçus, numéros de série d'appareils et dates limites de retour localement sur votre appareil — sans plafond d'articles, sans publicité et sans connexion obligatoire.
+
+Si vous cherchez un scanner de reçus et suivi de garanties hors ligne fiable sans abonnement, KeepBill s'ouvre directement dans votre coffre privé. Photographiez vos tickets de caisse, importez des factures PDF, ravivez l'encre thermique effacée et générez des dossiers de réclamation prêts pour les assureurs en quelques secondes, avec sauvegarde cloud chiffrée facultative dans les versions Google Play.
+
+POURQUOI KEEPBILL ?
+La plupart des applications de garantie bloquent vos archives derrière des abonnements mensuels ou des limites strictes. KeepBill vous offre un organiseur illimité de reçus et de numéros de série, ainsi qu'un rappel fiable d'expiration de garantie 100 % local.
+
+FONCTIONNALITÉS GRATUITES PRINCIPALES (ARTICLES ILLIMITÉS)
+• Capture CameraX & Améliorateur d'Encre Thermique : Photographiez reçus ou plaques signalétiques et transformez l'encre thermique grise délavée en justificatifs nets en noir et blanc.
+• Alertes Retour & Garantie (30 j et 7 j avant) : Des rappels hors ligne WorkManager vous avertissent 30 jours et 7 jours avant la fin des délais de retour ou des garanties.
+• Générateur PDF Dossier de Réclamation en 1 Touche : Regroupez image du reçu, photo du produit, infos magasin, prix, modèle et numéro de série dans un PDF propre prêt à partager.
+• Recherche Instantanée Room FTS5 : Recherchez par magasin, titre de produit, SKU, numéro de série, catégorie et texte du reçu en quelques millisecondes.
+• Sauvegardes Portables ZIP, CSV & JSON : Exportez tout votre coffre — manifeste JSON, registre CSV et photos justificatives — et restaurez à tout moment sans verrouillage.
+• Superpouvoirs Natifs Android : Épinglez le widget Radar Retours & Garanties (Jetpack Glance) sur votre écran d'accueil, partagez des PDF ou photos vers KeepBill ou utilisez les Raccourcis d'Application.
+
+FONCTIONNALITÉS PRO VISION SUR L'APPAREIL & FISCALITÉ
+• Analyseur Structuré de Reçus et Plaques de Série : Extrayez automatiquement commerçant, date, taxes, total, délai de retour, garantie, modèle et numéro de série, avec découpage multi-articles en 1 touche.
+• Recherche Sémantique sur l'Appareil : Trouvez des reçus par sens (ex. « appareil de cuisine » ou « pneus hiver ») entièrement en local avec motifs de correspondance.
+• Scanner en Lot & Dossier Fiscal Annuel : Classez des piles de reçus en un passage et exportez des registres chronologiques par année fiscale en CSV ou PDF multipage.
+
+CONFIDENTIALITÉ & OPEN SOURCE
+Zéro publicité, zéro traceur et aucune permission internet requise dans les builds FOSS (avec synchronisation cloud chiffrée facultative sur Google Play). KeepBill est open source sous licence Apache 2.0, avec isolation stricte des builds FOSS et Play.

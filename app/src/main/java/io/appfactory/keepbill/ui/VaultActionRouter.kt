@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import io.appfactory.keepbill.AppContainer
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.demo.DemoDocumentId
 import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.ui.screens.capture.CaptureDraftState
@@ -77,7 +78,7 @@ internal class VaultActionRouter(
                     saveProductBitmap(
                         deps = VaultActionDeps(appContext, container.vaultRepository, uiState, onPersistState),
                         bitmap = action.bitmap,
-                        statusText = "Product / serial photo attached for Claim Packet PDF",
+                        statusText = appContext.getString(R.string.status_product_attached_pdf),
                     )
                 }
             is KeepBillAction.SaveDraft -> saveDraft(action.splitMultiItems)
@@ -96,12 +97,16 @@ internal class VaultActionRouter(
     }
 
     fun handleExportAction(action: KeepBillAction) {
-        if (handleDeleteAction(action, ::launchSafe, container, uiState, onPersistState)) return
+        val deps = VaultActionDeps(appContext, container.vaultRepository, uiState, onPersistState)
+        if (handleDeleteAction(action, ::launchSafe, deps)) return
         when (action) {
             is KeepBillAction.UpdateClaimStatus ->
                 launchSafe("Update status") {
                     container.vaultRepository.updateClaimStatus(action.item.id, action.status)
-                    uiState.update { it.withStatus("Updated claim status to ${action.status.label}") }
+                    val statusLabel = appContext.getString(action.status.labelRes)
+                    uiState.update {
+                        it.withStatus(appContext.getString(R.string.status_claim_updated, statusLabel))
+                    }
                 }
             is KeepBillAction.SetTaxYear -> {
                 uiState.update { it.copy(taxYearFilter = action.year) }
@@ -187,7 +192,7 @@ internal class VaultActionRouter(
                     uiState.update {
                         it
                             .copy(captureDraft = it.captureDraft.copy(isProcessing = false))
-                            .withStatus("Could not decode shared document")
+                            .withStatus(appContext.getString(R.string.status_shared_decode_error))
                     }
                 } else {
                     uiState.update { it.copy(currentDestination = KeepBillDestination.CAPTURE) }
@@ -232,7 +237,7 @@ internal class VaultActionRouter(
                 val nextBatch = s.captureDraft.batchQueue + added
                 s
                     .copy(captureDraft = s.captureDraft.copy(isProcessing = false, batchQueue = nextBatch))
-                    .withStatus("Queued ${added.size} shoebox document(s)")
+                    .withStatus(appContext.getString(R.string.status_queued_shoebox, added.size))
             }
             onPersistState(false)
         }
@@ -247,7 +252,7 @@ internal class VaultActionRouter(
         if (state.captureDraft.isProcessing) return
         launchSafe("Queue shoebox", isCaptureOp = true) {
             val (nextDraft, entry) = captureCoordinator.appendDraftToQueue(state.captureDraft)
-            val msg = "Added ${entry.label} to Batch Shoebox queue"
+            val msg = appContext.getString(R.string.status_added_shoebox, entry.label)
             uiState.update { it.copy(captureDraft = nextDraft).withStatus(msg) }
             onPersistState(false)
         }
@@ -298,7 +303,13 @@ internal class VaultActionRouter(
                             captureDraft = nextDraft,
                             isAuthBusy = false,
                             isDeletingAccount = false,
-                        ).withStatus("$opLabel error: ${err.localizedMessage ?: "unexpected failure"}")
+                        ).withStatus(
+                            appContext.getString(
+                                R.string.status_op_error,
+                                opLabel,
+                                err.localizedMessage ?: appContext.getString(R.string.status_unexpected_failure),
+                            ),
+                        )
                 }
             }
         if (isCaptureOp && uiState.value.captureDraft.isProcessing) {

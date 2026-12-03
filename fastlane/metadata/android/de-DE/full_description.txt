@@ -1,0 +1,22 @@
+KeepBill ist ein Offline-Beleg- und Garantietresor, der Papierkram im Schuhkarton und Abo-Apps ersetzt. Speichern Sie unbegrenzt Kassenbons, Geräteseriennummern und Rückgabefristen lokal auf Ihrem Gerät — ohne Artikel-Limits, ohne Werbung und ohne Login-Zwang.
+
+Wenn Sie einen zuverlässigen Offline-Belegscanner und Garantie-Tracker ohne Abonnement suchen, startet KeepBill direkt in Ihren privaten Tresor. Fotografieren Sie Kassenbelege, importieren Sie PDF-Rechnungen, verstärken Sie verblasstes Thermopapier und erstellen Sie in Sekunden versicherungsreife Schadens-PDFs — mit optionalem verschlüsseltem Cloud-Backup in Google-Play-Builds.
+
+WARUM KEEPBILL?
+Die meisten Garantie-Apps sperren Ihr Archiv hinter Monatsabos oder strengen Objektlimits. KeepBill bietet Ihnen einen unbegrenzten Beleg- und Seriennummern-Organizer sowie zuverlässige Garantieablauf-Erinnerungen, die zu 100 % lokal laufen.
+
+KOSTENLOSE KERNFUNKTIONEN (UNBEGRENZTE EINTRÄGE)
+• CameraX-Aufnahme & Thermotinten-Verstärker: Fotografieren Sie Belege oder Typenschilder und machen Sie blasse Thermotinte als gestochen scharfen Schwarz-Weiß-Nachweis lesbar.
+• Rückgabe- & Garantie-Warnungen (30T & 7T vorher): Offline-WorkManager-Erinnerungen melden sich 30 Tage und 7 Tage vor Ablauf von Rückgabefristen oder Garantien.
+• 1-Tipp Schadensmappe als PDF: Bündelt Belegbild, Produktfoto, Händlerdaten, Kaufpreis, Modell und Seriennummer in einem sauberen PDF zum Teilen.
+• Sofortige Room-FTS5-Volltextsuche: Durchsuchen Sie Händler, Produktnamen, Artikelnummern, Seriennummern, Kategorien und Belegtext in Millisekunden.
+• Portable ZIP-, CSV- & JSON-Backups: Exportieren Sie Ihren gesamten Tresor samt JSON-Manifest, CSV-Register und Nachweisfotos und stellen Sie ihn jederzeit ohne Lock-in wieder her.
+• Native Android-Superkräfte: Pinnen Sie das Jetpack-Glance-Radar-Widget auf den Startbildschirm, teilen Sie PDFs/Fotos direkt an KeepBill oder nutzen Sie App-Shortcuts.
+
+ON-DEVICE PRO VISION & STEUERFUNKTIONEN
+• Strukturierter Beleg- & Typenschild-Parser: Erkennt automatisch Händler, Datum, Steuer, Gesamtbetrag, Rückgabefrist, Garantiedauer, Modell und Seriennummer inkl. 1-Tipp-Aufteilung von Mehrfachbelegen.
+• Semantische Suche auf dem Gerät: Findet Belege nach Bedeutung (z. B. „Küchengerät“ oder „Winterreifen“) komplett offline inklusive Treffergründen.
+• Stapel-Scanner & Jährliches Steuerpaket: Erfassen Sie ganze Belegstapel in einem Durchgang und exportieren Sie chronologische Steuerregister als CSV oder mehrseitiges PDF.
+
+DATENSCHUTZ & OPEN SOURCE
+Keine Werbung, keine Tracker und keine Internet-Berechtigung in FOSS-Builds erforderlich (mit optionaler nutzergesteuerter Cloud-Synchronisierung in Google Play). KeepBill ist Open Source unter Apache 2.0.

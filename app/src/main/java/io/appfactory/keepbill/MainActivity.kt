@@ -1,5 +1,6 @@
 package io.appfactory.keepbill
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -13,12 +14,17 @@ import androidx.lifecycle.AbstractSavedStateViewModelFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import io.appfactory.keepbill.platform.AppLocaleManager
 import io.appfactory.keepbill.ui.KeepBillAction
 import io.appfactory.keepbill.ui.KeepBillApp
 import io.appfactory.keepbill.ui.KeepBillViewModel
 
 class MainActivity : ComponentActivity() {
     private lateinit var viewModel: KeepBillViewModel
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {

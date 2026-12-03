@@ -2,6 +2,7 @@ package io.appfactory.keepbill.ui
 
 import android.content.Context
 import android.net.Uri
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.data.preferences.UserPreferencesRepository
 import io.appfactory.keepbill.data.repository.VaultRepository
 import io.appfactory.keepbill.domain.export.VaultBackupSerializer
@@ -31,21 +32,29 @@ class VaultExportCoordinator(
         currency: String,
     ): Result<String>? = when (action) {
         is KeepBillAction.GenerateClaimPdf ->
-            generateAndShareClaimPdf(action.item).map { "Claim PDF ready: ${it.name}" }
+            generateAndShareClaimPdf(action.item).map { context.getString(R.string.status_claim_pdf_ready, it.name) }
         is KeepBillAction.ExportPortableZip ->
-            exportPortableZip(items, currency).map { "ZIP exported: ${it.name}" }
+            exportPortableZip(items, currency).map { context.getString(R.string.status_zip_exported, it.name) }
         is KeepBillAction.ExportCsvRegister ->
-            exportCsvRegister(items).map { "CSV exported: ${it.name}" }
+            exportCsvRegister(items).map { context.getString(R.string.status_csv_exported, it.name) }
         is KeepBillAction.ExportJsonBackup ->
-            exportJsonBackup(items, currency).map { "JSON saved: ${it.name}" }
+            exportJsonBackup(items, currency).map { context.getString(R.string.status_json_saved, it.name) }
         is KeepBillAction.ImportJsonBackup ->
-            importJson(action.rawJson, action.replaceExisting).map { count -> "Imported $count vaulted item(s)" }
+            importJson(action.rawJson, action.replaceExisting).map { count ->
+                context.getString(R.string.status_imported_items, count)
+            }
         is KeepBillAction.ImportJsonUri ->
-            importJsonFromUri(action.uri, action.replaceExisting).map { count -> "Imported $count vaulted item(s)" }
+            importJsonFromUri(action.uri, action.replaceExisting).map { count ->
+                context.getString(R.string.status_imported_items, count)
+            }
         is KeepBillAction.ExportTaxCsv ->
-            exportTaxBundleCsv(items, taxYear, currency).map { "Tax CSV exported: ${it.name}" }
+            exportTaxBundleCsv(items, taxYear, currency).map {
+                context.getString(R.string.status_tax_csv_exported, it.name)
+            }
         is KeepBillAction.ExportTaxPdf ->
-            exportTaxBundlePdf(items, taxYear, currency).map { "Tax Bundle PDF exported: ${it.name}" }
+            exportTaxBundlePdf(items, taxYear, currency).map {
+                context.getString(R.string.status_tax_pdf_exported, it.name)
+            }
         else -> null
     }
 
@@ -55,7 +64,7 @@ class VaultExportCoordinator(
             context = context,
             file = file,
             mimeType = "application/pdf",
-            chooserTitle = "Share Claim Packet PDF",
+            chooserTitle = context.getString(R.string.share_claim_pdf),
         )
         file
     }.onFailure { err ->
@@ -67,14 +76,19 @@ class VaultExportCoordinator(
         currency: String,
     ): Result<File> = runCatching {
         val zipFile = VaultZipBackupHelper.createPortableZipArchive(context, items, currency)
-        ShareFileHelper.shareFile(context, zipFile, "application/zip", "Share KeepBill ZIP Backup")
+        ShareFileHelper.shareFile(
+            context,
+            zipFile,
+            "application/zip",
+            context.getString(R.string.share_zip_backup),
+        )
         zipFile
     }
 
     suspend fun exportCsvRegister(items: List<VaultItem>): Result<File> = runCatching {
         val csv = withContext(Dispatchers.Default) { VaultBackupSerializer.encodeCsvRegister(items) }
         val file = ShareFileHelper.writeTextExport(context, "keepbill-vault-register.csv", csv)
-        ShareFileHelper.shareFile(context, file, "text/csv", "Export Vault CSV")
+        ShareFileHelper.shareFile(context, file, "text/csv", context.getString(R.string.share_csv_export))
         file
     }
 
@@ -84,7 +98,7 @@ class VaultExportCoordinator(
     ): Result<File> = runCatching {
         val json = withContext(Dispatchers.Default) { VaultBackupSerializer.encodeJsonBackup(items, currency) }
         val file = ShareFileHelper.writeTextExport(context, "keepbill-vault-backup.json", json)
-        ShareFileHelper.shareFile(context, file, "application/json", "Export Vault JSON")
+        ShareFileHelper.shareFile(context, file, "application/json", context.getString(R.string.share_json_export))
         file
     }
 
@@ -99,7 +113,7 @@ class VaultExportCoordinator(
                 VaultBackupSerializer.encodeTaxYearCsv(bundle)
             }
         val file = ShareFileHelper.writeTextExport(context, "keepbill-tax-$taxYear.csv", csv)
-        ShareFileHelper.shareFile(context, file, "text/csv", "Export $taxYear Tax CSV")
+        ShareFileHelper.shareFile(context, file, "text/csv", context.getString(R.string.share_tax_csv, taxYear))
         file
     }
 
@@ -113,7 +127,7 @@ class VaultExportCoordinator(
                 VaultBackupSerializer.buildTaxYearBundle(items, taxYear, currency)
             }
         val file = ClaimPacketPdfPrinter.writeTaxYearBundlePdf(context, bundle)
-        ShareFileHelper.shareFile(context, file, "application/pdf", "Export $taxYear Tax Bundle PDF")
+        ShareFileHelper.shareFile(context, file, "application/pdf", context.getString(R.string.share_tax_pdf, taxYear))
         file
     }
 

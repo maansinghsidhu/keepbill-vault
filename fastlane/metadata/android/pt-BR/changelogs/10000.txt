@@ -1,0 +1,9 @@
+KeepBill 1.0.0 — Lançamento inicial
+
+• Cofre offline ilimitado de recibos, garantias e séries (sem anúncios/login)
+• Captura CameraX + realce de contraste para papel térmico
+• Alertas locais 30 e 7 dias antes de devoluções e garantias
+• PDF de Solicitação em 1 toque (recibo + foto + série)
+• Busca Room FTS5 instantânea e backups ZIP/CSV/JSON
+• Widget Radar Glance, Share Target e Atalhos do App
+• Analisador Pro local, busca semântica e exportação fiscal

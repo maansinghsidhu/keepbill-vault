@@ -56,12 +56,14 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.math.MoneyFormatter
 import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
 import io.appfactory.keepbill.domain.model.ClaimStatus
@@ -134,6 +136,59 @@ fun urgencyPalette(urgency: DeadlineUrgency): UrgencyPalette {
 }
 
 @Composable
+fun localizedPrimaryStatusLabel(timeline: WarrantyTimelineSummary): String {
+    val daysToReturn = timeline.daysUntilReturn
+    val daysToWarranty = timeline.daysUntilWarrantyExpiry
+    return when {
+        daysToReturn != null && daysToReturn in 0L..7L ->
+            stringResource(R.string.status_return_ends_in_days, daysToReturn)
+        daysToReturn != null && daysToReturn > 7 ->
+            stringResource(R.string.status_return_open_days_left, daysToReturn)
+        daysToWarranty != null && daysToWarranty < 0 ->
+            stringResource(R.string.status_warranty_ended_days_ago, -daysToWarranty)
+        daysToWarranty == 0L ->
+            stringResource(R.string.status_warranty_expires_today)
+        daysToWarranty != null && daysToWarranty in 1L..30L ->
+            stringResource(R.string.status_warranty_ends_in_days, daysToWarranty)
+        daysToWarranty != null ->
+            stringResource(R.string.status_warranty_days_left, daysToWarranty)
+        else ->
+            stringResource(R.string.status_archived_receipt)
+    }
+}
+
+@Composable
+fun localizedSecondaryStatusLabel(
+    item: VaultItem,
+    timeline: WarrantyTimelineSummary,
+): String {
+    val daysToReturn = timeline.daysUntilReturn
+    val daysToWarranty = timeline.daysUntilWarrantyExpiry
+    return when {
+        daysToWarranty != null && daysToReturn != null && daysToReturn >= 0 ->
+            stringResource(
+                R.string.status_secondary_warranty,
+                WarrantyDeadlineCalculator.formatEpochDay(item.warrantyExpiryEpochDay!!),
+            )
+        daysToReturn != null && daysToReturn < 0 ->
+            stringResource(
+                R.string.status_secondary_return_closed,
+                WarrantyDeadlineCalculator.formatEpochDay(item.returnDeadlineEpochDay!!),
+            )
+        item.warrantyExpiryEpochDay != null ->
+            stringResource(
+                R.string.status_secondary_expires,
+                WarrantyDeadlineCalculator.formatEpochDay(item.warrantyExpiryEpochDay),
+            )
+        else ->
+            stringResource(
+                R.string.status_secondary_purchased,
+                WarrantyDeadlineCalculator.formatEpochDay(item.purchaseEpochDay),
+            )
+    }
+}
+
+@Composable
 fun WarrantyCountdownPill(
     timeline: WarrantyTimelineSummary,
     modifier: Modifier = Modifier,
@@ -150,13 +205,16 @@ fun WarrantyCountdownPill(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "countdownFraction",
     )
+    val urgencyLabel = stringResource(timeline.urgency.labelRes)
+    val primaryLabel = localizedPrimaryStatusLabel(timeline)
+    val pillCd = stringResource(R.string.urgency_pill_cd, urgencyLabel, primaryLabel)
 
     Surface(
         modifier =
         modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
-                contentDescription = "${timeline.urgency.label}: ${timeline.primaryStatusLabel}"
+                contentDescription = pillCd
             },
         shape = MaterialTheme.shapes.small,
         color = palette.container.copy(alpha = 0.78f),
@@ -168,14 +226,14 @@ fun WarrantyCountdownPill(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = timeline.urgency.glyph,
+                    text = stringResource(timeline.urgency.glyphRes),
                     style = tabularMono(MaterialTheme.typography.labelSmall),
                     color = palette.inkText,
                     maxLines = 1,
                     modifier = Modifier.clearAndSetSemantics {},
                 )
                 Text(
-                    text = timeline.primaryStatusLabel,
+                    text = primaryLabel,
                     style = tabularMono(MaterialTheme.typography.labelSmall),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -248,7 +306,7 @@ private fun RadarHeaderRow(radar: VaultRadarSummary) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "PROTECTED VAULT VALUE",
+                text = stringResource(R.string.radar_protected_vault_value),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -260,7 +318,7 @@ private fun RadarHeaderRow(radar: VaultRadarSummary) {
         }
         Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primaryContainer) {
             Text(
-                text = "${radar.totalItems} FILED",
+                text = stringResource(R.string.radar_filed_count, radar.totalItems),
                 style = tabularMono(MaterialTheme.typography.labelSmall),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -275,13 +333,13 @@ private fun RadarMetricsRow(radar: VaultRadarSummary) {
     val amberText = if (isDark) MaterialTheme.colorScheme.tertiary else AmberReturnInk
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         RadarMiniChip(
-            label = "Returns Open",
+            label = stringResource(R.string.radar_returns_open),
             value = "${radar.openReturnsCount}",
             accent = amberText,
             modifier = Modifier.weight(1f),
         )
         RadarMiniChip(
-            label = "Due <=30d",
+            label = stringResource(R.string.radar_due_30d),
             value = "${radar.urgent7dCount + radar.expiring30dCount}",
             accent =
             if (radar.urgent7dCount > 0) {
@@ -292,7 +350,7 @@ private fun RadarMetricsRow(radar: VaultRadarSummary) {
             modifier = Modifier.weight(1f),
         )
         RadarMiniChip(
-            label = "Deductible",
+            label = stringResource(R.string.radar_deductible),
             value = MoneyFormatter.formatMinor(radar.deductibleTotalMinor, radar.currencyCode),
             accent = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1.25f),
@@ -356,18 +414,18 @@ fun ThermalInkComparisonCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(Icons.Outlined.Contrast, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Thermal-Ink Contrast Filter", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.thermal_filter_title), style = MaterialTheme.typography.titleSmall)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
                         selected = !showEnhanced,
                         onClick = { onToggleEnhanced(false) },
-                        label = { Text("Original") },
+                        label = { Text(stringResource(R.string.thermal_original)) },
                     )
                     FilterChip(
                         selected = showEnhanced,
                         onClick = { onToggleEnhanced(true) },
-                        label = { Text("Enhanced") },
+                        label = { Text(stringResource(R.string.thermal_enhanced)) },
                     )
                 }
             }
@@ -375,7 +433,9 @@ fun ThermalInkComparisonCard(
                 val bmp = if (useEnhanced) enhancedBitmap ?: originalBitmap else originalBitmap ?: enhancedBitmap
                 if (bmp != null) {
                     val desc =
-                        if (useEnhanced) "Thermal-ink enhanced receipt preview" else "Original receipt photo preview"
+                        stringResource(
+                            if (useEnhanced) R.string.thermal_cd_enhanced else R.string.thermal_cd_original,
+                        )
                     val gridLineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
                     Box(
                         modifier =
@@ -486,24 +546,26 @@ private fun VaultProofBadges(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        BadgePill(text = item.category.displayName)
+        BadgePill(text = stringResource(item.category.displayNameRes))
         if (item.modelNumber.isNotBlank()) {
+            val modelCd = stringResource(R.string.cd_model_number, item.modelNumber)
             BadgePill(
-                text = "M/N ${item.modelNumber}",
+                text = stringResource(R.string.badge_model_number, item.modelNumber),
                 mono = true,
-                modifier = Modifier.semantics { contentDescription = "Model number ${item.modelNumber}" },
+                modifier = Modifier.semantics { contentDescription = modelCd },
             )
         }
         if (item.serialNumber.isNotBlank()) {
+            val serialCd = stringResource(R.string.cd_serial_number, item.serialNumber)
             BadgePill(
-                text = "S/N ${item.serialNumber}",
+                text = stringResource(R.string.badge_serial_number, item.serialNumber),
                 mono = true,
-                modifier = Modifier.semantics { contentDescription = "Serial number ${item.serialNumber}" },
+                modifier = Modifier.semantics { contentDescription = serialCd },
             )
         }
         if (item.isTaxDeductible) {
             BadgePill(
-                text = "TAX DEDUCTIBLE",
+                text = stringResource(R.string.badge_tax_deductible),
                 bg = MaterialTheme.colorScheme.tertiaryContainer,
                 fg = MaterialTheme.colorScheme.onTertiaryContainer,
                 mono = true,
@@ -511,7 +573,7 @@ private fun VaultProofBadges(
         }
         if (item.claimStatus != ClaimStatus.NONE) {
             BadgePill(
-                text = item.claimStatus.label.uppercase(),
+                text = stringResource(item.claimStatus.labelRes).uppercase(),
                 bg = MaterialTheme.colorScheme.primaryContainer,
                 fg = MaterialTheme.colorScheme.onPrimaryContainer,
                 mono = true,
@@ -519,7 +581,7 @@ private fun VaultProofBadges(
         }
         matchReasons.forEach { reason ->
             BadgePill(
-                text = "AI match: $reason",
+                text = stringResource(R.string.badge_ai_match, reason),
                 bg = MaterialTheme.colorScheme.secondaryContainer,
                 fg = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -582,29 +644,35 @@ fun VaultEmptyStateCard(
                     )
                 }
             }
-            Text("Your Archival Vault Is Empty", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.empty_vault_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                text =
-                "Snap thermal receipts, appliance serial plates, or email PDFs. " +
-                    "Unlimited offline items with automatic return & warranty alerts.",
+                text = stringResource(R.string.empty_vault_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onQuickSnap, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Description, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Snap First Receipt", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.empty_vault_snap_first), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onLoadSample, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.Inventory2, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Try Sample", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.empty_vault_try_sample),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(onClick = onImportDocument, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.FileOpen, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Import PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.empty_vault_import_pdf),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

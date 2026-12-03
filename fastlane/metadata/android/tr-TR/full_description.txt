@@ -1,0 +1,22 @@
+KeepBill, kağıt yığınlarının ve abonelik kilitli uygulamaların yerini almak üzere geliştirilmiş çevrimdışı bir fiş ve garanti takipçisidir. Sınırsız fişi, cihaz seri numarasını ve iade son tarihini cihazınızda yerel olarak saklayın — öğe sınırı, reklam ve zorunlu giriş ekranı yoktur.
+
+Abonelik gerektirmeyen güvenilir bir çevrimdışı fiş tarayıcısı ve garanti takipçisi arıyorsanız, KeepBill doğrudan özel kasanızı açar. Mağaza fişlerini çekin, PDF faturaları içe aktarın, solmuş termal kağıdı netleştirin ve sigortaya hazır talep PDF paketlerini saniyeler içinde oluşturun (Google Play sürümlerinde isteğe bağlı şifreli bulut yedeklemesi ile).
+
+NEDEN KEEPBILL?
+Çoğu garanti uygulaması arşivinizi aylık planların veya katı öğe sınırlarının arkasına kilitler. KeepBill size sınırsız fiş ve seri numarası düzenleyicisi ile %100 yerel çalışan güvenilir garanti bitiş hatırlatıcıları sunar.
+
+ÜCRETSİZ TEMEL ÖZELLİKLER (SINIRSIZ ÖĞE)
+• CameraX Çekim ve Termal Mürekkep Güçlendirici: Fişleri veya seri plakalarını çekin, soluk gri termal mürekkebi net siyah-beyaz kanıta dönüştürün.
+• İade ve Garanti Uyarıları (30 gün ve 7 gün önce): Çevrimdışı WorkManager hatırlatıcıları, iade süresi dolmadan veya garanti bitmeden 30 gün ve 7 gün önce sizi uyarır.
+• Tek Dokunuşla Talep Paketi PDF Oluşturucu: Fiş görüntüsü, ürün fotoğrafı, mağaza bilgisi, fiyat, model ve seri numarasını paylaşıma hazır temiz bir PDF'te birleştirin.
+• Anında Room FTS5 Arama: Mağaza adı, ürün başlığı, SKU, seri numarası, kategori ve fiş metninde milisaniyeler içinde arama yapın.
+• Taşınabilir ZIP, CSV ve JSON Yedekler: Tüm kasanızı (JSON bildirim, CSV defteri ve kanıt fotoğrafları dahil) dışa aktarın ve kilitlenme olmadan geri yükleyin.
+• Yerel Android Süper Güçleri: Jetpack Glance Radar Widget'ını ana ekrana sabitleyin, PDF veya fotoğrafları doğrudan KeepBill'e paylaşın ya da Uygulama Kısayollarını kullanın.
+
+CİHAZ İÇİ PRO GÖRÜNTÜ İŞLEME VE VERGİ ÖZELLİKLERİ
+• Yapılandırılmış Fiş ve Seri Plakası Ayrıştırıcı: Mağaza, tarih, vergi, toplam, iade penceresi, garanti süresi, model ve seri numarasını otomatik çıkarın; çoklu fişleri tek dokunuşla bölün.
+• Cihaz İçi Anlamsal Arama: Eşleşme nedenleriyle birlikte tamamen yerel olarak anlama göre fiş bulun (örn. "mutfak aleti" veya "kış lastiği").
+• Toplu Tarayıcı ve Yıllık Vergi Paketi: Fiş yığınlarını tek seferde arşivleyin ve kategorilere göre vergi yılı defterlerini CSV veya çok sayfalı PDF olarak dışa aktarın.
+
+GİZLİLİK VE AÇIK KAYNAK
+FOSS sürümlerinde sıfır reklam, sıfır izleyici ve sıfır internet izni (Google Play'de isteğe bağlı kullanıcı kontrollü bulut senkronizasyonu). KeepBill Apache 2.0 lisansı altında açık kaynaklıdır.

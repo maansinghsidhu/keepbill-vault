@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,9 +48,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.platform.DistributionInfo
 import io.appfactory.keepbill.ui.KeepBillAction
@@ -60,14 +63,39 @@ import io.appfactory.keepbill.ui.theme.AmberReturnInk
 import io.appfactory.keepbill.ui.theme.TabularMonoStyle
 
 private enum class PlanOption(
-    val title: String,
     val price: String,
-    val cadence: String,
-    val badge: String?,
 ) {
-    MONTHLY("Monthly", "$2.99", "per month", null),
-    YEARLY("Annual", "$19.99", "per year • cancel anytime", "SAVE 44%"),
-    LIFETIME("Lifetime Vault", "$39.99", "one-time unlock • own forever", "BEST VALUE"),
+    MONTHLY("$2.99"),
+    YEARLY("$19.99"),
+    LIFETIME("$39.99"),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_title
+                YEARLY -> R.string.plan_yearly_title
+                LIFETIME -> R.string.plan_lifetime_title
+            }
+
+    @get:StringRes
+    val cadenceRes: Int
+        get() =
+            when (this) {
+                MONTHLY -> R.string.plan_monthly_cadence
+                YEARLY -> R.string.plan_yearly_cadence
+                LIFETIME -> R.string.plan_lifetime_cadence
+            }
+
+    @get:StringRes
+    val badgeRes: Int?
+        get() =
+            when (this) {
+                MONTHLY -> null
+                YEARLY -> R.string.plan_yearly_badge
+                LIFETIME -> R.string.plan_lifetime_badge
+            }
 }
 
 @Composable
@@ -132,10 +160,10 @@ private fun SubscriptionTopBar(onBack: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
         }
         Text(
-            text = "KeepBill Plans & Pro",
+            text = stringResource(R.string.sub_top_title),
             style = MaterialTheme.typography.headlineSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -172,14 +200,17 @@ private fun PlanStatusHeroCard(
                 ) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = accentTint)
                     Text(
-                        text = if (tier == AppTier.PRO) "KeepBill Pro Active" else "KeepBill Free",
+                        text =
+                        stringResource(
+                            if (tier == AppTier.PRO) R.string.sub_hero_pro_title else R.string.sub_hero_free_title,
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 BadgePill(
-                    text = if (tier == AppTier.PRO) "PRO PLAN" else "FREE PLAN",
+                    text = stringResource(if (tier == AppTier.PRO) R.string.sub_badge_pro else R.string.sub_badge_free),
                     bg =
                     if (tier == AppTier.PRO) {
                         MaterialTheme.colorScheme.tertiaryContainer
@@ -195,20 +226,14 @@ private fun PlanStatusHeroCard(
                     mono = true,
                 )
             }
-            val desc =
+            val descRes =
                 when {
-                    tier == AppTier.PRO ->
-                        "On-device vision extraction, multi-item receipt splitting, semantic concept search, " +
-                            "Batch Shoebox scanning, and tax-year PDF/CSV bundles are unlocked."
-                    isBillingLive ->
-                        "Your core offline vault is unlimited forever. Upgrade anytime for on-device Pro vision " +
-                            "extraction and year-end tax bundles."
-                    else ->
-                        "Core receipt & warranty vault features are free and unlimited forever. " +
-                            "Try Pro features freely on this device before Play billing opens."
+                    tier == AppTier.PRO -> R.string.sub_desc_pro
+                    isBillingLive -> R.string.sub_desc_live
+                    else -> R.string.sub_desc_preview
                 }
             Text(
-                text = desc,
+                text = stringResource(descRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -227,20 +252,20 @@ private fun FeatureComparisonCard() {
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Free vs. KeepBill Pro", style = MaterialTheme.typography.titleMedium)
-            Text("INCLUDED FREE (UNLIMITED ITEMS)", style = MaterialTheme.typography.labelSmall)
-            ComparisonBullet(text = "Unlimited receipts, warranties & serial plates offline", isPro = false)
-            ComparisonBullet(text = "Thermal-ink high-contrast photo restoration", isPro = false)
-            ComparisonBullet(text = "30-day & 7-day offline return & warranty alerts", isPro = false)
-            ComparisonBullet(text = "1-Tap Claim Packet PDF + ZIP/CSV/JSON backups", isPro = false)
-            ComparisonBullet(text = "Home-screen Radar Widget & Share Target", isPro = false)
+            Text(stringResource(R.string.sub_compare_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.sub_compare_free_header), style = MaterialTheme.typography.labelSmall)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_free_1), isPro = false)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_free_2), isPro = false)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_free_3), isPro = false)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_free_4), isPro = false)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_free_5), isPro = false)
             HorizontalDivider()
-            Text("KEEPBILL PRO (ON-DEVICE AI & TAX)", style = MaterialTheme.typography.labelSmall)
-            ComparisonBullet(text = "Auto-parse receipts, invoice PDFs & serial plates", isPro = true)
-            ComparisonBullet(text = "1-Tap Multi-Item Receipt Splitter into warranties", isPro = true)
-            ComparisonBullet(text = "On-Device Semantic Search ('kitchen appliance', 'winter tires')", isPro = true)
-            ComparisonBullet(text = "Batch Shoebox Scanner for stacks of receipts", isPro = true)
-            ComparisonBullet(text = "Year-End Deductible Tax Bundle (CSV & PDF)", isPro = true)
+            Text(stringResource(R.string.sub_compare_pro_header), style = MaterialTheme.typography.labelSmall)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_pro_1), isPro = true)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_pro_2), isPro = true)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_pro_3), isPro = true)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_pro_4), isPro = true)
+            ComparisonBullet(text = stringResource(R.string.sub_compare_pro_5), isPro = true)
         }
     }
 }
@@ -276,7 +301,7 @@ private fun PlanPricingGrid(
         modifier = Modifier.fillMaxWidth().selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Plan Options", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.sub_plan_options_title), style = MaterialTheme.typography.titleMedium)
         PlanOption.entries.forEach { option ->
             val selected = selectedPlan == option
             val borderColor =
@@ -305,10 +330,10 @@ private fun PlanPricingGrid(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Text(option.title, style = MaterialTheme.typography.titleSmall)
-                            option.badge?.let { badge ->
+                            Text(stringResource(option.titleRes), style = MaterialTheme.typography.titleSmall)
+                            option.badgeRes?.let { badgeRes ->
                                 BadgePill(
-                                    text = badge,
+                                    text = stringResource(badgeRes),
                                     bg = MaterialTheme.colorScheme.tertiaryContainer,
                                     fg = MaterialTheme.colorScheme.onTertiaryContainer,
                                     mono = true,
@@ -316,7 +341,7 @@ private fun PlanPricingGrid(
                             }
                         }
                         Text(
-                            text = option.cadence,
+                            text = stringResource(option.cadenceRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -357,12 +382,13 @@ private fun SubscriptionActionButtons(
                 contentDescription = null,
             )
             Spacer(modifier = Modifier.width(8.dp))
+            val planTitle = stringResource(selectedPlan.titleRes)
             val ctaText =
                 when {
-                    isPro && !state.isBillingLive -> "Switch Back to Free Tier"
-                    isPro -> "KeepBill Pro Active"
-                    state.isBillingLive -> "Upgrade (${selectedPlan.title} • ${selectedPlan.price})"
-                    else -> "Unlock Pro Preview (${selectedPlan.title})"
+                    isPro && !state.isBillingLive -> stringResource(R.string.sub_cta_switch_free)
+                    isPro -> stringResource(R.string.sub_hero_pro_title)
+                    state.isBillingLive -> stringResource(R.string.sub_cta_upgrade, planTitle, selectedPlan.price)
+                    else -> stringResource(R.string.sub_cta_unlock_preview, planTitle)
                 }
             Text(ctaText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -372,7 +398,11 @@ private fun SubscriptionActionButtons(
                     onClick = { onAction(KeepBillAction.RestorePurchases) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
-                    Text("Restore Purchases", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.sub_restore_purchases),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 val manageUrl = DistributionInfo.MANAGE_SUBSCRIPTION_URL
                 if (!manageUrl.isNullOrBlank()) {
@@ -380,7 +410,11 @@ private fun SubscriptionActionButtons(
                         onClick = { openExternalUrl(context, manageUrl) },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
-                        Text("Manage Plan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            stringResource(R.string.sub_manage_plan),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
@@ -399,11 +433,11 @@ private fun SubscriptionLegalLinks(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextButton(onClick = onOpenTerms, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text("Terms of Service")
+            Text(stringResource(R.string.settings_terms_title))
         }
         Text("•", color = MaterialTheme.colorScheme.onSurfaceVariant)
         TextButton(onClick = onOpenPrivacy, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text("Privacy Policy")
+            Text(stringResource(R.string.settings_privacy_policy_title))
         }
     }
 }

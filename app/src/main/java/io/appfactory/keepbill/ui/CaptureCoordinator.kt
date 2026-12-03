@@ -3,6 +3,7 @@ package io.appfactory.keepbill.ui
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.data.repository.VaultRepository
 import io.appfactory.keepbill.domain.demo.DemoDocumentId
 import io.appfactory.keepbill.domain.demo.DemoDocumentSample
@@ -77,13 +78,13 @@ internal class CaptureCoordinator(
         val message =
             when {
                 isSerialPlate && isPro ->
-                    "Serial plate attached & parsed (${ocr.engineName})"
+                    context.getString(R.string.capture_serial_parsed, ocr.engineName)
                 isSerialPlate ->
-                    "Product / serial plate attached (${ocr.engineName})"
+                    context.getString(R.string.capture_serial_attached, ocr.engineName)
                 isPro ->
-                    "Parsed with ${ocr.engineName} + Pro Vision Extractor"
+                    context.getString(R.string.capture_pro_parsed, ocr.engineName)
                 else ->
-                    "Thermal-ink enhanced (${ocr.engineName}) — review or enable Pro auto-fill"
+                    context.getString(R.string.capture_thermal_enhanced, ocr.engineName)
             }
         return populated to message
     }
@@ -123,7 +124,10 @@ internal class CaptureCoordinator(
             added +=
                 BatchShoeboxEntry(
                     id = UUID.randomUUID().toString(),
-                    label = parsed.suggestedTitle.ifBlank { "Shoebox Doc #${idx + 1}" },
+                    label =
+                    parsed.suggestedTitle.ifBlank {
+                        context.getString(R.string.capture_shoebox_doc_fallback, idx + 1)
+                    },
                     rawText = ocr.rawText,
                     receiptImagePath = rawPath,
                     enhancedImagePath = enhPath,
@@ -146,11 +150,11 @@ internal class CaptureCoordinator(
             }
         return if (splitItems.isNotEmpty()) {
             val ids = vaultRepository.upsertMultipleItems(splitItems)
-            ids.firstOrNull() to "Split receipt into ${splitItems.size} individual warranties"
+            ids.firstOrNull() to context.getString(R.string.capture_split_saved, splitItems.size)
         } else {
             val item = CaptureDraftMapper.toVaultItem(draft)
             val savedId = vaultRepository.upsertItem(item)
-            savedId to "Filed ${item.title} into archival vault"
+            savedId to context.getString(R.string.capture_filed_saved, item.title)
         }
     }
 
@@ -165,7 +169,10 @@ internal class CaptureCoordinator(
         val entry =
             BatchShoeboxEntry(
                 id = UUID.randomUUID().toString(),
-                label = draft.title.ifBlank { parsed.suggestedTitle.ifBlank { "Batch Item" } },
+                label =
+                draft.title.ifBlank {
+                    parsed.suggestedTitle.ifBlank { context.getString(R.string.capture_batch_item_fallback) }
+                },
                 rawText = raw,
                 receiptImagePath = draft.savedReceiptPath,
                 enhancedImagePath = draft.savedEnhancedPath,
@@ -179,7 +186,7 @@ internal class CaptureCoordinator(
         val selected = queue.filter { it.isSelected }
         val items = selected.map { CaptureDraftMapper.batchEntryToVaultItem(it) }
         val ids = vaultRepository.upsertMultipleItems(items)
-        return ids.firstOrNull() to "Batch-filed ${items.size} receipts into vault"
+        return ids.firstOrNull() to context.getString(R.string.capture_batch_committed, items.size)
     }
 
     private suspend fun applyParser(

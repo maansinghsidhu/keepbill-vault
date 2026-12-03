@@ -1,5 +1,6 @@
 package io.appfactory.keepbill.domain.math
 
+import io.appfactory.keepbill.domain.model.AlertWindowKind
 import io.appfactory.keepbill.domain.model.DeadlineUrgency
 import io.appfactory.keepbill.domain.model.PendingAlertCandidate
 import io.appfactory.keepbill.domain.model.VaultItem
@@ -41,27 +42,32 @@ internal object DeadlineSummaryFormatter {
     ): List<PendingAlertCandidate> {
         val windows =
             listOfNotNull(
-                item.returnDeadlineEpochDay?.let { "Return Deadline" to it },
-                item.warrantyExpiryEpochDay?.let { "Warranty Expiry" to it },
+                item.returnDeadlineEpochDay?.let {
+                    Triple("Return Deadline", AlertWindowKind.RETURN_7D to AlertWindowKind.RETURN_30D, it)
+                },
+                item.warrantyExpiryEpochDay?.let {
+                    Triple("Warranty Expiry", AlertWindowKind.WARRANTY_7D to AlertWindowKind.WARRANTY_30D, it)
+                },
             )
         val todayDate = LocalDate.ofEpochDay(WarrantyDeadlineCalculator.clampEpochDay(todayEpochDay))
-        return windows.mapNotNull { (label, deadlineDay) ->
+        return windows.mapNotNull { (label, kinds, deadlineDay) ->
             val safeDeadline = WarrantyDeadlineCalculator.clampEpochDay(deadlineDay)
             val days = ChronoUnit.DAYS.between(todayDate, LocalDate.ofEpochDay(safeDeadline))
-            val tag =
+            val match =
                 when {
-                    enable7d && item.alert7dEnabled && days in 0..7 -> "$label (7d)"
-                    enable30d && item.alert30dEnabled && days in 8..30 -> "$label (30d)"
+                    enable7d && item.alert7dEnabled && days in 0..7 -> "$label (7d)" to kinds.first
+                    enable30d && item.alert30dEnabled && days in 8..30 -> "$label (30d)" to kinds.second
                     else -> null
                 }
-            tag?.let {
+            match?.let { (tag, windowKind) ->
                 PendingAlertCandidate(
                     itemId = item.id,
                     title = item.title,
                     merchant = item.merchant,
-                    alertKind = it,
+                    alertKind = tag,
                     daysRemaining = days,
                     deadlineEpochDay = deadlineDay,
+                    windowKind = windowKind,
                 )
             }
         }

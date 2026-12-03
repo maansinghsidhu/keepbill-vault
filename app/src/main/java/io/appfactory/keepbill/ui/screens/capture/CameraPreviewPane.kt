@@ -53,12 +53,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.appfactory.keepbill.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -126,12 +128,9 @@ private fun CameraFallbackCard(
     modifier: Modifier = Modifier,
 ) {
     val message =
-        if (cameraUnavailable) {
-            "Camera hardware unavailable here — use Gallery, PDF Import, or Demo Bench below."
-        } else {
-            "Camera optional: grant permission to snap receipts & serial plates, " +
-                "or use Demo Bench / Gallery."
-        }
+        stringResource(
+            if (cameraUnavailable) R.string.camera_unavailable else R.string.camera_permission_prompt,
+        )
     Surface(
         modifier =
         modifier
@@ -156,7 +155,7 @@ private fun CameraFallbackCard(
                 Button(onClick = onRequestCamera, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Outlined.CameraAlt, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Enable Camera Viewfinder")
+                    Text(stringResource(R.string.camera_enable_btn))
                 }
             }
         }
@@ -235,12 +234,16 @@ private fun LiveCameraSurface(
                                     withContext(Dispatchers.Default + NonCancellable) {
                                         image.use { proxy -> imageProxyToBitmap(proxy) }
                                     }
-                                if (bmp != null) onBitmapCaptured(bmp) else onError("Could not decode frame")
+                                if (bmp != null) {
+                                    onBitmapCaptured(bmp)
+                                } else {
+                                    onError(context.getString(R.string.camera_decode_error))
+                                }
                             }
                         }
 
                         override fun onError(exception: ImageCaptureException) {
-                            onError(exception.localizedMessage ?: "Capture failed")
+                            onError(exception.localizedMessage ?: context.getString(R.string.camera_capture_failed))
                         }
                     },
                 )
@@ -270,14 +273,17 @@ private fun CameraControlsOverlay(
         IconButton(onClick = onToggleTorch) {
             Icon(
                 imageVector = if (torchEnabled) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
-                contentDescription = if (torchEnabled) "Turn off flashlight" else "Turn on flashlight",
+                contentDescription =
+                stringResource(
+                    if (torchEnabled) R.string.camera_cd_torch_off else R.string.camera_cd_torch_on,
+                ),
                 tint = Color.White,
             )
         }
         Button(onClick = onCapture, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Outlined.CameraAlt, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
-            Text(if (isSerialPlateMode) "Snap Serial Plate" else "Snap Receipt")
+            Text(stringResource(if (isSerialPlateMode) R.string.camera_snap_serial else R.string.camera_snap_receipt))
         }
     }
 }

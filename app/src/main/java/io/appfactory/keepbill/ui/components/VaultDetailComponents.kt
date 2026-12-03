@@ -29,10 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.math.MoneyFormatter
 import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
 import io.appfactory.keepbill.domain.model.ClaimStatus
@@ -62,7 +64,7 @@ fun VaultDetailInspector(
         DetailLineItemsSection(item = item)
         DetailPhotosSection(receiptBitmap = receiptBitmap, productBitmap = productBitmap)
 
-        Text(text = "Claim Progress", style = MaterialTheme.typography.titleSmall)
+        Text(text = stringResource(R.string.detail_claim_progress), style = MaterialTheme.typography.titleSmall)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -71,7 +73,7 @@ fun VaultDetailInspector(
                 FilterChip(
                     selected = item.claimStatus == status,
                     onClick = { onAdvanceClaimStatus(item, status) },
-                    label = { Text(status.label) },
+                    label = { Text(stringResource(status.labelRes)) },
                 )
             }
         }
@@ -82,7 +84,11 @@ fun VaultDetailInspector(
         ) {
             Icon(Icons.Outlined.PictureAsPdf, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Generate 1-Tap Claim Packet PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.detail_generate_claim_pdf),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
 
         OutlinedButton(
@@ -90,7 +96,7 @@ fun VaultDetailInspector(
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(
-                text = "Remove From Vault",
+                text = stringResource(R.string.detail_remove_from_vault),
                 color = MaterialTheme.colorScheme.error,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -121,7 +127,7 @@ private fun DetailInspectorHeader(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = timeline.secondaryStatusLabel,
+                text = localizedSecondaryStatusLabel(item = item, timeline = timeline),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -140,9 +146,11 @@ private fun DetailInspectorHeader(
 
 @Composable
 private fun DetailMetadataCard(item: VaultItem) {
+    val noneText = stringResource(R.string.detail_none)
+    val dashText = stringResource(R.string.detail_dash)
     val purchaseDate = WarrantyDeadlineCalculator.formatEpochDay(item.purchaseEpochDay)
-    val returnDate = item.returnDeadlineEpochDay?.let { WarrantyDeadlineCalculator.formatEpochDay(it) } ?: "None"
-    val warrantyDate = item.warrantyExpiryEpochDay?.let { WarrantyDeadlineCalculator.formatEpochDay(it) } ?: "None"
+    val returnDate = item.returnDeadlineEpochDay?.let { WarrantyDeadlineCalculator.formatEpochDay(it) } ?: noneText
+    val warrantyDate = item.warrantyExpiryEpochDay?.let { WarrantyDeadlineCalculator.formatEpochDay(it) } ?: noneText
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -151,13 +159,21 @@ private fun DetailMetadataCard(item: VaultItem) {
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            DetailRow("Purchase Date", purchaseDate, mono = true)
-            DetailRow("Return Deadline", returnDate, mono = true)
-            DetailRow("Warranty Expiry", warrantyDate, mono = true)
-            DetailRow("Model Number", item.modelNumber.ifBlank { "—" }, mono = true)
-            DetailRow("Serial Number", item.serialNumber.ifBlank { "—" }, mono = true)
-            DetailRow("SKU / Part", item.sku.ifBlank { "—" }, mono = true)
-            DetailRow("Tax Included", MoneyFormatter.formatMinor(item.taxMinor, item.currencyCode), mono = true)
+            DetailRow(stringResource(R.string.detail_purchase_date), purchaseDate, mono = true)
+            DetailRow(stringResource(R.string.detail_return_deadline), returnDate, mono = true)
+            DetailRow(stringResource(R.string.detail_warranty_expiry), warrantyDate, mono = true)
+            DetailRow(stringResource(R.string.detail_model_number), item.modelNumber.ifBlank { dashText }, mono = true)
+            DetailRow(
+                stringResource(R.string.detail_serial_number),
+                item.serialNumber.ifBlank { dashText },
+                mono = true,
+            )
+            DetailRow(stringResource(R.string.detail_sku_part), item.sku.ifBlank { dashText }, mono = true)
+            DetailRow(
+                stringResource(R.string.detail_tax_included),
+                MoneyFormatter.formatMinor(item.taxMinor, item.currencyCode),
+                mono = true,
+            )
         }
     }
 }
@@ -165,7 +181,10 @@ private fun DetailMetadataCard(item: VaultItem) {
 @Composable
 private fun DetailLineItemsSection(item: VaultItem) {
     if (item.lineItems.isEmpty()) return
-    Text(text = "Line Items (${item.lineItems.size})", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = stringResource(R.string.detail_line_items_count, item.lineItems.size),
+        style = MaterialTheme.typography.titleSmall,
+    )
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item.lineItems.forEach { line ->
             Row(
@@ -173,7 +192,7 @@ private fun DetailLineItemsSection(item: VaultItem) {
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "${line.quantity}x ${line.name}",
+                    text = stringResource(R.string.detail_line_item_qty_name, line.quantity, line.name),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f),
                 )
@@ -197,10 +216,18 @@ private fun DetailPhotosSection(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         receiptBitmap?.let { bmp ->
-            PhotoPreviewBox(title = "Thermal Receipt", bitmap = bmp, modifier = Modifier.weight(1f))
+            PhotoPreviewBox(
+                title = stringResource(R.string.detail_photo_thermal_receipt),
+                bitmap = bmp,
+                modifier = Modifier.weight(1f),
+            )
         }
         productBitmap?.let { bmp ->
-            PhotoPreviewBox(title = "Product / Serial", bitmap = bmp, modifier = Modifier.weight(1f))
+            PhotoPreviewBox(
+                title = stringResource(R.string.detail_photo_product_serial),
+                bitmap = bmp,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

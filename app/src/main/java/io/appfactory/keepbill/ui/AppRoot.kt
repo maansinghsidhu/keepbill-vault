@@ -47,9 +47,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.model.ThemeMode
 import io.appfactory.keepbill.ui.screens.capture.CaptureScreen
 import io.appfactory.keepbill.ui.screens.claims.ClaimsTaxScreen
@@ -166,7 +168,10 @@ private fun MainAppScaffold(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
-                    Icon(Icons.Outlined.DocumentScanner, contentDescription = "Quick Snap Receipt")
+                    Icon(
+                        Icons.Outlined.DocumentScanner,
+                        contentDescription = stringResource(R.string.cd_quick_snap_receipt),
+                    )
                 }
             }
         },
@@ -222,6 +227,7 @@ private fun UndoDeleteSnackbarEffect(
     snackbarHostState: SnackbarHostState,
     onAction: (KeepBillAction) -> Unit,
 ) {
+    val undoLabel = stringResource(R.string.action_undo)
     LaunchedEffect(state.statusSequence, state.statusMessage) {
         val msg = state.statusMessage
         if (!msg.isNullOrBlank()) {
@@ -230,7 +236,7 @@ private fun UndoDeleteSnackbarEffect(
                 val result =
                     snackbarHostState.showSnackbar(
                         message = msg,
-                        actionLabel = if (isUndoableDelete) "Undo" else null,
+                        actionLabel = if (isUndoableDelete) undoLabel else null,
                     )
                 onAction(KeepBillAction.DismissStatus)
                 if (result == SnackbarResult.ActionPerformed && isUndoableDelete) {
@@ -257,11 +263,12 @@ private fun KeepBillBottomBar(
         windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
     ) {
         KeepBillDestination.entries.forEach { dest ->
+            val label = stringResource(dest.labelRes)
             NavigationBarItem(
                 selected = current == dest,
                 onClick = { onNavigate(dest) },
-                icon = { Icon(iconForDestination(dest), contentDescription = dest.label) },
-                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(iconForDestination(dest), contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -274,11 +281,12 @@ private fun KeepBillNavRail(
 ) {
     NavigationRail(windowInsets = WindowInsets(0)) {
         KeepBillDestination.entries.forEach { dest ->
+            val label = stringResource(dest.labelRes)
             NavigationRailItem(
                 selected = current == dest,
                 onClick = { onNavigate(dest) },
-                icon = { Icon(iconForDestination(dest), contentDescription = dest.label) },
-                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(iconForDestination(dest), contentDescription = label) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

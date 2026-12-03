@@ -1,0 +1,9 @@
+KeepBill 1.0.0 — Erstveröffentlichung
+
+• Unbegrenzter Offline-Tresor für Belege, Garantien & Seriennummern (ohne Werbung/Login)
+• CameraX-Aufnahme + Thermotinten-Kontrastverstärkung
+• Offline-Warnungen 30 & 7 Tage vor Ablauf von Rückgabe und Garantie
+• 1-Tipp PDF-Schadensmappe (Beleg + Foto + Seriennummer)
+• Sofortige Room-FTS5-Suche & portable ZIP/CSV/JSON-Backups
+• Glance-Radar-Widget, Share Target & App-Shortcuts
+• On-Device Pro-Vision-Parser, semantische Suche & Steuerexport

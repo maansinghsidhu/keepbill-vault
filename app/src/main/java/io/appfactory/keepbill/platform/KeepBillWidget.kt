@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -33,6 +34,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.appfactory.keepbill.MainActivity
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.data.local.KeepBillDatabase
 import io.appfactory.keepbill.data.preferences.UserPreferencesRepository
 import io.appfactory.keepbill.data.repository.VaultMapper
@@ -66,7 +68,7 @@ class KeepBillWidget : GlanceAppWidget() {
                         totalItemsCount = 0,
                         openReturnsCount = 0,
                         urgentOrExpiringCount = 0,
-                        nextDeadlineLabel = "Tap to open vault",
+                        nextDeadlineLabel = context.getString(R.string.widget_tap_to_open),
                     )
                 }
             }
@@ -102,8 +104,12 @@ class KeepBillWidget : GlanceAppWidget() {
                 enable7d = settings.alerts7dEnabled,
             )
         val nextLabel =
-            alerts.firstOrNull()?.let { "${it.title} • ${it.daysRemaining}d" }
-                ?: if (items.isEmpty()) "No items vaulted yet" else "All warranties healthy"
+            alerts.firstOrNull()?.let { context.getString(R.string.widget_next_deadline, it.title, it.daysRemaining) }
+                ?: if (items.isEmpty()) {
+                    context.getString(R.string.widget_empty)
+                } else {
+                    context.getString(R.string.widget_all_healthy)
+                }
 
         return KeepBillWidgetState(
             protectedTotalFormatted = MoneyFormatter.formatMinor(radar.protectedTotalMinor, radar.currencyCode),
@@ -121,6 +127,7 @@ private fun RadarWidgetCard(
     snapIntent: Intent,
     radarIntent: Intent,
 ) {
+    val context = LocalContext.current
     val bg = ColorProvider(day = Color(0xFFF6F4EE), night = Color(0xFF111316))
     val tray = ColorProvider(day = Color(0xFFEFECE3), night = Color(0xFF1C2026))
     val ink = ColorProvider(day = Color(0xFF15181C), night = Color(0xFFF2F0EA))
@@ -134,13 +141,13 @@ private fun RadarWidgetCard(
     ) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Return & Warranty Radar",
+                context.getString(R.string.widget_title),
                 style = TextStyle(color = teal, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )
             Spacer(modifier = GlanceModifier.defaultWeight())
             Text(
-                "${state.totalItemsCount} items",
+                context.getString(R.string.widget_items_count, state.totalItemsCount),
                 style = TextStyle(color = muted, fontSize = 11.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1,
             )
@@ -162,8 +169,12 @@ private fun RadarWidgetCard(
         ) {
             val statusColor = if (state.urgentOrExpiringCount > 0) alertText else muted
             val radarSummary =
-                "Returns: ${state.openReturnsCount} • <=30d: ${state.urgentOrExpiringCount} • " +
-                    state.nextDeadlineLabel
+                context.getString(
+                    R.string.widget_summary,
+                    state.openReturnsCount,
+                    state.urgentOrExpiringCount,
+                    state.nextDeadlineLabel,
+                )
             Text(
                 text = radarSummary,
                 style = TextStyle(color = statusColor, fontSize = 11.sp),
@@ -180,6 +191,7 @@ private fun WidgetButtonsRow(
     snapIntent: Intent,
     radarIntent: Intent,
 ) {
+    val context = LocalContext.current
     val tealBtn = ColorProvider(day = Color(0xFF0F4C5C), night = Color(0xFF5CC3D8))
     val onTealBtn = ColorProvider(day = Color.White, night = Color(0xFF042C36))
     val tray = ColorProvider(day = Color(0xFFEFECE3), night = Color(0xFF1C2026))
@@ -197,7 +209,7 @@ private fun WidgetButtonsRow(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                "Quick Snap",
+                context.getString(R.string.widget_btn_quick_snap),
                 style = TextStyle(color = onTealBtn, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )
@@ -214,7 +226,7 @@ private fun WidgetButtonsRow(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                "Open Radar",
+                context.getString(R.string.widget_btn_open_radar),
                 style = TextStyle(color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )

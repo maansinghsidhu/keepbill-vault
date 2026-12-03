@@ -1,0 +1,9 @@
+KeepBill 1.0.0 — Rilis Awal
+
+• Brankas struk, garansi & nomor seri offline tak terbatas (tanpa iklan/login)
+• Kamera CameraX + penguat kontras tinggi untuk kertas termal
+• Peringatan offline 30 hari & 7 hari sebelum retur dan garansi berakhir
+• Generator PDF Paket Klaim 1-ketuk (struk + foto + nomor seri)
+• Pencarian instan Room FTS5 & cadangan portabel ZIP/CSV/JSON
+• Widget Radar Glance, Share Target & Pintasan Aplikasi
+• Parser Pro Vision di perangkat, pencarian semantik & ekspor pajak

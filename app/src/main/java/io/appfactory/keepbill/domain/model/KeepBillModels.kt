@@ -1,5 +1,7 @@
 package io.appfactory.keepbill.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.keepbill.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -16,6 +18,21 @@ enum class ItemCategory(
     OFFICE_DEDUCTIBLE("Office & Deductible", 30, 12),
     APPAREL_GEAR("Outdoor & Gear", 30, 12),
     OTHER("General Receipt", 30, 12),
+    ;
+
+    @get:StringRes
+    val displayNameRes: Int
+        get() =
+            when (this) {
+                KITCHEN_APPLIANCE -> R.string.category_kitchen_appliance
+                ELECTRONICS -> R.string.category_electronics
+                TOOLS_HARDWARE -> R.string.category_tools_hardware
+                AUTO_TIRES -> R.string.category_auto_tires
+                HOME_FURNITURE -> R.string.category_home_furniture
+                OFFICE_DEDUCTIBLE -> R.string.category_office_deductible
+                APPAREL_GEAR -> R.string.category_apparel_gear
+                OTHER -> R.string.category_other
+            }
 }
 
 @Serializable
@@ -25,6 +42,18 @@ enum class ClaimStatus(val label: String) {
     CLAIM_PACKET_READY("Claim Ready"),
     SUBMITTED("Submitted"),
     RESOLVED("Resolved"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                NONE -> R.string.claim_status_none
+                RETURN_PLANNED -> R.string.claim_status_return_planned
+                CLAIM_PACKET_READY -> R.string.claim_status_claim_ready
+                SUBMITTED -> R.string.claim_status_submitted
+                RESOLVED -> R.string.claim_status_resolved
+            }
 }
 
 enum class DeadlineUrgency(
@@ -36,6 +65,29 @@ enum class DeadlineUrgency(
     EXPIRING_30D("◆ SOON", "Expiring <= 30d"),
     PROTECTED("● SAFE", "Active"),
     EXPIRED("■ ENDED", "Ended"),
+    ;
+
+    @get:StringRes
+    val glyphRes: Int
+        get() =
+            when (this) {
+                RETURN_OPEN -> R.string.urgency_glyph_return_open
+                URGENT_7D -> R.string.urgency_glyph_urgent_7d
+                EXPIRING_30D -> R.string.urgency_glyph_expiring_30d
+                PROTECTED -> R.string.urgency_glyph_protected
+                EXPIRED -> R.string.urgency_glyph_expired
+            }
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                RETURN_OPEN -> R.string.urgency_label_return_open
+                URGENT_7D -> R.string.urgency_label_urgent_7d
+                EXPIRING_30D -> R.string.urgency_label_expiring_30d
+                PROTECTED -> R.string.urgency_label_protected
+                EXPIRED -> R.string.urgency_label_expired
+            }
 }
 
 data class WarrantyTimelineSummary(
@@ -169,6 +221,34 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"),
     LIGHT("Archival Stone"),
     DARK("Vault Obsidian"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                SYSTEM -> R.string.theme_system
+                LIGHT -> R.string.theme_light
+                DARK -> R.string.theme_dark
+            }
+}
+
+enum class AlertWindowKind {
+    RETURN_7D,
+    RETURN_30D,
+    WARRANTY_7D,
+    WARRANTY_30D,
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                RETURN_7D -> R.string.alert_kind_return_7d
+                RETURN_30D -> R.string.alert_kind_return_30d
+                WARRANTY_7D -> R.string.alert_kind_warranty_7d
+                WARRANTY_30D -> R.string.alert_kind_warranty_30d
+            }
 }
 
 data class VaultSettings(
@@ -195,4 +275,5 @@ data class PendingAlertCandidate(
     val alertKind: String,
     val daysRemaining: Long,
     val deadlineEpochDay: Long,
+    val windowKind: AlertWindowKind = AlertWindowKind.WARRANTY_30D,
 )

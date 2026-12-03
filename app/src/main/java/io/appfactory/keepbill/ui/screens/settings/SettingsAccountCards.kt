@@ -31,9 +31,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.platform.AccountState
 import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.platform.DistributionInfo
@@ -73,14 +75,17 @@ internal fun SubscriptionSummaryCard(
                 ) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = accentTint)
                     Text(
-                        text = "Subscription & Plan",
+                        text = stringResource(R.string.settings_sub_title),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 BadgePill(
-                    text = if (tier == AppTier.PRO) "KEEPBILL PRO" else "FREE PLAN",
+                    text =
+                    stringResource(
+                        if (tier == AppTier.PRO) R.string.settings_sub_badge_pro else R.string.settings_sub_badge_free,
+                    ),
                     bg =
                     if (tier == AppTier.PRO) {
                         MaterialTheme.colorScheme.tertiaryContainer
@@ -98,18 +103,14 @@ internal fun SubscriptionSummaryCard(
             }
             Text(
                 text =
-                if (tier == AppTier.PRO) {
-                    "KeepBill Pro unlocked: structured receipt & serial parsing, semantic vault search, " +
-                        "Batch Shoebox scanner, and year-end tax bundles."
-                } else {
-                    "Unlimited receipts, thermal enhancement, reminders, and Claim PDFs are free forever. " +
-                        "Upgrade anytime for on-device vision parsing & tax bundles."
-                },
+                stringResource(
+                    if (tier == AppTier.PRO) R.string.settings_sub_desc_pro else R.string.settings_sub_desc_free,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onManagePlan, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Manage Plan & Compare", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_sub_manage_btn), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -146,19 +147,25 @@ internal fun AccountCloudSyncCard(
                     Icon(Icons.Outlined.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
                         text =
-                        if (DistributionInfo.IS_FOSS) "Local Profile & Snapshots" else "Account & Cloud Sync",
+                        stringResource(
+                            if (DistributionInfo.IS_FOSS) {
+                                R.string.settings_account_title_foss
+                            } else {
+                                R.string.settings_account_title_play
+                            },
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                val badge =
+                val badgeRes =
                     when {
-                        DistributionInfo.IS_FOSS -> "OFFLINE"
-                        state.accountState is AccountState.SignedIn -> "SYNC READY"
-                        else -> "OPTIONAL"
+                        DistributionInfo.IS_FOSS -> R.string.settings_account_badge_offline
+                        state.accountState is AccountState.SignedIn -> R.string.settings_account_badge_sync_ready
+                        else -> R.string.settings_account_badge_optional
                     }
-                BadgePill(text = badge, mono = true)
+                BadgePill(text = stringResource(badgeRes), mono = true)
             }
 
             when (val acc = state.accountState) {
@@ -187,13 +194,13 @@ private fun SignedOutAccountSection(
     onEnableFossProfile: () -> Unit,
 ) {
     val subtitle =
-        if (DistributionInfo.IS_FOSS) {
-            "Zero internet permission, zero trackers, and zero cloud accounts. " +
-                "Enable a local profile to save offline snapshots inside this device."
-        } else {
-            "Back up your receipt & warranty ledger to your private cloud vault. " +
-                "Signing in is completely optional — KeepBill always works offline first."
-        }
+        stringResource(
+            if (DistributionInfo.IS_FOSS) {
+                R.string.settings_account_sub_foss
+            } else {
+                R.string.settings_account_sub_play
+            },
+        )
     Text(
         text = subtitle,
         style = MaterialTheme.typography.bodySmall,
@@ -201,11 +208,19 @@ private fun SignedOutAccountSection(
     )
     if (DistributionInfo.IS_FOSS) {
         Button(onClick = onEnableFossProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text("Enable Local FOSS Profile", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_account_btn_foss),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     } else {
         Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_account_btn_play),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -224,7 +239,7 @@ private fun SignedInAccountSection(
     lastSyncAtMs?.let { syncTime ->
         val formatted = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(syncTime))
         Text(
-            text = "Last sync: $formatted (${lastSyncTarget.orEmpty()})",
+            text = stringResource(R.string.settings_account_last_sync, formatted, lastSyncTarget.orEmpty()),
             style = TabularMonoStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
             color = MaterialTheme.colorScheme.secondary,
         )
@@ -235,13 +250,24 @@ private fun SignedInAccountSection(
             Icon(Icons.Outlined.CloudSync, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (DistributionInfo.IS_FOSS) "Save Snapshot" else "Sync Now",
+                text =
+                stringResource(
+                    if (DistributionInfo.IS_FOSS) {
+                        R.string.settings_account_btn_save_snapshot
+                    } else {
+                        R.string.settings_account_btn_sync_now
+                    },
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         OutlinedButton(onClick = onRequestSignOut, modifier = Modifier.weight(0.9f).heightIn(min = 48.dp)) {
-            Text("Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_account_btn_logout),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 
@@ -253,7 +279,11 @@ private fun SignedInAccountSection(
         ) {
             Icon(Icons.Outlined.DeleteForever, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Delete Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_account_btn_delete),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

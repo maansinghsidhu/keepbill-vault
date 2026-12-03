@@ -1,0 +1,9 @@
+KeepBill 1.0.0 — İlk Sürüm
+
+• Sınırsız çevrimdışı fiş, garanti ve seri no kasası (reklamsız/girişsiz)
+• CameraX çekim + termal kağıt yüksek kontrast güçlendirme
+• İade ve garanti bitişinden 30 ve 7 gün önce yerel uyarılar
+• Tek dokunuşla Talep Paketi PDF (fiş + fotoğraf + seri no)
+• Room FTS5 arama ve taşınabilir ZIP/CSV/JSON yedekler
+• Glance widget'ı, Paylaşım Hedefi ve Uygulama Kısayolları
+• Cihaz içi Pro ayrıştırıcı, anlamsal arama ve vergi dışa aktarımı

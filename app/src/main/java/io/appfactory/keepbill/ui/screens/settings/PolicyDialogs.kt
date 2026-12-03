@@ -47,10 +47,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.platform.AccountState
 import io.appfactory.keepbill.ui.KeepBillAction
 import io.appfactory.keepbill.ui.screens.vault.KeepBillUiState
@@ -66,21 +68,18 @@ fun SettingsAccountAndPolicyDialogs(
     if (state.showLogoutConfirm) {
         AlertDialog(
             onDismissRequest = { onAction(KeepBillAction.SetLogoutConfirmOpen(false)) },
-            title = { Text("Log Out of Cloud Sync?") },
+            title = { Text(stringResource(R.string.dialog_logout_title)) },
             text = {
-                Text(
-                    "Your receipts, warranty dates, and proof photos remain safely stored offline on this device. " +
-                        "Cloud backup sync will pause until you sign in again.",
-                )
+                Text(stringResource(R.string.dialog_logout_body))
             },
             confirmButton = {
                 TextButton(onClick = { onAction(KeepBillAction.SignOut) }) {
-                    Text("Log Out")
+                    Text(stringResource(R.string.dialog_logout_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onAction(KeepBillAction.SetLogoutConfirmOpen(false)) }) {
-                    Text("Stay Signed In")
+                    Text(stringResource(R.string.dialog_logout_dismiss))
                 }
             },
         )
@@ -125,24 +124,21 @@ private fun DeleteAccountStepOneDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Account?") },
+        title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
         text = {
-            Text(
-                "Deleting your account permanently removes your cloud sign-in and all synced cloud vault backups. " +
-                    "On-device receipts stay on your phone unless you clear app data or uninstall.",
-            )
+            Text(stringResource(R.string.dialog_delete_step1_body))
         },
         confirmButton = {
             TextButton(
                 onClick = onContinue,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Text("Continue")
+                Text(stringResource(R.string.action_continue))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )
@@ -158,7 +154,7 @@ private fun DeleteAccountStepTwoDialog(
     val confirmed = confirmText.trim().equals("DELETE", ignoreCase = true)
 
     ArchivalFormModalOverlay(
-        title = "Confirm Permanent Deletion",
+        title = stringResource(R.string.dialog_delete_step2_title),
         onDismiss = onDismiss,
         dismissOnScrimClick = !isDeleting,
         confirmContent = {
@@ -167,24 +163,27 @@ private fun DeleteAccountStepTwoDialog(
                 enabled = confirmed && !isDeleting,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Text(if (isDeleting) "Deleting..." else "Delete Forever")
+                Text(
+                    stringResource(
+                        if (isDeleting) R.string.dialog_delete_step2_deleting else R.string.dialog_delete_step2_confirm,
+                    ),
+                )
             }
         },
         dismissContent = {
             TextButton(onClick = onDismiss, enabled = !isDeleting) {
-                Text("Keep Account")
+                Text(stringResource(R.string.dialog_delete_step2_keep))
             }
         },
     ) {
         Text(
-            "This action cannot be undone. Type DELETE below to permanently remove your cloud account " +
-                "and synced cloud vault backups.",
+            stringResource(R.string.dialog_delete_step2_body),
             style = MaterialTheme.typography.bodySmall,
         )
         OutlinedTextField(
             value = confirmText,
             onValueChange = { confirmText = it },
-            label = { Text("Type DELETE to confirm") },
+            label = { Text(stringResource(R.string.dialog_delete_step2_label)) },
             singleLine = true,
             enabled = !isDeleting,
             modifier = Modifier.fillMaxWidth(),
@@ -207,20 +206,18 @@ private fun ReauthBeforeDeleteDialog(
     val showGoogleOption = account?.hasGoogleProvider != false
 
     ArchivalFormModalOverlay(
-        title = "Verify Identity to Delete",
+        title = stringResource(R.string.dialog_reauth_title),
         onDismiss = onDismiss,
         dismissOnScrimClick = !isDeleting,
         confirmContent = {},
         dismissContent = {
             TextButton(onClick = onDismiss, enabled = !isDeleting) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     ) {
         Text(
-            text =
-            "For your security, please re-confirm your sign-in before we delete your cloud backups " +
-                "and account.",
+            text = stringResource(R.string.dialog_reauth_body),
             style = MaterialTheme.typography.bodySmall,
         )
         if (!errorMessage.isNullOrBlank()) {
@@ -243,7 +240,7 @@ private fun ReauthBeforeDeleteDialog(
                 enabled = !isDeleting,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text("Verify with Google")
+                Text(stringResource(R.string.dialog_reauth_google))
             }
         }
         if (showPasswordOption) {
@@ -271,7 +268,7 @@ private fun ReauthPasswordSection(
     OutlinedTextField(
         value = password,
         onValueChange = onPasswordChange,
-        label = { Text("Current Password") },
+        label = { Text(stringResource(R.string.dialog_reauth_password_label)) },
         singleLine = true,
         enabled = !isDeleting,
         visualTransformation =
@@ -281,7 +278,10 @@ private fun ReauthPasswordSection(
                 Icon(
                     imageVector =
                     if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                    contentDescription =
+                    stringResource(
+                        if (passwordVisible) R.string.auth_cd_hide_password else R.string.auth_cd_show_password,
+                    ),
                 )
             }
         },
@@ -293,7 +293,11 @@ private fun ReauthPasswordSection(
         enabled = !isDeleting && password.isNotBlank(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) {
-        Text(if (isDeleting) "Deleting..." else "Verify Password & Delete")
+        Text(
+            stringResource(
+                if (isDeleting) R.string.dialog_delete_step2_deleting else R.string.dialog_reauth_password_btn,
+            ),
+        )
     }
 }
 
@@ -369,14 +373,14 @@ private fun PolicyDocumentSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val (title, body) =
+    val (titleRes, bodyRes) =
         when (doc) {
             PolicyDocumentType.PRIVACY_POLICY ->
-                "Privacy Policy" to PRIVACY_POLICY_COPY
+                R.string.settings_privacy_policy_title to R.string.policy_privacy_body
             PolicyDocumentType.TERMS_OF_SERVICE ->
-                "Terms of Service" to TERMS_OF_SERVICE_COPY
+                R.string.settings_terms_title to R.string.policy_terms_body
             PolicyDocumentType.OPEN_SOURCE_LICENSES ->
-                "Open-Source Licenses" to OPEN_SOURCE_LICENSES_COPY
+                R.string.settings_licenses_title to R.string.policy_licenses_body
         }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
@@ -389,54 +393,16 @@ private fun PolicyDocumentSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(titleRes), style = MaterialTheme.typography.headlineSmall)
             HorizontalDivider()
-            Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(bodyRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         }
     }
 }
-
-private val PRIVACY_POLICY_COPY =
-    """
-    KeepBill Vault is built offline-first so your receipts, warranties, serial numbers, and proof photos stay on your device under your control.
-
-    1. Local On-Device Storage
-    • All captured receipts, enhanced thermal images, product photos, warranty deadlines, and full-text search indexes are stored locally on your device.
-    • On-device thermal image enhancement, PDF Claim Packet generation, and semantic search run completely offline without sending receipt photos to external servers.
-
-    2. FOSS vs. Google Play Builds
-    • FOSS builds (F-Droid / IzzyOnDroid / GitHub Releases) include zero analytics, zero advertising SDKs, zero Firebase/Play Services, and zero internet permissions.
-    • Google Play builds support optional user-initiated cloud backup using Firebase Authentication and an isolated Cloud Firestore vault database. Cloud sync never activates unless you explicitly sign in and trigger Sync Now.
-
-    3. Account Deletion & Data Portability
-    • Export your complete archive anytime as portable ZIP, CSV, or JSON files from Claims & Tax.
-    • In Google Play builds, you may delete your cloud account and all synced cloud vault documents directly from Settings -> Account & Cloud Sync -> Delete Account.
-    """.trimIndent()
-
-private val TERMS_OF_SERVICE_COPY =
-    """
-    KeepBill Vault is open-source software licensed under the Apache License, Version 2.0.
-
-    1. Personal Record Keeping
-    KeepBill helps organize store receipts, return windows, warranty dates, and claim packets. Always retain original receipts or verify merchant return and warranty terms directly with the seller or manufacturer.
-
-    2. Your Data Responsibility
-    Local vaults live on your device. Please keep regular portable backups (ZIP/JSON) or use optional Cloud Sync before resetting or replacing your device.
-
-    3. Pro Capabilities & Subscriptions
-    Core receipt storage, thermal enhancement, reminders, Claim Packet PDFs, and portable exports remain unlimited and free. Optional Pro capabilities on Google Play may be offered via Google Play Billing and managed through your Google Play account subscriptions.
-    """.trimIndent()
-
-private val OPEN_SOURCE_LICENSES_COPY =
-    """
-    KeepBill Vault — Apache License 2.0
-    https://github.com/maansinghsidhu/keepbill-vault
-
-    Built with open-source libraries & typefaces:
-    • Kotlin & Kotlinx Coroutines / Serialization — Apache 2.0
-    • AndroidX Jetpack Compose, Material 3, Navigation, Room, DataStore, CameraX, Glance, WorkManager — Apache 2.0
-    • DM Serif Display, Inter, and JetBrains Mono typefaces — SIL Open Font License 1.1
-    """.trimIndent()

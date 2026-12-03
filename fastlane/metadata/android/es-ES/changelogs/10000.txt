@@ -1,0 +1,9 @@
+KeepBill 1.0.0 — Lanzamiento inicial
+
+• Bóveda offline ilimitada de recibos, garantías y series (sin anuncios/login)
+• Captura CameraX + realce de contraste para tinta térmica
+• Alertas locales 30 y 7 días antes de vencer devoluciones y garantías
+• PDF de Paquete de Reclamo en 1 toque (recibo + foto + serie)
+• Búsqueda Room FTS5 y copias portátiles ZIP/CSV/JSON
+• Widget Radar Glance, Share Target y Accesos Directos
+• Analizador Pro en dispositivo, búsqueda semántica y exportación fiscal

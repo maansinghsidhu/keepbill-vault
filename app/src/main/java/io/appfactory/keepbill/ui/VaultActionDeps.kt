@@ -3,7 +3,7 @@ package io.appfactory.keepbill.ui
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
-import io.appfactory.keepbill.AppContainer
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.data.repository.VaultRepository
 import io.appfactory.keepbill.data.repository.pruneOrphanedMediaFor
 import io.appfactory.keepbill.domain.demo.DemoDocumentId
@@ -50,14 +50,14 @@ internal suspend fun attachProductPhotoFromUri(
         deps.uiState.update {
             it
                 .copy(captureDraft = it.captureDraft.copy(isProcessing = false))
-                .withStatus("Could not decode selected product image")
+                .withStatus(deps.appContext.getString(R.string.status_product_decode_error))
         }
         return
     }
     saveProductBitmap(
         deps = deps,
         bitmap = decoded,
-        statusText = "Product / serial photo attached",
+        statusText = deps.appContext.getString(R.string.status_product_attached),
     )
 }
 
@@ -95,13 +95,13 @@ internal fun triggerLocalRadarAlert(
     val msg =
         when {
             !canNotify && alerts.isNotEmpty() ->
-                "Notifications blocked in system settings — ${alerts.size} deadline(s) found in Radar"
+                appContext.getString(R.string.status_radar_blocked_found, alerts.size)
             !canNotify ->
-                "Notifications blocked in system settings — no deadlines in the 30-day window"
+                appContext.getString(R.string.status_radar_blocked_none)
             alerts.isNotEmpty() ->
-                "Radar checked: ${alerts.size} deadline(s) in 30d/7d alert window"
+                appContext.getString(R.string.status_radar_checked_found, alerts.size)
             else ->
-                "Radar checked: no deadlines within the 30-day window"
+                appContext.getString(R.string.status_radar_checked_none)
         }
     uiState.update { it.withStatus(msg) }
 }
@@ -124,7 +124,12 @@ internal suspend fun executeExportAction(
     val msg =
         res.fold(
             onSuccess = { m -> m.ifBlank { null } },
-            onFailure = { e -> "Export error: ${e.localizedMessage ?: "failed"}" },
+            onFailure = { e ->
+                appContext.getString(
+                    R.string.status_export_error,
+                    e.localizedMessage ?: appContext.getString(R.string.status_export_failed),
+                )
+            },
         )
     uiState.update { cur ->
         val updated = cur.copy(exportCacheBytes = cacheBytes)
@@ -173,43 +178,41 @@ internal fun removeBatchEntryFromState(
 internal fun handleDeleteAction(
     action: KeepBillAction,
     launchSafe: (String, Boolean, suspend () -> Unit) -> Job,
-    container: AppContainer,
-    uiState: MutableStateFlow<KeepBillUiState>,
-    onPersistState: (Boolean) -> Unit,
+    deps: VaultActionDeps,
 ): Boolean {
     when (action) {
         is KeepBillAction.DeleteItem ->
             launchSafe("Delete item", false) {
-                val previousDeleted = uiState.value.lastDeletedItem
+                val previousDeleted = deps.uiState.value.lastDeletedItem
                 if (previousDeleted != null && previousDeleted.id != action.item.id) {
-                    container.vaultRepository.pruneOrphanedMediaFor(previousDeleted)
+                    deps.vaultRepository.pruneOrphanedMediaFor(previousDeleted)
                 }
-                container.vaultRepository.deleteItem(action.item.id, pruneOrphanedMedia = false)
-                uiState.update {
+                deps.vaultRepository.deleteItem(action.item.id, pruneOrphanedMedia = false)
+                deps.uiState.update {
                     it
                         .copy(
                             selectedItemId = if (it.selectedItemId == action.item.id) null else it.selectedItemId,
                             lastDeletedItem = action.item,
-                        ).withStatus("Removed ${action.item.title} from vault")
+                        ).withStatus(deps.appContext.getString(R.string.status_removed_item, action.item.title))
                 }
-                onPersistState(false)
+                deps.onPersistState(false)
             }
         KeepBillAction.RestoreDeletedItem ->
             launchSafe("Restore item", false) {
-                val itemToRestore = uiState.value.lastDeletedItem ?: return@launchSafe
-                val restoredId = container.vaultRepository.upsertItem(itemToRestore)
-                uiState.update {
+                val itemToRestore = deps.uiState.value.lastDeletedItem ?: return@launchSafe
+                val restoredId = deps.vaultRepository.upsertItem(itemToRestore)
+                deps.uiState.update {
                     it
                         .copy(selectedItemId = restoredId, lastDeletedItem = null)
-                        .withStatus("Restored ${itemToRestore.title} to vault")
+                        .withStatus(deps.appContext.getString(R.string.status_restored_item, itemToRestore.title))
                 }
-                onPersistState(false)
+                deps.onPersistState(false)
             }
         KeepBillAction.DismissUndoDelete ->
             launchSafe("Finalize delete", false) {
-                val pending = uiState.value.lastDeletedItem ?: return@launchSafe
-                uiState.update { it.copy(lastDeletedItem = null) }
-                container.vaultRepository.pruneOrphanedMediaFor(pending)
+                val pending = deps.uiState.value.lastDeletedItem ?: return@launchSafe
+                deps.uiState.update { it.copy(lastDeletedItem = null) }
+                deps.vaultRepository.pruneOrphanedMediaFor(pending)
             }
         else -> return false
     }

@@ -1,0 +1,22 @@
+KeepBill è un gestore offline di scontrini e garanzie progettato per sostituire le scatole di carta e le app in abbonamento. Salva scontrini illimitati, numeri di serie degli elettrodomestici e scadenze di reso localmente sul dispositivo — zero limiti di articoli, zero pubblicità e zero login obbligatori.
+
+Se cerchi uno scanner di ricevute e tracker garanzie offline affidabile senza abbonamenti, KeepBill si avvia subito nel tuo archivio privato. Scatta foto agli scontrini, importa fatture PDF, ripristina la carta termica sbiadita e genera fascicoli di reclamo pronti per le assicurazioni in pochi secondi, con backup cloud cifrato opzionale nelle build Google Play.
+
+PERCHÉ KEEPBILL?
+Gran parte delle app di garanzia blocca il tuo archivio dietro piani mensili o limiti severi. KeepBill offre un organizzatore illimitato di scontrini e numeri di serie, più promemoria affidabili di scadenza garanzia al 100% locali.
+
+FUNZIONI GRATUITE PRINCIPALI (ELEMENTI ILLIMITATI)
+• Acquisizione CameraX & Miglioramento Inchiostro Termico: Fotografa scontrini o targhette seriali e trasforma l'inchiostro termico sbiadito in prove nitide in bianco e nero.
+• Avvisi Reso & Garanzia (30 gg e 7 gg prima): Promemoria offline WorkManager ti avvisano 30 giorni e 7 giorni prima della fine di resi o garanzie.
+• Generatore PDF Fascicolo di Reclamo in 1 Tocco: Unisci foto dello scontrino, foto prodotto, negozio, prezzo, modello e numero di serie in un PDF pronto da condividere.
+• Ricerca Istantanea Room FTS5: Cerca per negozio, nome prodotto, SKU, seriale, categoria e testo dello scontrino in millisecondi.
+• Backup Portatili ZIP, CSV & JSON: Esporta l'intero archivio — inclusi manifesto JSON, registro CSV e foto — e ripristina quando vuoi senza vincoli.
+• Superpoteri Nativi Android: Fissa il widget Radar Resi & Garanzie (Jetpack Glance) nella schermata home, condividi PDF o foto direttamente in KeepBill o usa le Scorciatoie App.
+
+FUNZIONI PRO VISION ON-DEVICE & FISCALI
+• Parser Strutturato Scontrini & Targhette Seriali: Estrai automaticamente negozio, data, tasse, totale, finestra di reso, garanzia, modello e seriale, con divisione multi-articolo in 1 tocco.
+• Ricerca Semantica sul Dispositivo: Trova ricevute per significato (es. "elettrodomestico cucina" o "gomme invernali") interamente in locale con motivazioni.
+• Scanner in Lotti & Pacchetto Fiscale Annuale: Archivia pile di ricevute in un passaggio ed esporta registri cronologici annuali per categoria in CSV o PDF multipagina.
+
+PRIVACY E OPEN SOURCE
+Zero pubblicità, zero tracciamento e zero permessi internet nelle build FOSS (con sincronizzazione cloud cifrata opzionale su Google Play). KeepBill è open source sotto licenza Apache 2.0.

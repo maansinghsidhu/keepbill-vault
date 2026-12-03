@@ -1,11 +1,14 @@
 package io.appfactory.keepbill.ui.screens.settings
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.text.format.Formatter
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,17 +24,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Feedback
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Shield
@@ -42,6 +48,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -57,12 +64,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.keepbill.BuildConfig
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.math.MoneyFormatter
 import io.appfactory.keepbill.domain.model.ThemeMode
+import io.appfactory.keepbill.platform.AppLocaleManager
 import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.platform.DistributionInfo
 import io.appfactory.keepbill.ui.KeepBillAction
@@ -79,6 +91,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     var showClearCacheConfirm by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         onAction(KeepBillAction.RefreshExportCacheSize)
@@ -91,9 +104,9 @@ fun SettingsScreen(
     ) {
         item {
             Column {
-                Text("Vault Settings", style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge)
                 Text(
-                    text = "Account, plan, appearance, backups & privacy",
+                    text = stringResource(R.string.settings_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -116,6 +129,7 @@ fun SettingsScreen(
             )
         }
         item { AppearanceAndPrefsCard(state = state, onAction = onAction) }
+        item { LanguageSectionCard(onOpenLanguagePicker = { showLanguageDialog = true }) }
         item {
             DataAndPrivacyCard(
                 exportCacheBytes = state.exportCacheBytes,
@@ -152,6 +166,9 @@ fun SettingsScreen(
             onDismiss = { showClearCacheConfirm = false },
         )
     }
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = { showLanguageDialog = false })
+    }
 }
 
 @Composable
@@ -161,16 +178,126 @@ private fun ClearExportCacheDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Clear Export Cache?") },
+        title = { Text(stringResource(R.string.settings_clear_cache_title)) },
         text = {
-            Text(
-                "Removes temporary PDF, CSV, and ZIP share files from cache. Your vaulted receipts, " +
-                    "serials, and proof photos are not affected.",
-            )
+            Text(stringResource(R.string.settings_clear_cache_body))
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Clear Cache") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.settings_clear_cache_btn))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
     )
+}
+
+@Composable
+private fun LanguageSectionCard(
+    onOpenLanguagePicker: () -> Unit,
+) {
+    val context = LocalContext.current
+    val currentLanguage =
+        AppLocaleManager.displayNameForTag(
+            AppLocaleManager.getSelectedLocaleTag(context),
+            stringResource(R.string.language_system_default),
+        )
+    Surface(
+        onClick = onOpenLanguagePicker,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(Icons.Outlined.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        text = currentLanguage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_language_change),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguagePickerDialog(
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val currentTag = AppLocaleManager.getSelectedLocaleTag(context)
+    val options =
+        listOf(AppLocaleManager.SYSTEM_DEFAULT_TAG to stringResource(R.string.language_system_default)) +
+            AppLocaleManager.supportedLocales.map { it.languageTag to it.nativeName }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                for ((tag, label) in options) {
+                    val selected = currentTag.equals(tag, ignoreCase = true)
+                    Row(
+                        modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onDismiss()
+                                    context.findActivity()?.let { activity ->
+                                        AppLocaleManager.setApplicationLocale(activity, tag)
+                                    }
+                                },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable
@@ -190,8 +317,8 @@ private fun AppearanceAndPrefsCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("App Preferences", style = MaterialTheme.typography.titleMedium)
-            Text("Theme", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.settings_prefs_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_theme_label), style = MaterialTheme.typography.labelLarge)
             Row(
                 modifier = Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -203,23 +330,23 @@ private fun AppearanceAndPrefsCard(
                             haptics.tickIfEnabled(hapticsEnabled)
                             onAction(KeepBillAction.SetThemeMode(mode))
                         },
-                        label = { Text(mode.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = { Text(stringResource(mode.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
             }
-            ToggleRow("Material You Dynamic Palette", s.dynamicColor, hapticsEnabled) {
+            ToggleRow(stringResource(R.string.settings_dynamic_color), s.dynamicColor, hapticsEnabled) {
                 onAction(KeepBillAction.SetDynamicColor(it))
             }
-            ToggleRow("30-Day Return & Warranty Alerts", s.alerts30dEnabled, hapticsEnabled) {
+            ToggleRow(stringResource(R.string.settings_alerts_30d), s.alerts30dEnabled, hapticsEnabled) {
                 onAction(KeepBillAction.SetAlerts30d(it))
             }
-            ToggleRow("7-Day Critical Deadline Alerts", s.alerts7dEnabled, hapticsEnabled) {
+            ToggleRow(stringResource(R.string.settings_alerts_7d), s.alerts7dEnabled, hapticsEnabled) {
                 onAction(KeepBillAction.SetAlerts7d(it))
             }
-            ToggleRow("Archival Tactile Haptics", s.hapticFeedbackEnabled, hapticsEnabled) {
+            ToggleRow(stringResource(R.string.settings_haptics), s.hapticFeedbackEnabled, hapticsEnabled) {
                 onAction(KeepBillAction.SetHapticFeedback(it))
             }
-            Text("Default Currency", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.settings_currency_label), style = MaterialTheme.typography.labelLarge)
             Row(
                 modifier = Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -292,40 +419,42 @@ private fun DataAndPrivacyCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Data & Privacy",
+                text = stringResource(R.string.settings_data_privacy_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
             SettingsLinkRow(
                 icon = Icons.Outlined.Archive,
-                title = "Export & Restore Backups",
-                subtitle = "ZIP archives, CSV registers, and JSON backups",
+                title = stringResource(R.string.settings_export_restore_title),
+                subtitle = stringResource(R.string.settings_export_restore_sub),
                 onClick = onOpenBackups,
             )
             HorizontalDivider()
             SettingsLinkRow(
                 icon = Icons.Outlined.CleaningServices,
-                title = "Clear Export Cache ($cacheFormatted)",
-                subtitle = "Remove temporary shared PDF and archive files",
+                title = stringResource(R.string.settings_clear_cache_row_title, cacheFormatted),
+                subtitle = stringResource(R.string.settings_clear_cache_row_sub),
                 onClick = onRequestClearCache,
             )
             HorizontalDivider()
             SettingsLinkRow(
                 icon = Icons.Outlined.Policy,
-                title = "Privacy Policy",
+                title = stringResource(R.string.settings_privacy_policy_title),
                 subtitle =
-                if (DistributionInfo.IS_FOSS) {
-                    "Zero trackers, zero analytics, zero internet permission"
-                } else {
-                    "Offline-first local vault with optional user-initiated cloud sync"
-                },
+                stringResource(
+                    if (DistributionInfo.IS_FOSS) {
+                        R.string.settings_privacy_foss_sub
+                    } else {
+                        R.string.settings_privacy_play_sub
+                    },
+                ),
                 onClick = onOpenPrivacy,
             )
             HorizontalDivider()
             SettingsLinkRow(
                 icon = Icons.Outlined.Description,
-                title = "Terms of Service",
-                subtitle = "Apache 2.0 license & personal record terms",
+                title = stringResource(R.string.settings_terms_title),
+                subtitle = stringResource(R.string.settings_terms_sub),
                 onClick = onOpenTerms,
             )
         }
@@ -347,37 +476,41 @@ private fun AboutAndGrowthCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "About KeepBill",
+                text = stringResource(R.string.settings_about_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
             SettingsLinkRow(
                 icon = Icons.Outlined.StarOutline,
-                title = "Rate KeepBill",
-                subtitle = "Support open-source development",
+                title = stringResource(R.string.settings_rate_title),
+                subtitle = stringResource(R.string.settings_rate_sub),
                 onClick = { openExternalUrl(context, DistributionInfo.RATE_APP_URL) },
             )
             HorizontalDivider()
             SettingsLinkRow(
                 icon = Icons.Outlined.Share,
-                title = "Share KeepBill",
-                subtitle = "Recommend an offline receipt & warranty vault",
+                title = stringResource(R.string.settings_share_title),
+                subtitle = stringResource(R.string.settings_share_sub),
                 onClick = { shareKeepBillApp(context) },
             )
             HorizontalDivider()
             SettingsLinkRow(
                 icon = Icons.Outlined.Feedback,
-                title = "Send Feedback",
-                subtitle = "Report a bug or suggest a feature",
+                title = stringResource(R.string.settings_feedback_title),
+                subtitle = stringResource(R.string.settings_feedback_sub),
                 onClick = { sendFeedbackEmail(context) },
             )
             HorizontalDivider()
             val versionSub =
-                "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • " +
-                    DistributionInfo.CHANNEL
+                stringResource(
+                    R.string.settings_version_sub,
+                    BuildConfig.VERSION_NAME,
+                    BuildConfig.VERSION_CODE,
+                    DistributionInfo.CHANNEL,
+                )
             SettingsLinkRow(
                 icon = Icons.Outlined.Shield,
-                title = "Open-Source Licenses",
+                title = stringResource(R.string.settings_licenses_title),
                 subtitle = versionSub,
                 onClick = onOpenLicenses,
             )
@@ -415,14 +548,17 @@ private fun DeveloperPreviewSection(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "Developer & Preview Options",
+                        text = stringResource(R.string.settings_dev_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Icon(
                     imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    contentDescription = if (expanded) "Collapse developer options" else "Expand developer options",
+                    contentDescription =
+                    stringResource(
+                        if (expanded) R.string.settings_dev_cd_collapse else R.string.settings_dev_cd_expand,
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -451,7 +587,7 @@ private fun DeveloperPreviewContent(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "Test Free and Pro capabilities locally without billing ($entitlementSource).",
+            text = stringResource(R.string.settings_dev_desc, entitlementSource),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -465,7 +601,13 @@ private fun DeveloperPreviewContent(
                     haptics.tickIfEnabled(hapticsEnabled)
                     onSwitchTier(AppTier.FREE)
                 },
-                label = { Text("Free Tier", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        stringResource(R.string.settings_dev_free_chip),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 modifier = Modifier.weight(1f),
             )
             FilterChip(
@@ -474,7 +616,13 @@ private fun DeveloperPreviewContent(
                     haptics.tickIfEnabled(hapticsEnabled)
                     onSwitchTier(AppTier.PRO)
                 },
-                label = { Text("Pro Preview", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        stringResource(R.string.settings_dev_pro_chip),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -483,7 +631,9 @@ private fun DeveloperPreviewContent(
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(
-                if (tier == AppTier.PRO) "Reset to Free Tier" else "Activate Pro Preview",
+                stringResource(
+                    if (tier == AppTier.PRO) R.string.settings_dev_reset_free else R.string.settings_dev_activate_pro,
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -518,7 +668,7 @@ private fun SettingsLinkRow(
             )
         }
         Icon(
-            imageVector = Icons.Outlined.ChevronRight,
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -526,16 +676,14 @@ private fun SettingsLinkRow(
 }
 
 private fun shareKeepBillApp(context: Context) {
-    val shareText =
-        "Track receipts, appliance serials, and warranty return deadlines offline with KeepBill Vault: " +
-            DistributionInfo.RATE_APP_URL
+    val shareText = context.getString(R.string.settings_share_app_text, DistributionInfo.RATE_APP_URL)
     val intent =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
     val chooser =
-        Intent.createChooser(intent, "Share KeepBill Vault").apply {
+        Intent.createChooser(intent, context.getString(R.string.settings_share_app_chooser)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     try {
@@ -546,9 +694,10 @@ private fun shareKeepBillApp(context: Context) {
 }
 
 private fun sendFeedbackEmail(context: Context) {
+    val subject = context.getString(R.string.settings_feedback_subject, BuildConfig.VERSION_NAME)
     val mailto =
         "mailto:${DistributionInfo.FEEDBACK_EMAIL}" +
-            "?subject=${Uri.encode("KeepBill Vault v${BuildConfig.VERSION_NAME} Feedback")}"
+            "?subject=${Uri.encode(subject)}"
     val intent =
         Intent(Intent.ACTION_SENDTO, Uri.parse(mailto)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

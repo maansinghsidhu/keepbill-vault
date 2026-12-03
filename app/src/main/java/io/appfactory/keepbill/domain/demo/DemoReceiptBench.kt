@@ -1,5 +1,8 @@
 package io.appfactory.keepbill.domain.demo
 
+import androidx.annotation.StringRes
+import io.appfactory.keepbill.R
+
 /**
  * Identifiers for built-in realistic OCR benchmark documents.
  */
@@ -9,6 +12,29 @@ enum class DemoDocumentId {
     BOSCH_SERIAL_PLATE,
     DISCOUNT_TIRE_WINTER,
     APPLE_OFFICE_LAPTOP,
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                BEST_BUY_MIXER -> R.string.demo_best_buy_label
+                HOME_DEPOT_MULTI -> R.string.demo_home_depot_label
+                BOSCH_SERIAL_PLATE -> R.string.demo_bosch_label
+                DISCOUNT_TIRE_WINTER -> R.string.demo_discount_tire_label
+                APPLE_OFFICE_LAPTOP -> R.string.demo_apple_laptop_label
+            }
+
+    @get:StringRes
+    val subtitleRes: Int
+        get() =
+            when (this) {
+                BEST_BUY_MIXER -> R.string.demo_best_buy_subtitle
+                HOME_DEPOT_MULTI -> R.string.demo_home_depot_subtitle
+                BOSCH_SERIAL_PLATE -> R.string.demo_bosch_subtitle
+                DISCOUNT_TIRE_WINTER -> R.string.demo_discount_tire_subtitle
+                APPLE_OFFICE_LAPTOP -> R.string.demo_apple_laptop_subtitle
+            }
 }
 
 /**

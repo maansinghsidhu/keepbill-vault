@@ -1,0 +1,9 @@
+KeepBill 1.0.0 — Version initiale
+
+• Coffre hors ligne illimité de reçus, garanties et séries (sans pub/compte)
+• Capture CameraX + contraste renforcé pour papier thermique
+• Alertes locales 30 j et 7 j avant fin de retour ou garantie
+• PDF Dossier de Réclamation en 1 touche (reçu + photo + série)
+• Recherche Room FTS5 & sauvegardes portables ZIP/CSV/JSON
+• Widget Radar Glance, Share Target & Raccourcis
+• Analyseur Pro local, recherche sémantique & export fiscal

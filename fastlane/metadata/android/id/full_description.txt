@@ -1,0 +1,22 @@
+KeepBill adalah pelacak struk dan garansi offline yang dirancang untuk menggantikan tumpukan kertas dan aplikasi berlangganan. Simpan struk tak terbatas, nomor seri perangkat, dan batas waktu retur secara lokal di perangkat Anda — tanpa batas item, tanpa iklan, dan tanpa login wajib.
+
+Jika Anda mencari pemindai struk dan pengingat garansi offline yang andal tanpa langganan, KeepBill langsung membuka brankas pribadi Anda. Foto struk belanja, impor faktur PDF, perjelas kertas termal yang pudar, dan buat paket klaim PDF siap asuransi dalam hitungan detik, dengan sinkronisasi cloud terenkripsi opsional di build Google Play.
+
+MENGAPA KEEPBILL?
+Sebagian besar aplikasi garansi mengunci arsip Anda di balik paket bulanan atau batas item ketat. KeepBill memberi Anda pengelola struk dan nomor seri tanpa batas, serta pengingat kedaluwarsa garansi yang berjalan 100% lokal.
+
+FITUR INTI GRATIS (ITEM TAK TERBATAS)
+• Tangkap CameraX & Penguat Tinta Termal: Foto struk atau pelat seri dan ubah tinta termal abu-abu yang pudar menjadi bukti hitam-putih yang tajam dan jelas.
+• Peringatan Retur & Garansi (30h & 7h Sebelumnya): Pengingat WorkManager offline memberi tahu 30 hari dan 7 hari sebelum masa retur tutup atau garansi habis.
+• Generator PDF Paket Klaim 1-Ketuk: Gabungkan foto struk, foto produk, detail toko, harga beli, model, dan nomor seri ke dalam PDF bersih siap dibagikan.
+• Pencarian Instan Room FTS5: Cari berdasarkan nama toko, nama produk, SKU, nomor seri, kategori, dan teks struk dalam milidetik.
+• Cadangan Portabel ZIP, CSV & JSON: Ekspor seluruh brankas Anda — termasuk manifes JSON, buku kas CSV, dan foto bukti — lalu pulihkan kapan saja tanpa penguncian.
+• Fitur Bawaan Android: Sematkan Widget Radar Jetpack Glance ke layar utama, bagikan PDF atau foto langsung ke KeepBill lewat Share Target, atau gunakan Pintasan Aplikasi.
+
+FITUR PRO VISI DI PERANGKAT & PAJAK
+• Pengurai Struk & Pelat Seri Terstruktur: Ekstrak otomatis toko, tanggal, pajak, total, masa retur, durasi garansi, model, dan nomor seri, lengkap dengan pemecah struk multi-item 1-ketuk.
+• Pencarian Semantik di Perangkat: Temukan struk berdasarkan makna (mis. "peralatan dapur" atau "ban musim dingin") sepenuhnya di perangkat beserta alasan kecocokan.
+• Pemindai Batch & Bundel Pajak Tahunan: Arsipkan tumpukan struk sekaligus dan ekspor catatan tahun pajak kronologis per kategori sebagai CSV atau PDF multi-halaman.
+
+PRIVASI & SUMBER TERBUKA
+Nol iklan, nol pelacak, dan nol izin internet pada build FOSS (dengan sinkronisasi cloud opsional yang dikontrol pengguna di Google Play). KeepBill bersifat open source di bawah lisensi Apache 2.0.

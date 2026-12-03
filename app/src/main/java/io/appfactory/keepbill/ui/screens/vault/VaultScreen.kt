@@ -49,10 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.demo.DemoDocumentId
 import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
 import io.appfactory.keepbill.domain.model.ItemCategory
@@ -118,11 +120,9 @@ fun VaultScreen(
     pendingDeleteItem?.let { item ->
         AlertDialog(
             onDismissRequest = { pendingDeleteItemId = null },
-            title = { Text("Remove From Vault?") },
+            title = { Text(stringResource(R.string.dialog_remove_title)) },
             text = {
-                Text(
-                    "Remove \"${item.title}\" and its warranty deadline tracking? You can undo right afterward.",
-                )
+                Text(stringResource(R.string.dialog_remove_body, item.title))
             },
             confirmButton = {
                 TextButton(
@@ -133,12 +133,12 @@ fun VaultScreen(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("Remove")
+                    Text(stringResource(R.string.action_remove))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDeleteItemId = null }) {
-                    Text("Keep")
+                    Text(stringResource(R.string.action_keep))
                 }
             },
         )
@@ -184,11 +184,8 @@ private fun VaultTwoPaneLayout(
             ) {
                 val detailItem = selectedItem ?: state.visibleItems.firstOrNull()
                 if (detailItem == null) {
-                    val emptyPrompt =
-                        "Select a receipt or snap your first item to inspect warranty coverage " +
-                            "and generate Claim PDFs."
                     Text(
-                        text = emptyPrompt,
+                        text = stringResource(R.string.vault_two_pane_empty_prompt),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.Center),
@@ -361,9 +358,9 @@ private fun NoMatchesCard(onClear: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("No vaulted receipts match this filter.", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.vault_no_matches), style = MaterialTheme.typography.titleSmall)
             TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Clear Search & Filters")
+                Text(stringResource(R.string.vault_clear_filters))
             }
         }
     }
@@ -380,9 +377,9 @@ private fun VaultHeaderRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("KeepBill", style = MaterialTheme.typography.headlineLarge)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
             Text(
-                text = "Offline Receipt & Warranty Vault",
+                text = stringResource(R.string.vault_header_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -393,7 +390,10 @@ private fun VaultHeaderRow(
             leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
             label = {
                 Text(
-                    text = if (tier == AppTier.PRO) "PRO ACTIVE" else "FREE • TRY PRO",
+                    text =
+                    stringResource(
+                        if (tier == AppTier.PRO) R.string.tier_pro_active_chip else R.string.tier_free_try_pro_chip,
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -410,6 +410,7 @@ private fun SearchAndSemanticBar(
     onQueryChange: (String) -> Unit,
     onToggleSemantic: (Boolean) -> Unit,
 ) {
+    val searchCd = stringResource(R.string.search_cd)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = query,
@@ -417,23 +418,25 @@ private fun SearchAndSemanticBar(
             modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Search receipts, serials, or concepts" },
+                .semantics { contentDescription = searchCd },
             singleLine = true,
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQueryChange("") }) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Clear search")
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear_cd))
                     }
                 }
             },
             placeholder = {
                 Text(
-                    if (tier == AppTier.PRO && semanticEnabled) {
-                        "Search 'kitchen appliance', 'winter tires', serial..."
-                    } else {
-                        "Search store, model, serial, SKU, keyword..."
-                    },
+                    stringResource(
+                        if (tier == AppTier.PRO && semanticEnabled) {
+                            R.string.search_placeholder_semantic
+                        } else {
+                            R.string.search_placeholder_keyword
+                        },
+                    ),
                 )
             },
         )
@@ -444,11 +447,13 @@ private fun SearchAndSemanticBar(
         ) {
             Text(
                 text =
-                if (tier == AppTier.PRO && semanticEnabled) {
-                    "On-Device Semantic Vector Search"
-                } else {
-                    "Instant Offline Keyword Search"
-                },
+                stringResource(
+                    if (tier == AppTier.PRO && semanticEnabled) {
+                        R.string.search_mode_semantic
+                    } else {
+                        R.string.search_mode_keyword
+                    },
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -460,7 +465,14 @@ private fun SearchAndSemanticBar(
                 onClick = { onToggleSemantic(!semanticEnabled) },
                 label = {
                     Text(
-                        text = if (tier == AppTier.PRO) "Semantic AI" else "Semantic (Pro)",
+                        text =
+                        stringResource(
+                            if (tier == AppTier.PRO) {
+                                R.string.search_chip_semantic_pro
+                            } else {
+                                R.string.search_chip_semantic_free
+                            },
+                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -486,7 +498,7 @@ private fun FilterChipsStrip(
                 FilterChip(
                     selected = activeChip == chip,
                     onClick = { onSelectChip(chip) },
-                    label = { Text(chip.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = { Text(stringResource(chip.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }
@@ -497,13 +509,25 @@ private fun FilterChipsStrip(
             FilterChip(
                 selected = activeCategory == null,
                 onClick = { onSelectCategory(null) },
-                label = { Text("All Categories", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        stringResource(R.string.filter_all_categories),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
             ItemCategory.entries.forEach { cat ->
                 FilterChip(
                     selected = activeCategory == cat,
                     onClick = { onSelectCategory(if (activeCategory == cat) null else cat) },
-                    label = { Text(cat.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    label = {
+                        Text(
+                            stringResource(cat.displayNameRes),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                 )
             }
         }

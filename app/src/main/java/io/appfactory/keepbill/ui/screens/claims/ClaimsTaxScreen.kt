@@ -44,8 +44,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.export.VaultBackupSerializer
 import io.appfactory.keepbill.domain.math.MoneyFormatter
 import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
@@ -102,12 +104,9 @@ fun ClaimsTaxScreen(
     pendingRestoreUri?.let { uri ->
         AlertDialog(
             onDismissRequest = { pendingRestoreUri = null },
-            title = { Text("Restore Backup") },
+            title = { Text(stringResource(R.string.dialog_restore_title)) },
             text = {
-                Text(
-                    "Merge imported receipts alongside your existing vault, or replace your current vault " +
-                        "with this backup?",
-                )
+                Text(stringResource(R.string.dialog_restore_body))
             },
             confirmButton = {
                 TextButton(
@@ -116,7 +115,7 @@ fun ClaimsTaxScreen(
                         onAction(KeepBillAction.ImportJsonUri(uri, replaceExisting = false))
                     },
                 ) {
-                    Text("Merge")
+                    Text(stringResource(R.string.action_merge))
                 }
             },
             dismissButton = {
@@ -126,7 +125,7 @@ fun ClaimsTaxScreen(
                         onAction(KeepBillAction.ImportJsonUri(uri, replaceExisting = true))
                     },
                 ) {
-                    Text("Replace Vault")
+                    Text(stringResource(R.string.action_replace_vault))
                 }
             },
         )
@@ -150,9 +149,9 @@ private fun ClaimsTaxList(
     ) {
         item {
             Column {
-                Text("Claims, Radar & Tax", style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.claims_title), style = MaterialTheme.typography.headlineLarge)
                 Text(
-                    text = "30d/7d deadline alerts, 1-Tap Claim PDFs, ZIP backups & Tax Bundles",
+                    text = stringResource(R.string.claims_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -204,15 +203,18 @@ private fun DeadlineRadarCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Return & Warranty Alerts (30d / 7d)",
+                    text = stringResource(R.string.claims_alerts_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
-                BadgePill(text = "${state.pendingAlerts.size} ACTIVE", mono = true)
+                BadgePill(
+                    text = stringResource(R.string.claims_alerts_active_badge, state.pendingAlerts.size),
+                    mono = true,
+                )
             }
             if (state.pendingAlerts.isEmpty()) {
                 Text(
-                    text = "No returns or warranties expiring within the next 30 days.",
+                    text = stringResource(R.string.claims_alerts_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -231,14 +233,18 @@ private fun DeadlineRadarCard(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(alert.title, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    "${alert.merchant} • ${alert.alertKind}",
+                                    stringResource(
+                                        R.string.claims_alert_merchant_kind,
+                                        alert.merchant,
+                                        stringResource(alert.windowKind.labelRes),
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             val alertPalette = urgencyPalette(DeadlineUrgency.RETURN_OPEN)
                             Text(
-                                text = "${alert.daysRemaining}d left",
+                                text = stringResource(R.string.claims_alert_days_left, alert.daysRemaining),
                                 style = TabularMonoStyle.copy(fontSize = MaterialTheme.typography.labelLarge.fontSize),
                                 color =
                                 if (alert.daysRemaining <= 7L) {
@@ -254,7 +260,7 @@ private fun DeadlineRadarCard(
             OutlinedButton(onClick = onCheckAlerts, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.NotificationsActive, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Run Offline Radar Alert Check Now")
+                Text(stringResource(R.string.claims_run_radar_check))
             }
         }
     }
@@ -265,6 +271,7 @@ private fun ClaimPacketSection(
     state: KeepBillUiState,
     onGeneratePdf: (VaultItem) -> Unit,
 ) {
+    val dash = stringResource(R.string.detail_dash)
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -274,15 +281,15 @@ private fun ClaimPacketSection(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("1-Tap Claim Packet PDF Generator", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.claims_pdf_section_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "Bundles receipt photo, product photo, model/serial number, and store details into one PDF.",
+                text = stringResource(R.string.claims_pdf_section_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (state.allItems.isEmpty()) {
                 Text(
-                    text = "Save a receipt or appliance serial plate first to build a Claim Packet PDF.",
+                    text = stringResource(R.string.claims_pdf_empty),
                     style = MaterialTheme.typography.bodySmall,
                 )
             } else {
@@ -295,7 +302,11 @@ private fun ClaimPacketSection(
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(item.title, style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                "${item.merchant} • S/N: ${item.serialNumber.ifBlank { "—" }}",
+                                stringResource(
+                                    R.string.claims_pdf_sn_prefix,
+                                    item.merchant,
+                                    item.serialNumber.ifBlank { dash },
+                                ),
                                 style = TabularMonoStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -303,7 +314,11 @@ private fun ClaimPacketSection(
                         Button(onClick = { onGeneratePdf(item) }, modifier = Modifier.heightIn(min = 48.dp)) {
                             Icon(Icons.Outlined.PictureAsPdf, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Claim PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                stringResource(R.string.claims_pdf_button),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
@@ -329,24 +344,39 @@ private fun PortableBackupSection(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Portable Offline Backups ($itemCount items)", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.claims_backup_title, itemCount),
+                style = MaterialTheme.typography.titleMedium,
+            )
             Button(onClick = onExportZip, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.Archive, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Export Complete ZIP (JSON + CSV + Photos)")
+                Text(stringResource(R.string.claims_export_zip))
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("CSV Register", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.claims_csv_register),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text("JSON Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.claims_json_backup),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             OutlinedButton(onClick = onImportJson, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Outlined.FileOpen, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Restore / Merge Backup (JSON / ZIP)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.claims_restore_backup),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -393,7 +423,7 @@ private fun YearEndTaxBundleCard(
                     contentDescription = null,
                     tint = taxTint,
                 )
-                Text("Year-End Deductible Tax Bundle (Pro)", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.claims_tax_title), style = MaterialTheme.typography.titleMedium)
             }
             TaxYearSelectorStrip(years = years, selectedYear = state.taxYearFilter) { year ->
                 haptics.tickIfEnabled(hapticsEnabled)
@@ -401,9 +431,13 @@ private fun YearEndTaxBundleCard(
             }
             Text(
                 text =
-                "Deductible Items (${state.taxYearFilter}): ${bundle.items.size}  •  " +
-                    "Total: ${MoneyFormatter.formatMinor(bundle.totalSpendMinor, bundle.currencyCode)}  •  " +
-                    "Tax: ${MoneyFormatter.formatMinor(bundle.totalTaxMinor, bundle.currencyCode)}",
+                stringResource(
+                    R.string.claims_tax_summary,
+                    state.taxYearFilter,
+                    bundle.items.size,
+                    MoneyFormatter.formatMinor(bundle.totalSpendMinor, bundle.currencyCode),
+                    MoneyFormatter.formatMinor(bundle.totalTaxMinor, bundle.currencyCode),
+                ),
                 style = TabularMonoStyle.copy(fontSize = MaterialTheme.typography.labelLarge.fontSize),
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -448,7 +482,7 @@ private fun TaxBundleActionsRow(
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
-                Text("Tax Bundle PDF", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.claims_tax_pdf), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = {
@@ -457,7 +491,7 @@ private fun TaxBundleActionsRow(
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
-                Text("Tax CSV", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.claims_tax_csv), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     } else {
@@ -467,7 +501,7 @@ private fun TaxBundleActionsRow(
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Preview Pro for Tax Bundle Exports")
+            Text(stringResource(R.string.claims_tax_preview_pro))
         }
     }
 }
