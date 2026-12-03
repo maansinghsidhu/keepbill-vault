@@ -147,15 +147,13 @@ fun SettingsScreen(
                 },
             )
         }
-        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
-            item {
-                DeveloperPreviewSection(
-                    tier = state.tier,
-                    entitlementSource = state.entitlementSource.name,
-                    hapticsEnabled = state.settings.hapticFeedbackEnabled,
-                    onSwitchTier = { onAction(KeepBillAction.SetPreviewTier(it)) },
-                )
-            }
+        item {
+            DeveloperPreviewSection(
+                tier = state.tier,
+                entitlementSource = state.entitlementSource.name,
+                hapticsEnabled = state.settings.hapticFeedbackEnabled,
+                onSwitchTier = { onAction(KeepBillAction.SetPreviewTier(it)) },
+            )
         }
     }
 
@@ -527,6 +525,7 @@ private fun DeveloperPreviewSection(
     hapticsEnabled: Boolean,
     onSwitchTier: (AppTier) -> Unit,
 ) {
+    if (!BuildConfig.DEBUG && BuildConfig.FLAVOR != "foss") return
     var expanded by rememberSaveable { mutableStateOf(false) }
     Surface(
         shape = MaterialTheme.shapes.large,
