@@ -8,6 +8,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import io.appfactory.keepbill.BuildConfig
+import io.appfactory.keepbill.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -79,8 +80,8 @@ class PlatformVaultRemoteServices(
                     .await()
                 VaultSyncOutcome(
                     syncedAtMs = now,
-                    destinationLabel = "Cloud Vault (${signedIn.email})",
-                    summary = "Synced $itemCount vaulted item(s) to your private cloud vault",
+                    destinationLabel = context.getString(R.string.sync_dest_cloud_vault, signedIn.email),
+                    summary = context.getString(R.string.sync_summary_cloud_synced, itemCount),
                 )
             } else {
                 val dir = File(context.filesDir, "snapshots").apply { mkdirs() }
@@ -88,14 +89,14 @@ class PlatformVaultRemoteServices(
                 file.writeText(backupJson, Charsets.UTF_8)
                 val dest =
                     if (signedIn != null) {
-                        "Local Snapshot (${signedIn.email})"
+                        context.getString(R.string.sync_dest_local_snapshot, signedIn.email)
                     } else {
-                        "On-Device Snapshot"
+                        context.getString(R.string.sync_dest_on_device_snapshot)
                     }
                 VaultSyncOutcome(
                     syncedAtMs = now,
                     destinationLabel = dest,
-                    summary = "Saved $itemCount vaulted item(s) to local snapshot",
+                    summary = context.getString(R.string.sync_summary_local_saved, itemCount),
                 )
             }
         }

@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">已批量归档 %1$d 张票据至保险库</string>
     <string name="capture_shoebox_doc_fallback">批量文档 #%1$d</string>
     <string name="capture_batch_item_fallback">批量项目</string>
+    <string name="status_vault_read_warning">保险库读取警告：%1$s</string>
+    <string name="sync_dest_foss_snapshot">本地 FOSS 快照 (%1$s)</string>
+    <string name="sync_summary_foss_saved">已离线保存 %1$d 条项目到本地</string>
+    <string name="sync_dest_cloud_vault">云端保险库 (%1$s)</string>
+    <string name="sync_summary_cloud_synced">已同步 %1$d 条项目到你的私有云端保险库</string>
+    <string name="sync_dest_local_snapshot">本地快照 (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">设备快照</string>
+    <string name="sync_summary_local_saved">已保存 %1$d 条项目到本地快照</string>
 </resources>

@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">%1$d recibos arquivados em lote</string>
     <string name="capture_shoebox_doc_fallback">Doc. lote #%1$d</string>
     <string name="capture_batch_item_fallback">Item em lote</string>
+    <string name="status_vault_read_warning">Aviso ao ler o cofre: %1$s</string>
+    <string name="sync_dest_foss_snapshot">Snapshot local FOSS (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d item(ns) salvo(s) localmente offline</string>
+    <string name="sync_dest_cloud_vault">Cofre na nuvem (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d item(ns) sincronizado(s) com seu cofre privado</string>
+    <string name="sync_dest_local_snapshot">Snapshot local (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">Snapshot no dispositivo</string>
+    <string name="sync_summary_local_saved">%1$d item(ns) salvo(s) no snapshot local</string>
 </resources>

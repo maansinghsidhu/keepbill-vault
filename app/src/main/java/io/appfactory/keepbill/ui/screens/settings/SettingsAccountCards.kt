@@ -77,7 +77,7 @@ internal fun SubscriptionSummaryCard(
                     Text(
                         text = stringResource(R.string.settings_sub_title),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -155,7 +155,7 @@ internal fun AccountCloudSyncCard(
                             },
                         ),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

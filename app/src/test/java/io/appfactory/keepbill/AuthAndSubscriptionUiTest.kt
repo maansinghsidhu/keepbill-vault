@@ -94,6 +94,7 @@ class AuthAndSubscriptionUiTest {
         composeRule.onNodeWithText("Unlock Pro Preview (Lifetime Vault)").performScrollTo().performClick()
 
         composeRule.waitForText("Vault Settings")
+        composeRule.waitUntilWithIdle(5_000L) { viewModel.uiState.value.tier == AppTier.PRO }
         composeRule.scrollLazyColumnTo("KEEPBILL PRO")
         composeRule.onNodeWithText("KEEPBILL PRO").assertIsDisplayed()
         assertEquals(AppTier.PRO, viewModel.uiState.value.tier)

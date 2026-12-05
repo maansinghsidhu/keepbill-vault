@@ -11,7 +11,7 @@
 
     <string name="nav_vault">Archivio</string>
     <string name="nav_capture">Scatta</string>
-    <string name="nav_claims_tax">Pratiche e tasse</string>
+    <string name="nav_claims_tax">Casi e tasse</string>
     <string name="nav_settings">Impostazioni</string>
     <string name="filter_all">Tutti</string>
     <string name="filter_return_open">Reso aperto</string>
@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">%1$d ricevute archiviate in lotto</string>
     <string name="capture_shoebox_doc_fallback">Doc. lotto #%1$d</string>
     <string name="capture_batch_item_fallback">Elemento lotto</string>
+    <string name="status_vault_read_warning">Avviso di lettura archivio: %1$s</string>
+    <string name="sync_dest_foss_snapshot">Istantanea locale FOSS (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d elemento/i salvato/i localmente offline</string>
+    <string name="sync_dest_cloud_vault">Archivio cloud (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d elemento/i sincronizzato/i con il tuo archivio privato</string>
+    <string name="sync_dest_local_snapshot">Istantanea locale (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">Istantanea sul dispositivo</string>
+    <string name="sync_summary_local_saved">%1$d elemento/i salvato/i nell\'istantanea locale</string>
 </resources>

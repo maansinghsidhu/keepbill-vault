@@ -118,6 +118,12 @@ class AppRootUiTest {
         composeRule.onNodeWithText("PROTECTED VAULT VALUE").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Search receipts, serials, or concepts").assertIsDisplayed()
         composeRule.onNodeWithText("All Categories").assertIsDisplayed()
+
+        // First tap on Semantic (Pro) while on Free tier must open Plans & Pro immediately
+        composeRule.onNodeWithText("Semantic (Pro)").performScrollTo().performClick()
+        composeRule.waitForText("KeepBill Plans & Pro")
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.waitForText("PROTECTED VAULT VALUE")
     }
 
     @Test

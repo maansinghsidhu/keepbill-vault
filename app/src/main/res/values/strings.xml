@@ -454,4 +454,12 @@
     <string name="capture_batch_committed">Batch-filed %1$d receipts into vault</string>
     <string name="capture_shoebox_doc_fallback">Shoebox Doc #%1$d</string>
     <string name="capture_batch_item_fallback">Batch Item</string>
+    <string name="status_vault_read_warning">Vault read warning: %1$s</string>
+    <string name="sync_dest_foss_snapshot">Local FOSS Snapshot (%1$s)</string>
+    <string name="sync_summary_foss_saved">Saved %1$d vaulted item(s) locally offline</string>
+    <string name="sync_dest_cloud_vault">Cloud Vault (%1$s)</string>
+    <string name="sync_summary_cloud_synced">Synced %1$d vaulted item(s) to your private cloud vault</string>
+    <string name="sync_dest_local_snapshot">Local Snapshot (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">On-Device Snapshot</string>
+    <string name="sync_summary_local_saved">Saved %1$d vaulted item(s) to local snapshot</string>
 </resources>

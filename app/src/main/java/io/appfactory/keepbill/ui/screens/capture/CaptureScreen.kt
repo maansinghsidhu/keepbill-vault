@@ -154,31 +154,18 @@ private fun CaptureScreenBody(
         item {
             CaptureCameraAndBenchSection(
                 state = state,
-                hapticsEnabled = hapticsEnabled,
                 onPickPhoto = onPickPhoto,
                 onPickPdf = onPickPdf,
                 onPickProduct = onPickProduct,
                 onAction = onAction,
             )
         }
-        if (draft.originalBitmap != null || draft.enhancedBitmap != null) {
-            item {
-                ThermalInkComparisonCard(
-                    originalBitmap = draft.originalBitmap,
-                    enhancedBitmap = draft.enhancedBitmap,
-                    showEnhanced = draft.showEnhancedPreview,
-                    onToggleEnhanced = { show ->
-                        haptics.tickIfEnabled(hapticsEnabled)
-                        onAction(KeepBillAction.UpdateDraft { it.copy(showEnhancedPreview = show) })
-                    },
-                )
-            }
-        }
-        if (draft.productBitmap != null) {
-            item { ProductPlatePreviewCard(productBmp = draft.productBitmap) }
-        }
-        if (state.tier == AppTier.PRO && draft.detectedLines.size > 1) {
-            item { MultiItemSplitterCard(draft = draft, hapticsEnabled = hapticsEnabled, onAction = onAction) }
+        item {
+            CapturePreviewAndBenchSection(
+                state = state,
+                hapticsEnabled = hapticsEnabled,
+                onAction = onAction,
+            )
         }
         item {
             CaptureDraftActionsSection(
@@ -188,6 +175,42 @@ private fun CaptureScreenBody(
                 onAction = onAction,
             )
         }
+    }
+}
+
+@Composable
+private fun CapturePreviewAndBenchSection(
+    state: KeepBillUiState,
+    hapticsEnabled: Boolean,
+    onAction: (KeepBillAction) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    val draft = state.captureDraft
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (draft.originalBitmap != null || draft.enhancedBitmap != null) {
+            ThermalInkComparisonCard(
+                originalBitmap = draft.originalBitmap,
+                enhancedBitmap = draft.enhancedBitmap,
+                showEnhanced = draft.showEnhancedPreview,
+                onToggleEnhanced = { show ->
+                    haptics.tickIfEnabled(hapticsEnabled)
+                    onAction(KeepBillAction.UpdateDraft { it.copy(showEnhancedPreview = show) })
+                },
+            )
+        }
+        if (draft.productBitmap != null) {
+            ProductPlatePreviewCard(productBmp = draft.productBitmap)
+        }
+        if (state.tier == AppTier.PRO && draft.detectedLines.size > 1) {
+            MultiItemSplitterCard(draft = draft, hapticsEnabled = hapticsEnabled, onAction = onAction)
+        }
+        DemoBenchStrip(
+            selectedId = draft.selectedDemoId,
+            onSelectSample = { id ->
+                haptics.tickIfEnabled(hapticsEnabled)
+                onAction(KeepBillAction.LoadDemoSample(id))
+            },
+        )
     }
 }
 
@@ -241,13 +264,13 @@ private fun ProductPlatePreviewCard(productBmp: android.graphics.Bitmap) {
 @Composable
 private fun CaptureCameraAndBenchSection(
     state: KeepBillUiState,
-    hapticsEnabled: Boolean,
     onPickPhoto: () -> Unit,
     onPickPdf: () -> Unit,
     onPickProduct: () -> Unit,
     onAction: (KeepBillAction) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
+    val hapticsEnabled = state.settings.hapticFeedbackEnabled
     val draft = state.captureDraft
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CameraPreviewPane(
@@ -259,13 +282,6 @@ private fun CaptureCameraAndBenchSection(
             onError = { message -> onAction(KeepBillAction.ShowStatus(message)) },
         )
         CaptureImportButtonsRow(onPickPhoto = onPickPhoto, onPickPdf = onPickPdf, onPickProduct = onPickProduct)
-        DemoBenchStrip(
-            selectedId = draft.selectedDemoId,
-            onSelectSample = { id ->
-                haptics.tickIfEnabled(hapticsEnabled)
-                onAction(KeepBillAction.LoadDemoSample(id))
-            },
-        )
     }
 }
 
@@ -349,6 +365,7 @@ private fun CaptureImportButtonsRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DemoBenchStrip(
     selectedId: DemoDocumentId?,
@@ -361,9 +378,10 @@ private fun DemoBenchStrip(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.capture_demo_bench_title), style = MaterialTheme.typography.titleSmall)
-            Row(
-                modifier = Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 DemoReceiptBench.samples.forEach { sample ->
                     FilterChip(

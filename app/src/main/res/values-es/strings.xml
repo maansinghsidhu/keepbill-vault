@@ -11,7 +11,7 @@
 
     <string name="nav_vault">Bóveda</string>
     <string name="nav_capture">Capturar</string>
-    <string name="nav_claims_tax">Reclamos e imp.</string>
+    <string name="nav_claims_tax">Reclamos e IR</string>
     <string name="nav_settings">Ajustes</string>
     <string name="filter_all">Todo</string>
     <string name="filter_return_open">Devolución abierta</string>
@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">Se archivaron %1$d recibos en lote</string>
     <string name="capture_shoebox_doc_fallback">Doc. lote #%1$d</string>
     <string name="capture_batch_item_fallback">Artículo en lote</string>
+    <string name="status_vault_read_warning">Aviso al leer la bóveda: %1$s</string>
+    <string name="sync_dest_foss_snapshot">Instantánea local FOSS (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d artículo(s) guardado(s) localmente sin conexión</string>
+    <string name="sync_dest_cloud_vault">Bóveda en la nube (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d artículo(s) sincronizado(s) con tu bóveda privada</string>
+    <string name="sync_dest_local_snapshot">Instantánea local (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">Instantánea en el dispositivo</string>
+    <string name="sync_summary_local_saved">%1$d artículo(s) guardado(s) en instantánea local</string>
 </resources>

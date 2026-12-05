@@ -11,7 +11,7 @@
 
     <string name="nav_vault">Coffre</string>
     <string name="nav_capture">Capturer</string>
-    <string name="nav_claims_tax">Dossiers &amp; imp.</string>
+    <string name="nav_claims_tax">SAV &amp; impôts</string>
     <string name="nav_settings">Paramètres</string>
     <string name="filter_all">Tout</string>
     <string name="filter_return_open">Retour ouvert</string>
@@ -46,7 +46,7 @@
     <string name="urgency_label_return_open">Retour ouvert</string>
     <string name="urgency_label_urgent_7d">Urgent &lt;= 7j</string>
     <string name="urgency_label_expiring_30d">Expire &lt;= 30j</string>
-    <string name="urgency_label_protected">Active</string>
+    <string name="urgency_label_protected">Actif</string>
     <string name="urgency_label_expired">Terminée</string>
 
     <string name="theme_system">Système</string>
@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">%1$d reçus classés en lot dans le coffre</string>
     <string name="capture_shoebox_doc_fallback">Doc. lot #%1$d</string>
     <string name="capture_batch_item_fallback">Article du lot</string>
+    <string name="status_vault_read_warning">Avertissement de lecture du coffre : %1$s</string>
+    <string name="sync_dest_foss_snapshot">Instantané local FOSS (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d élément(s) enregistré(s) localement hors ligne</string>
+    <string name="sync_dest_cloud_vault">Coffre cloud (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d élément(s) synchronisé(s) vers votre coffre privé</string>
+    <string name="sync_dest_local_snapshot">Instantané local (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">Instantané sur l\'appareil</string>
+    <string name="sync_summary_local_saved">%1$d élément(s) enregistré(s) dans l\'instantané local</string>
 </resources>

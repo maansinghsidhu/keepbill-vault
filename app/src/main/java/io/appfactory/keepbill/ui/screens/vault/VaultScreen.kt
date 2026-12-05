@@ -376,7 +376,7 @@ private fun VaultHeaderRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
             Text(
                 text = stringResource(R.string.vault_header_subtitle),
@@ -460,9 +460,10 @@ private fun SearchAndSemanticBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
+            val isSemanticActive = tier == AppTier.PRO && semanticEnabled
             FilterChip(
-                selected = tier == AppTier.PRO && semanticEnabled,
-                onClick = { onToggleSemantic(!semanticEnabled) },
+                selected = isSemanticActive,
+                onClick = { onToggleSemantic(!isSemanticActive) },
                 label = {
                     Text(
                         text =

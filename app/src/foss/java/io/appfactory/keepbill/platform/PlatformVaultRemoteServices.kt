@@ -1,6 +1,7 @@
 package io.appfactory.keepbill.platform
 
 import android.content.Context
+import io.appfactory.keepbill.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -23,8 +24,8 @@ class PlatformVaultRemoteServices(
             file.writeText(backupJson, Charsets.UTF_8)
             VaultSyncOutcome(
                 syncedAtMs = now,
-                destinationLabel = "Local FOSS Snapshot (${file.name})",
-                summary = "Saved $itemCount vaulted item(s) locally offline",
+                destinationLabel = context.getString(R.string.sync_dest_foss_snapshot, file.name),
+                summary = context.getString(R.string.sync_summary_foss_saved, itemCount),
             )
         }
     }
