@@ -12,6 +12,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.text.NumberFormat
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
@@ -60,11 +62,15 @@ class LocalizationTest {
             val langTitle = localized.getString(R.string.settings_language_title)
             val readWarn = localized.getString(R.string.status_vault_read_warning, "io")
             val syncSummary = localized.getString(R.string.sync_summary_foss_saved, 2)
+            val localizedTwo = NumberFormat.getIntegerInstance(Locale.forLanguageTag(locale.languageTag)).format(2)
             assertFalse("Blank app_name for ${locale.languageTag}", appName.isBlank())
             assertFalse("Blank nav_settings for ${locale.languageTag}", settingsTitle.isBlank())
             assertFalse("Blank settings_language_title for ${locale.languageTag}", langTitle.isBlank())
             assertTrue("Missing warning arg for ${locale.languageTag}", readWarn.contains("io"))
-            assertTrue("Missing count arg for ${locale.languageTag}", syncSummary.contains("2"))
+            assertTrue(
+                "Missing count arg for ${locale.languageTag}: $syncSummary",
+                syncSummary.contains("2") || syncSummary.contains(localizedTwo),
+            )
             assertNotEquals("Untranslated nav_settings for ${locale.languageTag}", enSettings, settingsTitle)
         }
     }
