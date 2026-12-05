@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.keepbill.BuildConfig
 import io.appfactory.keepbill.R
 import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.platform.DistributionInfo
@@ -369,28 +370,30 @@ private fun SubscriptionActionButtons(
 ) {
     val isPro = state.tier == AppTier.PRO
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = {
-                val targetTier = if (isPro && !state.isBillingLive) AppTier.FREE else AppTier.PRO
-                onAction(KeepBillAction.SetPreviewTier(targetTier))
-                if (targetTier == AppTier.PRO) onAction(KeepBillAction.SetShowProSheet(false))
-            },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) {
-            Icon(
-                imageVector = if (isPro) Icons.Outlined.CheckCircle else Icons.Outlined.Verified,
-                contentDescription = null,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            val planTitle = stringResource(selectedPlan.titleRes)
-            val ctaText =
-                when {
-                    isPro && !state.isBillingLive -> stringResource(R.string.sub_cta_switch_free)
-                    isPro -> stringResource(R.string.sub_hero_pro_title)
-                    state.isBillingLive -> stringResource(R.string.sub_cta_upgrade, planTitle, selectedPlan.price)
-                    else -> stringResource(R.string.sub_cta_unlock_preview, planTitle)
-                }
-            Text(ctaText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (BuildConfig.DEBUG || state.isBillingLive) {
+            Button(
+                onClick = {
+                    val targetTier = if (isPro && !state.isBillingLive) AppTier.FREE else AppTier.PRO
+                    onAction(KeepBillAction.SetPreviewTier(targetTier))
+                    if (targetTier == AppTier.PRO) onAction(KeepBillAction.SetShowProSheet(false))
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Icon(
+                    imageVector = if (isPro) Icons.Outlined.CheckCircle else Icons.Outlined.Verified,
+                    contentDescription = null,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                val planTitle = stringResource(selectedPlan.titleRes)
+                val ctaText =
+                    when {
+                        isPro && !state.isBillingLive -> stringResource(R.string.sub_cta_switch_free)
+                        isPro -> stringResource(R.string.sub_hero_pro_title)
+                        state.isBillingLive -> stringResource(R.string.sub_cta_upgrade, planTitle, selectedPlan.price)
+                        else -> stringResource(R.string.sub_cta_unlock_preview, planTitle)
+                    }
+                Text(ctaText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         if (!DistributionInfo.IS_FOSS) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

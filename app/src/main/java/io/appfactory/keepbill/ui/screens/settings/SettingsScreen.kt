@@ -525,7 +525,7 @@ private fun DeveloperPreviewSection(
     hapticsEnabled: Boolean,
     onSwitchTier: (AppTier) -> Unit,
 ) {
-    if (!BuildConfig.DEBUG && BuildConfig.FLAVOR != "foss") return
+    if (!BuildConfig.DEBUG) return
     var expanded by rememberSaveable { mutableStateOf(false) }
     Surface(
         shape = MaterialTheme.shapes.large,
