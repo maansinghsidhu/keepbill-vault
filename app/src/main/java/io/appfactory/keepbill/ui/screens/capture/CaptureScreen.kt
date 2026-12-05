@@ -154,7 +154,6 @@ private fun CaptureScreenBody(
         item {
             CaptureCameraAndBenchSection(
                 state = state,
-                hapticsEnabled = hapticsEnabled,
                 onPickPhoto = onPickPhoto,
                 onPickPdf = onPickPdf,
                 onPickProduct = onPickProduct,
@@ -179,6 +178,15 @@ private fun CaptureScreenBody(
         }
         if (state.tier == AppTier.PRO && draft.detectedLines.size > 1) {
             item { MultiItemSplitterCard(draft = draft, hapticsEnabled = hapticsEnabled, onAction = onAction) }
+        }
+        item {
+            DemoBenchStrip(
+                selectedId = draft.selectedDemoId,
+                onSelectSample = { id ->
+                    haptics.tickIfEnabled(hapticsEnabled)
+                    onAction(KeepBillAction.LoadDemoSample(id))
+                },
+            )
         }
         item {
             CaptureDraftActionsSection(
@@ -241,13 +249,13 @@ private fun ProductPlatePreviewCard(productBmp: android.graphics.Bitmap) {
 @Composable
 private fun CaptureCameraAndBenchSection(
     state: KeepBillUiState,
-    hapticsEnabled: Boolean,
     onPickPhoto: () -> Unit,
     onPickPdf: () -> Unit,
     onPickProduct: () -> Unit,
     onAction: (KeepBillAction) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
+    val hapticsEnabled = state.settings.hapticFeedbackEnabled
     val draft = state.captureDraft
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CameraPreviewPane(
@@ -259,13 +267,6 @@ private fun CaptureCameraAndBenchSection(
             onError = { message -> onAction(KeepBillAction.ShowStatus(message)) },
         )
         CaptureImportButtonsRow(onPickPhoto = onPickPhoto, onPickPdf = onPickPdf, onPickProduct = onPickProduct)
-        DemoBenchStrip(
-            selectedId = draft.selectedDemoId,
-            onSelectSample = { id ->
-                haptics.tickIfEnabled(hapticsEnabled)
-                onAction(KeepBillAction.LoadDemoSample(id))
-            },
-        )
     }
 }
 

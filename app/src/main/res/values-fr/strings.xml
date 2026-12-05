@@ -11,7 +11,7 @@
 
     <string name="nav_vault">Coffre</string>
     <string name="nav_capture">Capturer</string>
-    <string name="nav_claims_tax">Dossiers &amp; imp.</string>
+    <string name="nav_claims_tax">SAV &amp; impôts</string>
     <string name="nav_settings">Paramètres</string>
     <string name="filter_all">Tout</string>
     <string name="filter_return_open">Retour ouvert</string>

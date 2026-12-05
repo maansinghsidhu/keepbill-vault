@@ -11,7 +11,7 @@
 
     <string name="nav_vault">Archivio</string>
     <string name="nav_capture">Scatta</string>
-    <string name="nav_claims_tax">Pratiche e tasse</string>
+    <string name="nav_claims_tax">Casi e tasse</string>
     <string name="nav_settings">Impostazioni</string>
     <string name="filter_all">Tutti</string>
     <string name="filter_return_open">Reso aperto</string>

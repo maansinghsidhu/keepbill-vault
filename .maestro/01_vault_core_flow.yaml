@@ -24,20 +24,12 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Snap & Extract"
     timeout: 15000
-- waitForAnimationToEnd
-- scrollUntilVisible:
-    element: "Thermal-Ink Contrast Filter"
-    direction: DOWN
-    speed: 55
-    timeout: 30000
-    centerElement: true
+- extendedWaitUntil:
+    visible: "Thermal-Ink Contrast Filter"
+    timeout: 15000
 - takeScreenshot: "03_capture_try_sample"
 
 # Thermal-Ink Contrast Filter: Original vs Enhanced toggle
-- scrollUntilVisible:
-    element: "Original"
-    direction: DOWN
-    centerElement: true
 - tapOn: "Original"
 - waitForAnimationToEnd
 - takeScreenshot: "04_capture_thermal_original"
@@ -45,34 +37,45 @@ appId: io.appfactory.keepbill
 - waitForAnimationToEnd
 - takeScreenshot: "05_capture_thermal_enhanced"
 
-# Capture Mode: Serial Plate + Bosch Demo Bench
-- scrollUntilVisible:
-    element: "Serial Plate"
-    direction: UP
-    centerElement: true
+# Capture Mode: Serial Plate + Bosch Demo Bench (swipe along right margin away from PDF Invoice)
 - tapOn: "Serial Plate"
 - takeScreenshot: "06_capture_serial_plate_mode"
-
+- swipe:
+    start: "92%, 78%"
+    end: "92%, 22%"
+    duration: 450
 - scrollUntilVisible:
     element: "Bosch · Serial Plate"
     direction: DOWN
+    speed: 55
+    timeout: 30000
     centerElement: true
 - tapOn: "Bosch · Serial Plate"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: "Product / Serial Plate Attached"
-    direction: DOWN
+    direction: UP
     speed: 55
     timeout: 30000
     centerElement: true
 - takeScreenshot: "07_capture_bosch_serial_plate"
 
 # Switch back to Receipt / Invoice mode, fill fields + Tax Deductible switch
+- swipe:
+    start: "92%, 25%"
+    end: "92%, 85%"
+    duration: 450
 - scrollUntilVisible:
     element: "Receipt / Invoice"
     direction: UP
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: "Receipt / Invoice"
+- swipe:
+    start: "92%, 78%"
+    end: "92%, 22%"
+    duration: 450
 
 - scrollUntilVisible:
     element: "Store / Manufacturer"

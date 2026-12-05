@@ -11,7 +11,7 @@
 
     <string name="nav_vault">Bóveda</string>
     <string name="nav_capture">Capturar</string>
-    <string name="nav_claims_tax">Reclamos e imp.</string>
+    <string name="nav_claims_tax">Reclamos e IR</string>
     <string name="nav_settings">Ajustes</string>
     <string name="filter_all">Todo</string>
     <string name="filter_return_open">Devolución abierta</string>
