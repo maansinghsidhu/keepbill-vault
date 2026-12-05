@@ -35,7 +35,7 @@ appId: io.appfactory.keepbill
 - takeScreenshot: "21_claims_json_share"
 - back
 - extendedWaitUntil:
-    visible: "Claims, Radar & Tax"
+    visible: "Portable Offline Backups.*"
     timeout: 10000
 
 # Year-End Tax Bundle (Free -> Preview Pro -> Plans & Pro -> Legal Sheets -> Unlock Pro Preview)
@@ -65,7 +65,7 @@ appId: io.appfactory.keepbill
     centerElement: true
 - tapOn: "Terms of Service"
 - extendedWaitUntil:
-    visible: ".*Personal Record Keeping.*"
+    visible: "(?s).*Personal Record Keeping.*"
     timeout: 10000
 - takeScreenshot: "23_sub_terms_sheet"
 - scrollUntilVisible:
@@ -76,7 +76,7 @@ appId: io.appfactory.keepbill
 
 - tapOn: "Privacy Policy"
 - extendedWaitUntil:
-    visible: ".*Local On-Device Storage.*"
+    visible: "(?s).*Local On-Device Storage.*"
     timeout: 10000
 - takeScreenshot: "24_sub_privacy_sheet"
 - scrollUntilVisible:
@@ -99,26 +99,16 @@ appId: io.appfactory.keepbill
 # Test Pro Multi-Item Splitter on Snap tab
 - tapOn: "Snap"
 - extendedWaitUntil:
-    visible: "Snap & Extract"
+    visible: "Home Depot · Multi-Tool"
     timeout: 10000
+- tapOn: "Home Depot · Multi-Tool"
+- waitForAnimationToEnd
 - swipe:
     start: "92%, 78%"
     end: "92%, 22%"
     duration: 450
-- scrollUntilVisible:
-    element: "Home Depot · Multi-Tool"
-    direction: DOWN
-    speed: 65
-    timeout: 30000
-    centerElement: true
-- tapOn: "Home Depot · Multi-Tool"
-- waitForAnimationToEnd
-- swipe:
-    start: "92%, 25%"
-    end: "92%, 85%"
-    duration: 450
 - extendedWaitUntil:
-    visible: ".*Pro Multi-Item Receipt Splitter.*"
+    visible: "(?s).*Pro Multi-Item Receipt Splitter.*"
     timeout: 15000
 - scrollUntilVisible:
     element: "Split Into 3 Individual Warranties"
@@ -150,8 +140,12 @@ appId: io.appfactory.keepbill
 - tapOn: "Demo Receipt"
 - waitForAnimationToEnd
 - swipe:
-    start: "92%, 78%"
-    end: "92%, 22%"
+    start: "92%, 80%"
+    end: "92%, 20%"
+    duration: 450
+- swipe:
+    start: "92%, 80%"
+    end: "92%, 20%"
     duration: 450
 - scrollUntilVisible:
     element: "Queue in Batch Shoebox"
@@ -269,7 +263,7 @@ appId: io.appfactory.keepbill
     centerElement: true
 - tapOn: "Open-Source Licenses"
 - extendedWaitUntil:
-    visible: ".*Apache License 2.0.*"
+    visible: "(?s).*Apache License 2.0.*"
     timeout: 10000
 - takeScreenshot: "35_settings_licenses_sheet"
 - scrollUntilVisible:
