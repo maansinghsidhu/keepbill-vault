@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mkdir -p maestro-artifacts
+APP_ID="io.appfactory.keepbill"
+MAIN_ACTIVITY="${APP_ID}/.MainActivity"
+
+mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n
 
 echo "Installing Maestro CLI..."
 curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -27,9 +30,8 @@ if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -
     --output maestro-artifacts/maestro-report.xml \
     --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
 else
-  echo "No .maestro/*.yaml flows found; capturing launch screenshot only."
-  adb shell monkey -p io.appfactory.keepbill -c android.intent.category.LAUNCHER 1
-  sleep 4
+  echo "ERROR: No .maestro/*.yaml flows found."
+  MAESTRO_EXIT=1
 fi
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
@@ -38,4 +40,142 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
-exit $MAESTRO_EXIT
+# ---------------------------------------------------------------------------
+# 13-Language Real Emulator Screenshot Sweep
+# ---------------------------------------------------------------------------
+echo "Starting 13-language real emulator screenshot sweep..."
+LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
+I18N_EXIT=0
+
+for LOCALE in "${LOCALES[@]}"; do
+  echo "=== Capturing locale: $LOCALE ==="
+  adb logcat -c
+  adb shell am force-stop "$APP_ID"
+  adb shell cmd locale set-app-locales "$APP_ID" --locales "$LOCALE"
+  adb shell am start -W -n "$MAIN_ACTIVITY"
+  sleep 3
+
+  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
+
+  # Dynamically tap the Settings bottom navigation tab via UIAutomator hierarchy
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+  COORDS=$(python3 - "$LOCALE" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+
+locale = sys.argv[1]
+labels = {
+    "en": "Settings",
+    "es": "Ajustes",
+    "pt-BR": "Ajustes",
+    "fr": "Paramètres",
+    "de": "Einstellungen",
+    "it": "Impostazioni",
+    "ja": "設定",
+    "ko": "설정",
+    "zh-CN": "设置",
+    "hi": "सेटिंग्स",
+    "id": "Pengaturan",
+    "tr": "Ayarlar",
+    "ar": "الإعدادات",
+}
+target = labels.get(locale, "Settings")
+try:
+    root = ET.parse("/tmp/ui.xml").getroot()
+except Exception:
+    sys.exit(0)
+
+candidates = []
+for node in root.iter("node"):
+    text = node.attrib.get("text", "")
+    cd = node.attrib.get("content-desc", "")
+    bounds = node.attrib.get("bounds", "")
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
+    if cy > 1900 and (text == target or cd == target):
+        candidates.append((cx, cy))
+
+if candidates:
+    print(f"{candidates[0][0]} {candidates[0][1]}")
+PY
+)
+
+  if [ -n "$COORDS" ]; then
+    adb shell input tap $COORDS
+    sleep 2
+    adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
+  else
+    echo "WARN: Could not locate Settings tab for locale=$LOCALE; retrying after 2s..."
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+    # Fallback: tap bottom corner tab (leftmost for ar RTL, rightmost for LTR)
+    if [ "$LOCALE" = "ar" ]; then
+      adb shell input tap 135 2280
+    else
+      adb shell input tap 945 2280
+    fi
+    sleep 2
+    adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
+  fi
+
+  if adb logcat -d | grep -q "FATAL EXCEPTION"; then
+    echo "ERROR: FATAL EXCEPTION detected in logcat for locale $LOCALE!"
+    adb logcat -d | grep -A 25 "FATAL EXCEPTION" | head -n 40
+    I18N_EXIT=1
+  fi
+done
+
+# Restore default app locale
+adb shell cmd locale set-app-locales "$APP_ID" --locales "" || true
+
+# ---------------------------------------------------------------------------
+# Generate Contact Sheets (buttons_contact_sheet.png & i18n_contact_sheet.png)
+# ---------------------------------------------------------------------------
+echo "Generating contact sheets with Python Pillow..."
+python3 -m pip install -q pillow
+python3 - <<'PY'
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+def make_contact_sheet(image_paths: list[Path], out_path: Path, cols: int = 4, thumb_w: int = 320):
+    if not image_paths:
+        print(f"No images found for {out_path}")
+        return
+    sample = Image.open(image_paths[0])
+    aspect = sample.height / max(sample.width, 1)
+    thumb_h = int(thumb_w * aspect)
+    pad = 16
+    label_h = 34
+    rows = (len(image_paths) + cols - 1) // cols
+    sheet_w = cols * (thumb_w + pad) + pad
+    sheet_h = rows * (thumb_h + label_h + pad) + pad
+    sheet = Image.new("RGB", (sheet_w, sheet_h), (24, 26, 30))
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default()
+
+    for idx, p in enumerate(image_paths):
+        r, c = divmod(idx, cols)
+        x = pad + c * (thumb_w + pad)
+        y = pad + r * (thumb_h + label_h + pad)
+        with Image.open(p) as im:
+            resized = im.convert("RGB").resize((thumb_w, thumb_h), Image.Resampling.LANCZOS)
+            sheet.paste(resized, (x, y))
+        draw.text((x + 4, y + thumb_h + 8), p.stem, fill=(240, 240, 240), font=font)
+
+    sheet.save(out_path, optimize=True)
+    print(f"Saved {out_path} ({len(image_paths)} images, {sheet_w}x{sheet_h})")
+
+btn_imgs = sorted(Path("maestro-artifacts/buttons").glob("*.png"))
+i18n_imgs = sorted(Path("maestro-artifacts/i18n").glob("*.png"))
+make_contact_sheet(btn_imgs, Path("maestro-artifacts/buttons_contact_sheet.png"), cols=6, thumb_w=270)
+make_contact_sheet(i18n_imgs, Path("maestro-artifacts/i18n_contact_sheet.png"), cols=4, thumb_w=300)
+PY
+
+if [ "$MAESTRO_EXIT" -ne 0 ] || [ "$I18N_EXIT" -ne 0 ]; then
+  echo "Failure detected: MAESTRO_EXIT=$MAESTRO_EXIT I18N_EXIT=$I18N_EXIT"
+  exit 1
+fi

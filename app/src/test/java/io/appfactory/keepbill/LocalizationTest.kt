@@ -58,9 +58,13 @@ class LocalizationTest {
             val appName = localized.getString(R.string.app_name)
             val settingsTitle = localized.getString(R.string.nav_settings)
             val langTitle = localized.getString(R.string.settings_language_title)
+            val readWarn = localized.getString(R.string.status_vault_read_warning, "io")
+            val syncSummary = localized.getString(R.string.sync_summary_foss_saved, 2)
             assertFalse("Blank app_name for ${locale.languageTag}", appName.isBlank())
             assertFalse("Blank nav_settings for ${locale.languageTag}", settingsTitle.isBlank())
             assertFalse("Blank settings_language_title for ${locale.languageTag}", langTitle.isBlank())
+            assertTrue("Missing warning arg for ${locale.languageTag}", readWarn.contains("io"))
+            assertTrue("Missing count arg for ${locale.languageTag}", syncSummary.contains("2"))
             assertNotEquals("Untranslated nav_settings for ${locale.languageTag}", enSettings, settingsTitle)
         }
     }

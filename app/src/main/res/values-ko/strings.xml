@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">영수증 %1$d건을 일괄 보관했습니다</string>
     <string name="capture_shoebox_doc_fallback">일괄 문서 #%1$d</string>
     <string name="capture_batch_item_fallback">일괄 항목</string>
+    <string name="status_vault_read_warning">보관함 읽기 경고: %1$s</string>
+    <string name="sync_dest_foss_snapshot">로컬 FOSS 스냅샷 (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d개 항목을 오프라인 로컬에 저장했습니다</string>
+    <string name="sync_dest_cloud_vault">클라우드 보관함 (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d개 항목을 비공개 클라우드 보관함에 동기화했습니다</string>
+    <string name="sync_dest_local_snapshot">로컬 스냅샷 (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">기기 내 스냅샷</string>
+    <string name="sync_summary_local_saved">%1$d개 항목을 로컬 스냅샷에 저장했습니다</string>
 </resources>

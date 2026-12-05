@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">%1$d Belege im Stapel abgelegt</string>
     <string name="capture_shoebox_doc_fallback">Stapel-Dok. #%1$d</string>
     <string name="capture_batch_item_fallback">Stapeleintrag</string>
+    <string name="status_vault_read_warning">Lesewarnung im Tresor: %1$s</string>
+    <string name="sync_dest_foss_snapshot">Lokaler FOSS-Schnappschuss (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d Eintrag/Einträge lokal offline gespeichert</string>
+    <string name="sync_dest_cloud_vault">Cloud-Tresor (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d Eintrag/Einträge mit deinem privaten Cloud-Tresor synchronisiert</string>
+    <string name="sync_dest_local_snapshot">Lokaler Schnappschuss (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">Geräte-Schnappschuss</string>
+    <string name="sync_summary_local_saved">%1$d Eintrag/Einträge im lokalen Schnappschuss gespeichert</string>
 </resources>

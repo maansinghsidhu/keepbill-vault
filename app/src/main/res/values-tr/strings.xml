@@ -203,7 +203,7 @@
     <string name="capture_error_total">Geçerli bir tutar girin (ör. 129.99)</string>
     <string name="capture_field_return_days">İade Gün Sayısı</string>
     <string name="capture_field_warranty_months">Garanti Ay Sayısı</string>
-    <string name="capture_field_model">Model #</string>
+    <string name="capture_field_model">Model No</string>
     <string name="capture_field_serial">Seri #</string>
     <string name="capture_field_category">Kategori</string>
     <string name="capture_flag_tax_deductible">Vergiden Düşülebilir Olarak İşaretle</string>
@@ -344,7 +344,7 @@
     <string name="sub_top_title">Planlar ve KeepBill Pro</string>
     <string name="sub_hero_pro_title">KeepBill Pro Etkin</string>
     <string name="sub_hero_free_title">KeepBill Ücretsiz</string>
-    <string name="sub_badge_pro">PRO PLAN</string>
+    <string name="sub_badge_pro">PRO PLANI</string>
     <string name="sub_badge_free">ÜCRETSİZ PLAN</string>
     <string name="sub_desc_pro">Cihaz içi görsel çıkarım, çoklu kalem bölme, anlamsal kavram arama, toplu tarama ve vergi yılı PDF/CSV paketleri açık.</string>
     <string name="sub_desc_live">Temel çevrimdışı kasanız sonsuza dek sınırsızdır. Cihaz içi Pro görsel çıkarım ve yıl sonu vergi paketleri için dilediğiniz zaman yükseltin.</string>
@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">%1$d fiş toplu olarak kasaya kaydedildi</string>
     <string name="capture_shoebox_doc_fallback">Toplu Belge #%1$d</string>
     <string name="capture_batch_item_fallback">Toplu Öğe</string>
+    <string name="status_vault_read_warning">Kasa okuma uyarısı: %1$s</string>
+    <string name="sync_dest_foss_snapshot">Yerel FOSS Anlık Görüntüsü (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d öğe çevrimdışı olarak yerele kaydedildi</string>
+    <string name="sync_dest_cloud_vault">Bulut Kasası (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d öğe özel bulut kasanızla eşitlendi</string>
+    <string name="sync_dest_local_snapshot">Yerel Anlık Görüntü (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">Cihaz İçi Anlık Görüntü</string>
+    <string name="sync_summary_local_saved">%1$d öğe yerel anlık görüntüye kaydedildi</string>
 </resources>

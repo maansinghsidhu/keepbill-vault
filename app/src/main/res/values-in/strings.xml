@@ -203,7 +203,7 @@
     <string name="capture_error_total">Masukkan jumlah yang valid (mis. 129.99)</string>
     <string name="capture_field_return_days">Hari Retur</string>
     <string name="capture_field_warranty_months">Bulan Garansi</string>
-    <string name="capture_field_model">Model #</string>
+    <string name="capture_field_model">No. Model</string>
     <string name="capture_field_serial">Seri #</string>
     <string name="capture_field_category">Kategori</string>
     <string name="capture_flag_tax_deductible">Tandai sebagai Pengurang Pajak</string>
@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">%1$d struk diarsipkan massal ke brankas</string>
     <string name="capture_shoebox_doc_fallback">Dok. Massal #%1$d</string>
     <string name="capture_batch_item_fallback">Item Massal</string>
+    <string name="status_vault_read_warning">Peringatan baca brankas: %1$s</string>
+    <string name="sync_dest_foss_snapshot">Snapshot Lokal FOSS (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d item disimpan secara offline di perangkat</string>
+    <string name="sync_dest_cloud_vault">Brankas Cloud (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d item disinkronkan ke brankas cloud pribadi Anda</string>
+    <string name="sync_dest_local_snapshot">Snapshot Lokal (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">Snapshot di Perangkat</string>
+    <string name="sync_summary_local_saved">%1$d item disimpan ke snapshot lokal</string>
 </resources>

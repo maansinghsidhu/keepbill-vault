@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import io.appfactory.keepbill.AppContainer
+import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
 import io.appfactory.keepbill.domain.model.PendingAlertCandidate
 import io.appfactory.keepbill.domain.model.VaultItem
@@ -159,7 +160,14 @@ class KeepBillViewModel(
                     if (cause is CancellationException) {
                         false
                     } else {
-                        _uiState.update { it.withStatus("Vault read warning: ${cause.localizedMessage}") }
+                        _uiState.update {
+                            it.withStatus(
+                                appContext.getString(
+                                    R.string.status_vault_read_warning,
+                                    cause.localizedMessage ?: appContext.getString(R.string.status_unexpected_failure),
+                                ),
+                            )
+                        }
                         delay(minOf(2_000L, 250L * (attempt + 1)))
                         true
                     }
@@ -260,7 +268,7 @@ class KeepBillViewModel(
                     }
             }
             is KeepBillAction.ToggleSemanticSearch -> {
-                if (action.enabled && _uiState.value.tier != AppTier.PRO) {
+                if (_uiState.value.tier != AppTier.PRO) {
                     _uiState.update { it.copy(showProSheet = true) }
                 } else {
                     _uiState.update { it.copy(useSemanticSearch = action.enabled) }

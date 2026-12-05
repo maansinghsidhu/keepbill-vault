@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">%1$d件のレシートを一括保管しました</string>
     <string name="capture_shoebox_doc_fallback">一括書類 #%1$d</string>
     <string name="capture_batch_item_fallback">一括アイテム</string>
+    <string name="status_vault_read_warning">保管庫の読み取り警告: %1$s</string>
+    <string name="sync_dest_foss_snapshot">ローカル FOSS スナップショット (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d件のアイテムをオフラインでローカル保存しました</string>
+    <string name="sync_dest_cloud_vault">クラウド保管庫 (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d件のアイテムをプライベートクラウド保管庫に同期しました</string>
+    <string name="sync_dest_local_snapshot">ローカルスナップショット (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">デバイス内スナップショット</string>
+    <string name="sync_summary_local_saved">%1$d件のアイテムをローカルスナップショットに保存しました</string>
 </resources>

@@ -437,4 +437,12 @@
     <string name="capture_batch_committed">%1$d रसीदें बैच में सहेजी गईं</string>
     <string name="capture_shoebox_doc_fallback">बैच दस्तावेज़ #%1$d</string>
     <string name="capture_batch_item_fallback">बैच आइटम</string>
+    <string name="status_vault_read_warning">वॉल्ट पढ़ने की चेतावनी: %1$s</string>
+    <string name="sync_dest_foss_snapshot">स्थानीय FOSS स्नैपशॉट (%1$s)</string>
+    <string name="sync_summary_foss_saved">%1$d आइटम ऑफ़लाइन स्थानीय रूप से सहेजे गए</string>
+    <string name="sync_dest_cloud_vault">क्लाउड वॉल्ट (%1$s)</string>
+    <string name="sync_summary_cloud_synced">%1$d आइटम आपके निजी क्लाउड वॉल्ट से सिंक किए गए</string>
+    <string name="sync_dest_local_snapshot">स्थानीय स्नैपशॉट (%1$s)</string>
+    <string name="sync_dest_on_device_snapshot">डिवाइस पर स्नैपशॉट</string>
+    <string name="sync_summary_local_saved">%1$d आइटम स्थानीय स्नैपशॉट में सहेजे गए</string>
 </resources>

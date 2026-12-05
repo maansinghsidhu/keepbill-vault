@@ -1,54 +1,267 @@
 appId: io.appfactory.keepbill
 ---
-# Stage 2 E2E Claims & Tax -> Settings -> Subscription Plans -> Pro Preview Flow (FOSS Debug Build)
+# Deep QA Flow 2: Claims & Tax, Subscription & Policies, Pro Splitter & Batch Shoebox, Settings, Preferences & Language Picker
 - launchApp:
-    clearState: true
+    clearState: false
 
-- assertVisible: "KeepBill"
+- extendedWaitUntil:
+    visible: "KeepBill"
+    timeout: 10000
+
+# Navigate to Claims & Tax
 - tapOn: "Claims & Tax"
 - extendedWaitUntil:
     visible: "Claims, Radar & Tax"
     timeout: 10000
-- assertVisible: "Claims, Radar & Tax"
-- takeScreenshot: "maestro-artifacts/05-claims-radar-tax"
+- takeScreenshot: "maestro-artifacts/buttons/19_claims_radar_tax"
 
+# Run Offline Radar Alert Check (allow notification permission if Android 13 prompt appears)
+- tapOn: "Run Offline Radar Alert Check Now"
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- waitForAnimationToEnd
+- takeScreenshot: "maestro-artifacts/buttons/20_claims_radar_check"
+
+# Test Portable Backups: JSON Backup (share sheet -> back)
+- scrollUntilVisible:
+    element: "JSON Backup"
+    direction: DOWN
+    centerElement: true
+- tapOn: "JSON Backup"
+- waitForAnimationToEnd
+- takeScreenshot: "maestro-artifacts/buttons/21_claims_json_share"
+- back
+- extendedWaitUntil:
+    visible: "Claims, Radar & Tax"
+    timeout: 10000
+
+# Year-End Tax Bundle (Free -> Preview Pro -> Plans & Pro -> Legal Sheets -> Unlock Pro Preview)
+- scrollUntilVisible:
+    element: "Preview Pro for Tax Bundle Exports"
+    direction: DOWN
+    centerElement: true
+- tapOn: "2025"
+- tapOn: "2026"
+- tapOn: "Preview Pro for Tax Bundle Exports"
+- extendedWaitUntil:
+    visible: "KeepBill Plans & Pro"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/22_plans_and_pro"
+
+# Plan selection & Policy Sheets
+- scrollUntilVisible:
+    element: "Lifetime Vault"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Monthly"
+- tapOn: "Lifetime Vault"
+
+- scrollUntilVisible:
+    element: "Terms of Service"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Terms of Service"
+- extendedWaitUntil:
+    visible: "Personal Record Keeping"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/23_sub_terms_sheet"
+- scrollUntilVisible:
+    element: "Close"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Close"
+
+- tapOn: "Privacy Policy"
+- extendedWaitUntil:
+    visible: "Local On-Device Storage"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/24_sub_privacy_sheet"
+- scrollUntilVisible:
+    element: "Close"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Close"
+
+# Unlock Pro Preview -> returns to Claims & Tax with Tax Bundle PDF / CSV active
+- scrollUntilVisible:
+    element: "Unlock Pro Preview (Lifetime Vault)"
+    direction: UP
+    centerElement: true
+- tapOn: "Unlock Pro Preview (Lifetime Vault)"
+- extendedWaitUntil:
+    visible: "Tax Bundle PDF"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/25_claims_pro_tax_unlocked"
+
+# Test Pro Multi-Item Splitter on Snap tab
+- tapOn: "Snap"
+- extendedWaitUntil:
+    visible: "Snap & Extract"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Home Depot · Multi-Tool"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Home Depot · Multi-Tool"
+- extendedWaitUntil:
+    visible: "Split Into 3 Individual Warranties"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Split Into 3 Individual Warranties"
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: "maestro-artifacts/buttons/26_capture_pro_splitter"
+- tapOn: "Split Into 3 Individual Warranties"
+- extendedWaitUntil:
+    visible: "Claim Progress"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "DeWalt 20V MAX Brushless Drill Kit"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/27_vault_pro_split_saved"
+
+# Test Pro Batch Shoebox Mode
+- tapOn: "Snap"
+- extendedWaitUntil:
+    visible: "Batch Shoebox"
+    timeout: 10000
+- tapOn: "Batch Shoebox"
+- extendedWaitUntil:
+    visible: "Pro Batch Shoebox Queue (0)"
+    timeout: 10000
+- tapOn: "Demo Receipt"
+- extendedWaitUntil:
+    visible: "Discount Tire"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Queue in Batch Shoebox"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Queue in Batch Shoebox"
+- scrollUntilVisible:
+    element: "Auto-File 1 Shoebox Receipts"
+    direction: UP
+    centerElement: true
+- takeScreenshot: "maestro-artifacts/buttons/28_capture_batch_shoebox_queued"
+- tapOn: "Auto-File 1 Shoebox Receipts"
+- extendedWaitUntil:
+    visible: "Claim Progress"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "PROTECTED VAULT VALUE"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/29_vault_batch_filed"
+
+# Navigate to Settings -> exercise Profile, Snapshot, Logout, Theme, Currency, Language, Cache, Licenses, Dev Options
 - tapOn: "Settings"
 - extendedWaitUntil:
     visible: "Vault Settings"
     timeout: 10000
-- assertVisible: "Vault Settings"
-- takeScreenshot: "maestro-artifacts/06-settings"
+- takeScreenshot: "maestro-artifacts/buttons/30_settings_main"
 
+- tapOn: "Enable Local FOSS Profile"
+- extendedWaitUntil:
+    visible: "Save Snapshot"
+    timeout: 10000
+- tapOn: "Save Snapshot"
+- extendedWaitUntil:
+    visible: "Last sync:"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/31_settings_foss_snapshot"
+
+- tapOn: "Log Out"
+- extendedWaitUntil:
+    visible: "Log Out of Cloud Sync?"
+    timeout: 10000
+- tapOn: "Stay Signed In"
+- tapOn: "Log Out"
+- extendedWaitUntil:
+    visible: "Log Out of Cloud Sync?"
+    timeout: 10000
+- tapOn:
+    text: "Log Out"
+    below: "Log Out of Cloud Sync?"
+- extendedWaitUntil:
+    visible: "Enable Local FOSS Profile"
+    timeout: 10000
+
+# Theme & Currency & Switches
 - scrollUntilVisible:
-    element: "Manage Plan & Compare"
+    element: "Vault Obsidian"
     direction: DOWN
     centerElement: true
-- tapOn: "Manage Plan & Compare"
-- extendedWaitUntil:
-    visible: "KeepBill Plans & Pro"
-    timeout: 10000
-- assertVisible: "KeepBill Plans & Pro"
-- takeScreenshot: "maestro-artifacts/07-plans-and-pro"
+- tapOn: "Vault Obsidian"
+- waitForAnimationToEnd
+- takeScreenshot: "maestro-artifacts/buttons/32_settings_dark_theme"
+- tapOn: "System"
+- waitForAnimationToEnd
 
-- tapOn: "Back"
-- extendedWaitUntil:
-    visible: "Vault Settings"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "EUR"
+    direction: DOWN
+    centerElement: true
+- tapOn: "EUR"
+- tapOn: "USD"
 
+# Language Picker Dialog
+- scrollUntilVisible:
+    element: "App Language"
+    direction: DOWN
+    centerElement: true
+- tapOn: "App Language"
+- extendedWaitUntil:
+    visible: "Choose App Language"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/33_settings_language_dialog"
+- tapOn: "Cancel"
+
+# Clear Export Cache Dialog
+- scrollUntilVisible:
+    element: "Clear Export Cache"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Clear Export Cache"
+- extendedWaitUntil:
+    visible: "Clear Export Cache?"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/34_settings_clear_cache_dialog"
+- tapOn: "Clear Cache"
+
+# Open-Source Licenses Sheet
+- scrollUntilVisible:
+    element: "Open-Source Licenses"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Open-Source Licenses"
+- extendedWaitUntil:
+    visible: "Apache License 2.0"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/35_settings_licenses_sheet"
+- scrollUntilVisible:
+    element: "Close"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Close"
+
+# Developer & Preview Options -> Reset to Free Tier & back to Pro Preview
 - scrollUntilVisible:
     element: "Developer & Preview Options"
     direction: DOWN
     centerElement: true
 - tapOn: "Developer & Preview Options"
-
 - scrollUntilVisible:
-    element: "Pro Preview"
+    element: "Free Tier"
     direction: DOWN
     centerElement: true
-- tapOn: "Pro Preview"
-
+- tapOn: "Free Tier"
 - scrollUntilVisible:
-    element: "KEEPBILL PRO"
+    element: "FREE PLAN"
     direction: UP
     centerElement: true
-- assertVisible: "KEEPBILL PRO"
+- assertVisible: "FREE PLAN"
+- takeScreenshot: "maestro-artifacts/buttons/36_settings_dev_reset_free"

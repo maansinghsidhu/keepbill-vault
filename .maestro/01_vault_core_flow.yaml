@@ -1,13 +1,25 @@
 appId: io.appfactory.keepbill
 ---
-# Stage 2 E2E Core Vault -> Sample Capture -> Seal & Save Flow (FOSS Debug Build)
+# Deep QA Flow 1: Vault Empty State, Capture Modes, Thermal Filter, Form, Save, Detail Sheet, Delete/Undo, FAB, Filters & Search
 - launchApp:
     clearState: true
 
 - assertVisible: "KeepBill"
 - assertVisible: "Your Archival Vault Is Empty"
-- takeScreenshot: "maestro-artifacts/01-vault-empty"
+- takeScreenshot: "maestro-artifacts/buttons/01_vault_empty"
 
+# Empty State -> Snap First Receipt CTA
+- tapOn: "Snap First Receipt"
+- extendedWaitUntil:
+    visible: "Snap & Extract"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/02_vault_snap_first_nav"
+
+# Back to Vault -> Try Sample CTA
+- tapOn: "Vault"
+- extendedWaitUntil:
+    visible: "Try Sample"
+    timeout: 10000
 - tapOn: "Try Sample"
 - extendedWaitUntil:
     visible: "Snap & Extract"
@@ -15,31 +27,81 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Thermal-Ink Contrast Filter"
     timeout: 15000
-- takeScreenshot: "maestro-artifacts/02-capture-workbench"
+- takeScreenshot: "maestro-artifacts/buttons/03_capture_try_sample"
+
+# Thermal-Ink Contrast Filter: Original vs Enhanced toggle
+- scrollUntilVisible:
+    element: "Original"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Original"
 - waitForAnimationToEnd
-- swipe:
-    start: "92%, 75%"
-    end: "92%, 25%"
-    duration: 450
+- takeScreenshot: "maestro-artifacts/buttons/04_capture_thermal_original"
+- tapOn: "Enhanced"
+- waitForAnimationToEnd
+- takeScreenshot: "maestro-artifacts/buttons/05_capture_thermal_enhanced"
+
+# Capture Mode: Serial Plate + Bosch Demo Bench
+- scrollUntilVisible:
+    element: "Serial Plate"
+    direction: UP
+    centerElement: true
+- tapOn: "Serial Plate"
+- takeScreenshot: "maestro-artifacts/buttons/06_capture_serial_plate_mode"
+
+- scrollUntilVisible:
+    element: "Bosch · Serial Plate"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Bosch · Serial Plate"
+- extendedWaitUntil:
+    visible: "Product / Serial Plate Attached"
+    timeout: 15000
+- takeScreenshot: "maestro-artifacts/buttons/07_capture_bosch_serial_plate"
+
+# Switch back to Receipt / Invoice mode, fill fields + Tax Deductible switch
+- scrollUntilVisible:
+    element: "Receipt / Invoice"
+    direction: UP
+    centerElement: true
+- tapOn: "Receipt / Invoice"
 
 - scrollUntilVisible:
     element: "Store / Manufacturer"
     direction: DOWN
-    speed: 40
+    speed: 45
     timeout: 30000
 - tapOn: "Store / Manufacturer"
-- inputText: "Best Buy"
+- inputText: "Apple Store"
 - hideKeyboard
 
 - scrollUntilVisible:
     element: "Product / Receipt Title"
     direction: DOWN
-    speed: 75
+    speed: 65
     timeout: 30000
 - tapOn: "Product / Receipt Title"
-- inputText: "KitchenAid Stand Mixer"
+- inputText: "MacBook Pro 14"
 - hideKeyboard
 
+- scrollUntilVisible:
+    element: "Total (USD)"
+    direction: DOWN
+    speed: 65
+    timeout: 30000
+- tapOn: "Total (USD)"
+- inputText: "1730.92"
+- hideKeyboard
+
+- scrollUntilVisible:
+    element: "Flag as Tax Deductible"
+    direction: DOWN
+    speed: 65
+    timeout: 30000
+- tapOn: "Flag as Tax Deductible"
+- takeScreenshot: "maestro-artifacts/buttons/08_capture_form_tax_toggle"
+
+# Save to Vault -> opens Detail Sheet automatically
 - scrollUntilVisible:
     element: "Seal & Save to Vault"
     direction: DOWN
@@ -51,11 +113,102 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Claim Progress"
     timeout: 15000
-- takeScreenshot: "maestro-artifacts/03-item-detail"
-- back
+- takeScreenshot: "maestro-artifacts/buttons/09_vault_saved_detail_sheet"
 
+# Detail Sheet: Claim Status chip update
+- tapOn: "Claim Ready"
+- waitForAnimationToEnd
+- takeScreenshot: "maestro-artifacts/buttons/10_detail_claim_ready"
+
+# Detail Sheet: Generate 1-Tap Claim Packet PDF (opens system share sheet -> back returns to app)
+- scrollUntilVisible:
+    element: "Generate 1-Tap Claim Packet PDF"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Generate 1-Tap Claim Packet PDF"
+- waitForAnimationToEnd
+- takeScreenshot: "maestro-artifacts/buttons/11_detail_claim_pdf_share"
+- back
+- extendedWaitUntil:
+    visible: "Claim Progress"
+    timeout: 10000
+
+# Detail Sheet: Remove From Vault -> Keep (cancel)
+- scrollUntilVisible:
+    element: "Remove From Vault"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Remove From Vault"
+- extendedWaitUntil:
+    visible: "Remove From Vault?"
+    timeout: 10000
+- tapOn: "Keep"
+- extendedWaitUntil:
+    visible: "Claim Progress"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/12_detail_delete_keep"
+
+# Detail Sheet: Remove From Vault -> Remove -> Undo Snackbar -> Restored
+- tapOn: "Remove From Vault"
+- extendedWaitUntil:
+    visible: "Remove From Vault?"
+    timeout: 10000
+- tapOn: "Remove"
+- extendedWaitUntil:
+    visible: "Undo"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/13_vault_delete_undo_snackbar"
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "MacBook Pro 14"
+    timeout: 10000
+- back
 - extendedWaitUntil:
     visible: "PROTECTED VAULT VALUE"
     timeout: 10000
 - assertVisible: "PROTECTED VAULT VALUE"
-- takeScreenshot: "maestro-artifacts/04-vault-populated"
+- takeScreenshot: "maestro-artifacts/buttons/14_vault_restored_after_undo"
+
+# Vault FAB -> Quick Snap Receipt
+- tapOn: "Quick Snap Receipt"
+- extendedWaitUntil:
+    visible: "Snap & Extract"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/15_vault_fab_to_capture"
+
+# Back to Vault -> First-tap Semantic (Pro) chip on Free tier opens Plans & Pro immediately
+- tapOn: "Vault"
+- extendedWaitUntil:
+    visible: "PROTECTED VAULT VALUE"
+    timeout: 10000
+- tapOn: "Semantic (Pro)"
+- extendedWaitUntil:
+    visible: "KeepBill Plans & Pro"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/16_free_semantic_chip_opens_pro"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "PROTECTED VAULT VALUE"
+    timeout: 10000
+
+# Vault Filter Chips & No-Matches Clear & Search Clear
+- tapOn: "Tax Deductible"
+- assertVisible: "MacBook Pro 14"
+- tapOn: "Expiring <=30d"
+- extendedWaitUntil:
+    visible: "No vaulted receipts match this filter."
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/17_vault_no_matches_filter"
+- tapOn: "Clear Search & Filters"
+- extendedWaitUntil:
+    visible: "MacBook Pro 14"
+    timeout: 10000
+
+- tapOn: "Search receipts, serials, or concepts"
+- inputText: "MacBook"
+- hideKeyboard
+- assertVisible: "MacBook Pro 14"
+- takeScreenshot: "maestro-artifacts/buttons/18_vault_search_active"
+- tapOn: "Clear search"
+- waitForAnimationToEnd
+- assertVisible: "PROTECTED VAULT VALUE"
