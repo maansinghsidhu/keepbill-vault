@@ -107,7 +107,7 @@ appId: io.appfactory.keepbill
     centerElement: true
 - tapOn: "Home Depot · Multi-Tool"
 - extendedWaitUntil:
-    visible: "Split Into 3 Individual Warranties"
+    visible: ".*Pro Vision Extractor.*"
     timeout: 15000
 - scrollUntilVisible:
     element: "Split Into 3 Individual Warranties"
@@ -136,7 +136,7 @@ appId: io.appfactory.keepbill
     timeout: 10000
 - tapOn: "Demo Receipt"
 - extendedWaitUntil:
-    visible: "Thermal-Ink Contrast Filter"
+    visible: ".*Pro Vision Extractor.*"
     timeout: 15000
 - scrollUntilVisible:
     element: "Queue in Batch Shoebox"

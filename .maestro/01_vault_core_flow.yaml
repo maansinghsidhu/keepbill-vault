@@ -25,8 +25,12 @@ appId: io.appfactory.keepbill
     visible: "Snap & Extract"
     timeout: 15000
 - extendedWaitUntil:
-    visible: "Thermal-Ink Contrast Filter"
+    visible: ".*Thermal-ink enhanced.*"
     timeout: 15000
+- scrollUntilVisible:
+    element: "Thermal-Ink Contrast Filter"
+    direction: DOWN
+    centerElement: true
 - takeScreenshot: "03_capture_try_sample"
 
 # Thermal-Ink Contrast Filter: Original vs Enhanced toggle
@@ -55,8 +59,12 @@ appId: io.appfactory.keepbill
     centerElement: true
 - tapOn: "Bosch · Serial Plate"
 - extendedWaitUntil:
-    visible: "Product / Serial Plate Attached"
+    visible: ".*serial plate attached.*"
     timeout: 15000
+- scrollUntilVisible:
+    element: "Product / Serial Plate Attached"
+    direction: DOWN
+    centerElement: true
 - takeScreenshot: "07_capture_bosch_serial_plate"
 
 # Switch back to Receipt / Invoice mode, fill fields + Tax Deductible switch
