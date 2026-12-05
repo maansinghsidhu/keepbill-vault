@@ -160,32 +160,11 @@ private fun CaptureScreenBody(
                 onAction = onAction,
             )
         }
-        if (draft.originalBitmap != null || draft.enhancedBitmap != null) {
-            item {
-                ThermalInkComparisonCard(
-                    originalBitmap = draft.originalBitmap,
-                    enhancedBitmap = draft.enhancedBitmap,
-                    showEnhanced = draft.showEnhancedPreview,
-                    onToggleEnhanced = { show ->
-                        haptics.tickIfEnabled(hapticsEnabled)
-                        onAction(KeepBillAction.UpdateDraft { it.copy(showEnhancedPreview = show) })
-                    },
-                )
-            }
-        }
-        if (draft.productBitmap != null) {
-            item { ProductPlatePreviewCard(productBmp = draft.productBitmap) }
-        }
-        if (state.tier == AppTier.PRO && draft.detectedLines.size > 1) {
-            item { MultiItemSplitterCard(draft = draft, hapticsEnabled = hapticsEnabled, onAction = onAction) }
-        }
         item {
-            DemoBenchStrip(
-                selectedId = draft.selectedDemoId,
-                onSelectSample = { id ->
-                    haptics.tickIfEnabled(hapticsEnabled)
-                    onAction(KeepBillAction.LoadDemoSample(id))
-                },
+            CapturePreviewAndBenchSection(
+                state = state,
+                hapticsEnabled = hapticsEnabled,
+                onAction = onAction,
             )
         }
         item {
@@ -196,6 +175,42 @@ private fun CaptureScreenBody(
                 onAction = onAction,
             )
         }
+    }
+}
+
+@Composable
+private fun CapturePreviewAndBenchSection(
+    state: KeepBillUiState,
+    hapticsEnabled: Boolean,
+    onAction: (KeepBillAction) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    val draft = state.captureDraft
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (draft.originalBitmap != null || draft.enhancedBitmap != null) {
+            ThermalInkComparisonCard(
+                originalBitmap = draft.originalBitmap,
+                enhancedBitmap = draft.enhancedBitmap,
+                showEnhanced = draft.showEnhancedPreview,
+                onToggleEnhanced = { show ->
+                    haptics.tickIfEnabled(hapticsEnabled)
+                    onAction(KeepBillAction.UpdateDraft { it.copy(showEnhancedPreview = show) })
+                },
+            )
+        }
+        if (draft.productBitmap != null) {
+            ProductPlatePreviewCard(productBmp = draft.productBitmap)
+        }
+        if (state.tier == AppTier.PRO && draft.detectedLines.size > 1) {
+            MultiItemSplitterCard(draft = draft, hapticsEnabled = hapticsEnabled, onAction = onAction)
+        }
+        DemoBenchStrip(
+            selectedId = draft.selectedDemoId,
+            onSelectSample = { id ->
+                haptics.tickIfEnabled(hapticsEnabled)
+                onAction(KeepBillAction.LoadDemoSample(id))
+            },
+        )
     }
 }
 
