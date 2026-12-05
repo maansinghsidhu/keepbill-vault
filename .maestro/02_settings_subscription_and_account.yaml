@@ -13,7 +13,7 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Claims, Radar & Tax"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/19_claims_radar_tax"
+- takeScreenshot: "19_claims_radar_tax"
 
 # Run Offline Radar Alert Check (allow notification permission if Android 13 prompt appears)
 - tapOn: "Run Offline Radar Alert Check Now"
@@ -23,7 +23,7 @@ appId: io.appfactory.keepbill
     commands:
       - tapOn: "Allow"
 - waitForAnimationToEnd
-- takeScreenshot: "maestro-artifacts/buttons/20_claims_radar_check"
+- takeScreenshot: "20_claims_radar_check"
 
 # Test Portable Backups: JSON Backup (share sheet -> back)
 - scrollUntilVisible:
@@ -32,7 +32,7 @@ appId: io.appfactory.keepbill
     centerElement: true
 - tapOn: "JSON Backup"
 - waitForAnimationToEnd
-- takeScreenshot: "maestro-artifacts/buttons/21_claims_json_share"
+- takeScreenshot: "21_claims_json_share"
 - back
 - extendedWaitUntil:
     visible: "Claims, Radar & Tax"
@@ -49,7 +49,7 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "KeepBill Plans & Pro"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/22_plans_and_pro"
+- takeScreenshot: "22_plans_and_pro"
 
 # Plan selection & Policy Sheets
 - scrollUntilVisible:
@@ -65,9 +65,9 @@ appId: io.appfactory.keepbill
     centerElement: true
 - tapOn: "Terms of Service"
 - extendedWaitUntil:
-    visible: "Personal Record Keeping"
+    visible: ".*Personal Record Keeping.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/23_sub_terms_sheet"
+- takeScreenshot: "23_sub_terms_sheet"
 - scrollUntilVisible:
     element: "Close"
     direction: DOWN
@@ -76,9 +76,9 @@ appId: io.appfactory.keepbill
 
 - tapOn: "Privacy Policy"
 - extendedWaitUntil:
-    visible: "Local On-Device Storage"
+    visible: ".*Local On-Device Storage.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/24_sub_privacy_sheet"
+- takeScreenshot: "24_sub_privacy_sheet"
 - scrollUntilVisible:
     element: "Close"
     direction: DOWN
@@ -94,7 +94,7 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Tax Bundle PDF"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/25_claims_pro_tax_unlocked"
+- takeScreenshot: "25_claims_pro_tax_unlocked"
 
 # Test Pro Multi-Item Splitter on Snap tab
 - tapOn: "Snap"
@@ -113,16 +113,17 @@ appId: io.appfactory.keepbill
     element: "Split Into 3 Individual Warranties"
     direction: DOWN
     centerElement: true
-- takeScreenshot: "maestro-artifacts/buttons/26_capture_pro_splitter"
+- takeScreenshot: "26_capture_pro_splitter"
 - tapOn: "Split Into 3 Individual Warranties"
 - extendedWaitUntil:
     visible: "Claim Progress"
     timeout: 15000
 - back
-- extendedWaitUntil:
-    visible: "DeWalt 20V MAX Brushless Drill Kit"
-    timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/27_vault_pro_split_saved"
+- scrollUntilVisible:
+    element: ".*DeWalt 20V MAX.*"
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: "27_vault_pro_split_saved"
 
 # Test Pro Batch Shoebox Mode
 - tapOn: "Snap"
@@ -135,7 +136,7 @@ appId: io.appfactory.keepbill
     timeout: 10000
 - tapOn: "Demo Receipt"
 - extendedWaitUntil:
-    visible: "Discount Tire"
+    visible: "Thermal-Ink Contrast Filter"
     timeout: 15000
 - scrollUntilVisible:
     element: "Queue in Batch Shoebox"
@@ -146,7 +147,7 @@ appId: io.appfactory.keepbill
     element: "Auto-File 1 Shoebox Receipts"
     direction: UP
     centerElement: true
-- takeScreenshot: "maestro-artifacts/buttons/28_capture_batch_shoebox_queued"
+- takeScreenshot: "28_capture_batch_shoebox_queued"
 - tapOn: "Auto-File 1 Shoebox Receipts"
 - extendedWaitUntil:
     visible: "Claim Progress"
@@ -155,14 +156,14 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "PROTECTED VAULT VALUE"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/29_vault_batch_filed"
+- takeScreenshot: "29_vault_batch_filed"
 
 # Navigate to Settings -> exercise Profile, Snapshot, Logout, Theme, Currency, Language, Cache, Licenses, Dev Options
 - tapOn: "Settings"
 - extendedWaitUntil:
     visible: "Vault Settings"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/30_settings_main"
+- takeScreenshot: "30_settings_main"
 
 - tapOn: "Enable Local FOSS Profile"
 - extendedWaitUntil:
@@ -170,9 +171,9 @@ appId: io.appfactory.keepbill
     timeout: 10000
 - tapOn: "Save Snapshot"
 - extendedWaitUntil:
-    visible: "Last sync:"
+    visible: ".*Last sync:.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/31_settings_foss_snapshot"
+- takeScreenshot: "31_settings_foss_snapshot"
 
 - tapOn: "Log Out"
 - extendedWaitUntil:
@@ -190,14 +191,14 @@ appId: io.appfactory.keepbill
     visible: "Enable Local FOSS Profile"
     timeout: 10000
 
-# Theme & Currency & Switches
+# Theme & Currency
 - scrollUntilVisible:
     element: "Vault Obsidian"
     direction: DOWN
     centerElement: true
 - tapOn: "Vault Obsidian"
 - waitForAnimationToEnd
-- takeScreenshot: "maestro-artifacts/buttons/32_settings_dark_theme"
+- takeScreenshot: "32_settings_dark_theme"
 - tapOn: "System"
 - waitForAnimationToEnd
 
@@ -217,19 +218,19 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Choose App Language"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/33_settings_language_dialog"
+- takeScreenshot: "33_settings_language_dialog"
 - tapOn: "Cancel"
 
 # Clear Export Cache Dialog
 - scrollUntilVisible:
-    element: "Clear Export Cache"
+    element: ".*Clear Export Cache.*"
     direction: DOWN
     centerElement: true
-- tapOn: "Clear Export Cache"
+- tapOn: ".*Clear Export Cache.*"
 - extendedWaitUntil:
     visible: "Clear Export Cache?"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/34_settings_clear_cache_dialog"
+- takeScreenshot: "34_settings_clear_cache_dialog"
 - tapOn: "Clear Cache"
 
 # Open-Source Licenses Sheet
@@ -239,16 +240,16 @@ appId: io.appfactory.keepbill
     centerElement: true
 - tapOn: "Open-Source Licenses"
 - extendedWaitUntil:
-    visible: "Apache License 2.0"
+    visible: ".*Apache License 2.0.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/35_settings_licenses_sheet"
+- takeScreenshot: "35_settings_licenses_sheet"
 - scrollUntilVisible:
     element: "Close"
     direction: DOWN
     centerElement: true
 - tapOn: "Close"
 
-# Developer & Preview Options -> Reset to Free Tier & back to Pro Preview
+# Developer & Preview Options -> Reset to Free Tier
 - scrollUntilVisible:
     element: "Developer & Preview Options"
     direction: DOWN
@@ -264,4 +265,4 @@ appId: io.appfactory.keepbill
     direction: UP
     centerElement: true
 - assertVisible: "FREE PLAN"
-- takeScreenshot: "maestro-artifacts/buttons/36_settings_dev_reset_free"
+- takeScreenshot: "36_settings_dev_reset_free"

@@ -349,6 +349,7 @@ private fun CaptureImportButtonsRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DemoBenchStrip(
     selectedId: DemoDocumentId?,
@@ -361,9 +362,10 @@ private fun DemoBenchStrip(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.capture_demo_bench_title), style = MaterialTheme.typography.titleSmall)
-            Row(
-                modifier = Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 DemoReceiptBench.samples.forEach { sample ->
                     FilterChip(

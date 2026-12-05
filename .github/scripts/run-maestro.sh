@@ -4,7 +4,7 @@ set -euo pipefail
 APP_ID="io.appfactory.keepbill"
 MAIN_ACTIVITY="${APP_ID}/.MainActivity"
 
-mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n
+mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n maestro-artifacts/maestro-raw
 
 echo "Installing Maestro CLI..."
 curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -24,15 +24,27 @@ adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
 
 MAESTRO_EXIT=0
-if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \))" ]; then
-  maestro test .maestro/ \
+FLOW_COUNT=0
+for FLOW in $(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | sort); do
+  FLOW_COUNT=$((FLOW_COUNT + 1))
+  FLOW_NAME=$(basename "$FLOW" .yaml)
+  echo "=== Running Maestro flow: $FLOW ==="
+  maestro test "$FLOW" \
+    --test-output-dir maestro-artifacts/maestro-raw \
     --format junit \
-    --output maestro-artifacts/maestro-report.xml \
-    --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
-else
+    --output "maestro-artifacts/${FLOW_NAME}-report.xml" \
+    --debug-output maestro-artifacts/debug || MAESTRO_EXIT=1
+done
+
+if [ "$FLOW_COUNT" -eq 0 ]; then
   echo "ERROR: No .maestro/*.yaml flows found."
   MAESTRO_EXIT=1
 fi
+
+# Collect all Maestro takeScreenshot PNGs into maestro-artifacts/buttons/
+find maestro-artifacts/maestro-raw maestro-artifacts/debug "$HOME/.maestro/tests" -type f -name "[0-9][0-9]_*.png" -exec cp -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+echo "Collected button screenshots:"
+ls -la maestro-artifacts/buttons/ || true
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
 adb shell pkill -2 screenrecord || true
