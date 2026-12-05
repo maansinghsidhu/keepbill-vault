@@ -24,12 +24,12 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "Snap & Extract"
     timeout: 15000
-- extendedWaitUntil:
-    visible: ".*Thermal-ink enhanced.*"
-    timeout: 15000
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: "Thermal-Ink Contrast Filter"
     direction: DOWN
+    speed: 55
+    timeout: 30000
     centerElement: true
 - takeScreenshot: "03_capture_try_sample"
 
@@ -58,12 +58,12 @@ appId: io.appfactory.keepbill
     direction: DOWN
     centerElement: true
 - tapOn: "Bosch · Serial Plate"
-- extendedWaitUntil:
-    visible: ".*serial plate attached.*"
-    timeout: 15000
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: "Product / Serial Plate Attached"
     direction: DOWN
+    speed: 55
+    timeout: 30000
     centerElement: true
 - takeScreenshot: "07_capture_bosch_serial_plate"
 

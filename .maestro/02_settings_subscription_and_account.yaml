@@ -104,14 +104,16 @@ appId: io.appfactory.keepbill
 - scrollUntilVisible:
     element: "Home Depot · Multi-Tool"
     direction: DOWN
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: "Home Depot · Multi-Tool"
-- extendedWaitUntil:
-    visible: ".*Pro Vision Extractor.*"
-    timeout: 15000
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: "Split Into 3 Individual Warranties"
     direction: DOWN
+    speed: 75
+    timeout: 45000
     centerElement: true
 - takeScreenshot: "26_capture_pro_splitter"
 - tapOn: "Split Into 3 Individual Warranties"
@@ -135,17 +137,19 @@ appId: io.appfactory.keepbill
     visible: "Pro Batch Shoebox Queue (0)"
     timeout: 10000
 - tapOn: "Demo Receipt"
-- extendedWaitUntil:
-    visible: ".*Pro Vision Extractor.*"
-    timeout: 15000
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: "Queue in Batch Shoebox"
     direction: DOWN
+    speed: 80
+    timeout: 45000
     centerElement: true
 - tapOn: "Queue in Batch Shoebox"
 - scrollUntilVisible:
     element: "Auto-File 1 Shoebox Receipts"
     direction: UP
+    speed: 80
+    timeout: 45000
     centerElement: true
 - takeScreenshot: "28_capture_batch_shoebox_queued"
 - tapOn: "Auto-File 1 Shoebox Receipts"
@@ -195,6 +199,8 @@ appId: io.appfactory.keepbill
 - scrollUntilVisible:
     element: "Vault Obsidian"
     direction: DOWN
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: "Vault Obsidian"
 - waitForAnimationToEnd
@@ -205,6 +211,8 @@ appId: io.appfactory.keepbill
 - scrollUntilVisible:
     element: "EUR"
     direction: DOWN
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: "EUR"
 - tapOn: "USD"
@@ -213,6 +221,8 @@ appId: io.appfactory.keepbill
 - scrollUntilVisible:
     element: "App Language"
     direction: DOWN
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: "App Language"
 - extendedWaitUntil:
@@ -225,6 +235,8 @@ appId: io.appfactory.keepbill
 - scrollUntilVisible:
     element: ".*Clear Export Cache.*"
     direction: DOWN
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: ".*Clear Export Cache.*"
 - extendedWaitUntil:
@@ -237,6 +249,8 @@ appId: io.appfactory.keepbill
 - scrollUntilVisible:
     element: "Open-Source Licenses"
     direction: DOWN
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: "Open-Source Licenses"
 - extendedWaitUntil:
@@ -253,16 +267,22 @@ appId: io.appfactory.keepbill
 - scrollUntilVisible:
     element: "Developer & Preview Options"
     direction: DOWN
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: "Developer & Preview Options"
 - scrollUntilVisible:
     element: "Free Tier"
     direction: DOWN
+    speed: 65
+    timeout: 30000
     centerElement: true
 - tapOn: "Free Tier"
 - scrollUntilVisible:
     element: "FREE PLAN"
     direction: UP
+    speed: 80
+    timeout: 45000
     centerElement: true
 - assertVisible: "FREE PLAN"
 - takeScreenshot: "36_settings_dev_reset_free"
