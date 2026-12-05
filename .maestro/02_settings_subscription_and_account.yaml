@@ -265,11 +265,11 @@ appId: io.appfactory.keepbill
 - extendedWaitUntil:
     visible: "(?s).*Apache License 2.0.*"
     timeout: 10000
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 10000
+- waitForAnimationToEnd
 - takeScreenshot: "35_settings_licenses_sheet"
-- scrollUntilVisible:
-    element: "Close"
-    direction: DOWN
-    centerElement: true
 - tapOn: "Close"
 
 # Developer & Preview Options -> Reset to Free Tier
