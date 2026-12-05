@@ -56,6 +56,7 @@ android {
         }
         create("play") {
             dimension = "distribution"
+            applicationId = "com.keepbillvault"
             val firebaseTenantId =
                 (project.findProperty("FIREBASE_TENANT_ID") as String?)
                     ?.takeIf { it.isNotBlank() }
