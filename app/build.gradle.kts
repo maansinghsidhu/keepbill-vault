@@ -121,8 +121,7 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             all {
-                it.maxHeapSize = "1536m"
-                it.forkEvery = 1L
+                it.maxHeapSize = "2048m"
                 it.jvmArgs("-XX:+UseG1GC")
                 it.testLogging {
                     events("failed")
