@@ -6,9 +6,23 @@
 -dontwarn org.checkerframework.**
 -dontwarn com.google.j2objc.annotations.**
 -dontwarn java.lang.invoke.StringConcatFactory
+-dontwarn com.google.firebase.**
+-dontwarn com.google.android.gms.**
+-dontwarn com.android.billingclient.**
+-dontwarn javax.lang.model.**
+-dontwarn com.google.auto.value.**
+-dontwarn autovalue.shaded.**
 
 -keepclassmembers class * {
     @kotlinx.serialization.Serializable <fields>;
+}
+
+# Room Database & Glance AppWidget
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+-keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver {
+    <init>();
 }
 
 # Preserve Credential Manager + Google Identity reflection targets in Play release builds

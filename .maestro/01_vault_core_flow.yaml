@@ -3,6 +3,11 @@ appId: io.appfactory.keepbill
 # Deep QA Flow 1: Vault Empty State, Capture Modes, Thermal Filter, Form, Save, Detail Sheet, Delete/Undo, FAB, Filters & Search
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Close app"
 
 - assertVisible: "KeepBill"
 - assertVisible: "Your Archival Vault Is Empty"

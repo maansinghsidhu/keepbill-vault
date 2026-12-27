@@ -19,6 +19,29 @@ fi
 echo "Installing $APK..."
 adb install -r "$APK"
 
+# Suppress background crash/ANR dialogs and dismiss any Pixel Launcher ANR popup before Maestro starts
+adb shell settings put secure show_first_crash_dialog 0 || true
+adb shell settings put global anr_show_background 0 || true
+adb shell am start -W -n "$MAIN_ACTIVITY" || true
+sleep 4
+adb shell uiautomator dump /sdcard/uidump.xml >/dev/null 2>&1 || true
+if adb shell cat /sdcard/uidump.xml 2>/dev/null | grep -qi "isn't responding"; then
+  echo "Dismissing OS ANR dialog before Maestro..."
+  COORDS=$(adb shell cat /sdcard/uidump.xml | python3 -c '
+import re, sys
+xml = sys.stdin.read()
+m = re.search(r"text=\"Close app\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", xml)
+if m:
+    x1, y1, x2, y2 = map(int, m.groups())
+    print(f"{(x1+x2)//2} {(y1+y2)//2}")
+' || true)
+  if [ -n "$COORDS" ]; then
+    adb shell input tap $COORDS
+    sleep 2
+  fi
+fi
+adb logcat -c
+
 # Start background screen recording (max 180s) for PR visual review
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
@@ -186,6 +209,16 @@ i18n_imgs = sorted(Path("maestro-artifacts/i18n").glob("*.png"))
 make_contact_sheet(btn_imgs, Path("maestro-artifacts/buttons_contact_sheet.png"), cols=6, thumb_w=270)
 make_contact_sheet(i18n_imgs, Path("maestro-artifacts/i18n_contact_sheet.png"), cols=4, thumb_w=300)
 PY
+
+# Capture full logcat and assert zero fatal crashes for our app package
+adb logcat -d > maestro-artifacts/logcat.txt || true
+CRASH_HITS=$(grep -E "FATAL EXCEPTION|Process: $APP_ID|ANR in $APP_ID" maestro-artifacts/logcat.txt || true)
+if echo "$CRASH_HITS" | grep -q "$APP_ID"; then
+  echo "::error::Logcat 0-crash assertion FAILED for $APP_ID!"
+  grep -A 25 -E "FATAL EXCEPTION|ANR in $APP_ID" maestro-artifacts/logcat.txt | head -n 80
+  exit 1
+fi
+echo "PASS: Logcat 0-crash assertion verified for $APP_ID."
 
 if [ "$MAESTRO_EXIT" -ne 0 ] || [ "$I18N_EXIT" -ne 0 ]; then
   echo "Failure detected: MAESTRO_EXIT=$MAESTRO_EXIT I18N_EXIT=$I18N_EXIT"

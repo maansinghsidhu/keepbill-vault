@@ -394,7 +394,7 @@ private fun VaultHeaderRow(
                     stringResource(
                         if (tier == AppTier.PRO) R.string.tier_pro_active_chip else R.string.tier_free_try_pro_chip,
                     ),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             },

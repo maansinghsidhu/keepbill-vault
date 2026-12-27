@@ -44,12 +44,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.keepbill.R
 import io.appfactory.keepbill.domain.model.ThemeMode
@@ -101,6 +107,7 @@ fun KeepBillApp(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AppRoot(
     state: KeepBillUiState,
@@ -111,6 +118,19 @@ fun AppRoot(
     val snackbarHostState = remember { SnackbarHostState() }
     val saveableStateHolder = rememberSaveableStateHolder()
     val useRail = widthSizeClass != WindowWidthSizeClass.Compact
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, state.isBillingLive) {
+        if (!state.isBillingLive) return@DisposableEffect onDispose {}
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    onAction(KeepBillAction.RefreshEntitlements)
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     UndoDeleteSnackbarEffect(
         state = state,
@@ -120,7 +140,7 @@ fun AppRoot(
 
     AppRootBackHandler(state = state, onAction = onAction)
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
         when {
             state.showAuthScreen -> AuthScreen(state = state, onAction = onAction)
             state.showProSheet -> SubscriptionScreen(state = state, onAction = onAction)

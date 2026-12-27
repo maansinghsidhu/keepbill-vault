@@ -14,4 +14,9 @@ object PlatformProviders {
     fun createRemoteServices(context: Context): VaultRemoteServices = PlatformVaultRemoteServices(context)
 
     fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
+
+    fun createEntitlementRepository(
+        context: Context,
+        appScope: CoroutineScope,
+    ): EntitlementRepository = PlatformEntitlementRepository(context, appScope)
 }

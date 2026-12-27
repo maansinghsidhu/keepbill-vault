@@ -118,7 +118,7 @@ private fun assertStartsWithPdfMagic(file: File) {
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
-    sdk = [34],
+    sdk = [35],
     shadows = [
         ShadowPdfDocumentStub::class,
         ShadowPdfRendererStub::class,
@@ -375,7 +375,7 @@ class KeepBillDataAndPlatformTest {
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
-    sdk = [34],
+    sdk = [35],
     shadows = [
         ShadowPdfDocumentStub::class,
         ShadowPdfRendererStub::class,

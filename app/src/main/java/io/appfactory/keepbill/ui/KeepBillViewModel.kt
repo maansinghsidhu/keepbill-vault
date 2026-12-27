@@ -13,6 +13,8 @@ import io.appfactory.keepbill.domain.model.VaultRadarSummary
 import io.appfactory.keepbill.domain.model.VaultSettings
 import io.appfactory.keepbill.platform.AccountState
 import io.appfactory.keepbill.platform.AppTier
+import io.appfactory.keepbill.platform.BillingCatalogState
+import io.appfactory.keepbill.platform.BillingPlanOption
 import io.appfactory.keepbill.platform.EntitlementSource
 import io.appfactory.keepbill.platform.ShareFileHelper
 import io.appfactory.keepbill.platform.WarrantyAlertWorker
@@ -200,6 +202,16 @@ class KeepBillViewModel(
                 }.collect { (ms, target) ->
                     _uiState.update { it.copy(lastSyncAtMs = ms, lastSyncTarget = target) }
                 }
+        }
+        viewModelScope.launch {
+            combine(
+                container.entitlementRepository.selectedPlan,
+                container.entitlementRepository.billingCatalog,
+            ) { plan: BillingPlanOption, catalog: BillingCatalogState ->
+                plan to catalog
+            }.collect { (plan, catalog) ->
+                _uiState.update { it.copy(selectedBillingPlan = plan, billingCatalog = catalog) }
+            }
         }
     }
 

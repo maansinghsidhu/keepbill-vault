@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.keepbill.R
@@ -210,7 +211,8 @@ private fun SignedOutAccountSection(
         Button(onClick = onEnableFossProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(
                 stringResource(R.string.settings_account_btn_foss),
-                maxLines = 1,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -218,7 +220,8 @@ private fun SignedOutAccountSection(
         Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(
                 stringResource(R.string.settings_account_btn_play),
-                maxLines = 1,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -258,14 +261,16 @@ private fun SignedInAccountSection(
                         R.string.settings_account_btn_sync_now
                     },
                 ),
-                maxLines = 1,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         OutlinedButton(onClick = onRequestSignOut, modifier = Modifier.weight(0.9f).heightIn(min = 48.dp)) {
             Text(
                 stringResource(R.string.settings_account_btn_logout),
-                maxLines = 1,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -281,7 +286,8 @@ private fun SignedInAccountSection(
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 stringResource(R.string.settings_account_btn_delete),
-                maxLines = 1,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
             )
         }

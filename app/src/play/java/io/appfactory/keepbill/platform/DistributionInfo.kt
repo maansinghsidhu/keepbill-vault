@@ -5,6 +5,6 @@ object DistributionInfo {
     const val IS_FOSS: Boolean = false
     const val SUPPORTS_CLOUD_ACCOUNTS: Boolean = true
     val MANAGE_SUBSCRIPTION_URL: String? = "https://play.google.com/store/account/subscriptions"
-    const val RATE_APP_URL: String = "https://play.google.com/store/apps/details?id=io.appfactory.keepbill"
+    const val RATE_APP_URL: String = "https://play.google.com/store/apps/details?id=com.keepbillvault"
     const val FEEDBACK_EMAIL: String = "maanindersinghsidhu@gmail.com"
 }

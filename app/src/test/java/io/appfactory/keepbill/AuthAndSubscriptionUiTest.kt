@@ -53,7 +53,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w412dp-h915dp-420dpi")
+@Config(sdk = [35], qualifiers = "w412dp-h915dp-420dpi")
 class AuthAndSubscriptionUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -198,7 +198,7 @@ class AuthAndSubscriptionUiTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [35])
 class KeepBillRegressionTest {
     @Test
     fun daoSearchFallback_findsReceiptByLineItemNameAndSkuWithNonAsciiAndPunctuation() {

@@ -34,11 +34,18 @@ object VaultBackupSerializer {
         return json.encodeToString(payload)
     }
 
+    private const val MAX_JSON_IMPORT_CHARS = 10 * 1024 * 1024
+    private const val MAX_IMPORT_ITEMS = 5_000
+
     fun decodeJsonBackup(rawJson: String): Result<VaultBackupPayload> = runCatching {
+        require(rawJson.length <= MAX_JSON_IMPORT_CHARS) { "Backup JSON exceeds 10 MB limit." }
         val trimmed = rawJson.trim()
         require(trimmed.isNotEmpty()) { "Backup JSON is empty." }
         val decoded = json.decodeFromString<VaultBackupPayload>(trimmed)
         require(decoded.schemaVersion >= 1) { "Unsupported backup schema version." }
+        require(decoded.items.size <= MAX_IMPORT_ITEMS) {
+            "Backup exceeds maximum $MAX_IMPORT_ITEMS item limit."
+        }
         val sanitized = decoded.items.map { sanitizeImportedItem(it) }
         decoded.copy(items = sanitized)
     }
@@ -50,7 +57,13 @@ object VaultBackupSerializer {
         return item.copy(
             title = item.title.trim().ifBlank { "Imported Receipt" }.take(120),
             merchant = item.merchant.trim().ifBlank { "Store" }.take(80),
-            currencyCode = item.currencyCode.uppercase().take(3).ifBlank { "USD" },
+            currencyCode =
+            item.currencyCode
+                .trim()
+                .uppercase()
+                .filter { it in 'A'..'Z' }
+                .take(3)
+                .let { if (it.length == 3) it else "USD" },
             subtotalMinor = item.subtotalMinor.coerceIn(0L, 1_000_000_000L),
             taxMinor = item.taxMinor.coerceIn(0L, 1_000_000_000L),
             totalMinor = item.totalMinor.coerceIn(0L, 1_000_000_000L),
@@ -150,12 +163,14 @@ object VaultBackupSerializer {
         return (listOf(header) + rows).joinToString("\n")
     }
 
-    private val formulaPrefixes = setOf('=', '+', '-', '@')
+    private val formulaPrefixes = setOf('=', '+', '-', '@', '\t', '\r')
 
     private fun csvCell(raw: String): String {
         val clean = raw.replace("\r", " ").replace("\n", " ")
+        val firstChar = clean.firstOrNull()
+        val firstNonSpace = clean.trimStart().firstOrNull()
         val formulaSafe =
-            if (clean.firstOrNull() in formulaPrefixes) {
+            if (firstChar in formulaPrefixes || firstNonSpace in formulaPrefixes) {
                 "'$clean"
             } else {
                 clean

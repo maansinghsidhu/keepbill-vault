@@ -31,6 +31,12 @@ internal class VaultAccountRouter(
         when (action) {
             is KeepBillAction.SetPreviewTier ->
                 applyPreviewTier(appContext, container, uiState, onRefreshFiltered, action.tier)
+            is KeepBillAction.SelectBillingPlan ->
+                container.entitlementRepository.selectPlan(action.plan)
+            is KeepBillAction.PurchasePlan ->
+                purchaseOrPreviewUpgrade(appContext, container, uiState, onRefreshFiltered, action)
+            KeepBillAction.RefreshEntitlements ->
+                container.entitlementRepository.refreshEntitlements()
             KeepBillAction.RestorePurchases -> restorePurchases(appContext, container, uiState)
             KeepBillAction.SyncVaultSnapshot -> syncVaultSnapshot(appContext, exportCoordinator, uiState)
             KeepBillAction.ClearExportCache -> clearExportCache(appContext, uiState)
@@ -253,16 +259,50 @@ private suspend fun applyPreviewTier(
     uiState.update { it.copy(statusMessage = msg) }
 }
 
+private suspend fun purchaseOrPreviewUpgrade(
+    appContext: Context,
+    container: AppContainer,
+    uiState: MutableStateFlow<KeepBillUiState>,
+    onRefreshFiltered: () -> Unit,
+    action: KeepBillAction.PurchasePlan,
+) {
+    val wasBillingLive = container.entitlementRepository.isBillingLive
+    container.entitlementRepository.purchaseOrPreviewUpgrade(action.plan, action.activity).fold(
+        onSuccess = { newTier ->
+            onRefreshFiltered()
+            if (!wasBillingLive && newTier == AppTier.PRO) {
+                uiState.update {
+                    it
+                        .copy(showProSheet = false)
+                        .withStatus(appContext.getString(R.string.status_pro_enabled))
+                }
+            }
+        },
+        onFailure = { err ->
+            val msg = err.message
+            if (!msg.isNullOrBlank() && !msg.contains("canceled", ignoreCase = true)) {
+                uiState.update { it.withStatus(msg) }
+            }
+        },
+    )
+}
+
 private suspend fun restorePurchases(
     appContext: Context,
     container: AppContainer,
     uiState: MutableStateFlow<KeepBillUiState>,
 ) {
-    container.entitlementRepository.refreshEntitlements()
-    val active = container.entitlementRepository.tier.value == AppTier.PRO
+    val result = container.entitlementRepository.restorePurchases()
     val msg =
-        appContext.getString(
-            if (active) R.string.status_restore_active else R.string.status_restore_none,
+        result.fold(
+            onSuccess = { restoredTier ->
+                appContext.getString(
+                    if (restoredTier == AppTier.PRO) R.string.status_restore_active else R.string.status_restore_none,
+                )
+            },
+            onFailure = { err ->
+                err.message ?: appContext.getString(R.string.status_restore_none)
+            },
         )
     uiState.update { it.withStatus(msg) }
 }

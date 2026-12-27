@@ -7,7 +7,6 @@ import io.appfactory.keepbill.data.repository.VaultRepository
 import io.appfactory.keepbill.platform.AccountAuthRepository
 import io.appfactory.keepbill.platform.EntitlementRepository
 import io.appfactory.keepbill.platform.InAppReviewHelper
-import io.appfactory.keepbill.platform.LocalPreviewEntitlementRepository
 import io.appfactory.keepbill.platform.PlatformProviders
 import io.appfactory.keepbill.platform.ReceiptOcrEngine
 import io.appfactory.keepbill.platform.VaultRemoteServices
@@ -28,7 +27,7 @@ class AppContainer(
     val preferencesRepository: UserPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
     val vaultRepository: VaultRepository by lazy { VaultRepository(appContext, database) }
     val entitlementRepository: EntitlementRepository by lazy {
-        LocalPreviewEntitlementRepository(appContext, appScope)
+        PlatformProviders.createEntitlementRepository(appContext, appScope)
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
         PlatformProviders.createAccountAuthRepository(appContext, appScope)

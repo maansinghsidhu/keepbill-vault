@@ -8,6 +8,8 @@ import io.appfactory.keepbill.domain.model.VaultRadarSummary
 import io.appfactory.keepbill.domain.model.VaultSettings
 import io.appfactory.keepbill.platform.AccountState
 import io.appfactory.keepbill.platform.AppTier
+import io.appfactory.keepbill.platform.BillingCatalogState
+import io.appfactory.keepbill.platform.BillingPlanOption
 import io.appfactory.keepbill.platform.EntitlementSource
 import io.appfactory.keepbill.platform.RemoteConfigSnapshot
 import io.appfactory.keepbill.ui.KeepBillDestination
@@ -24,6 +26,8 @@ data class KeepBillUiState(
     val currentDestination: KeepBillDestination = KeepBillDestination.VAULT,
     val tier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val selectedBillingPlan: BillingPlanOption = BillingPlanOption.YEARLY,
+    val billingCatalog: BillingCatalogState = BillingCatalogState(),
     val isBillingLive: Boolean = false,
     val allItems: List<VaultItem> = emptyList(),
     val visibleItems: List<VaultItem> = emptyList(),

@@ -44,7 +44,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w412dp-h915dp-420dpi")
+@Config(sdk = [35], qualifiers = "w412dp-h915dp-420dpi")
 class AppRootUiTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -381,6 +381,7 @@ class KeepBillMathAndExportUnitTest {
             listOf(
                 buildDomainTestItem(id = 1L, title = "=CMD|' /C calc'!A0").copy(merchant = "+SUM(A1:A2)"),
                 buildDomainTestItem(id = 2L, title = "-1+1").copy(merchant = "@HYPERLINK(\"http://x\")"),
+                buildDomainTestItem(id = 3L, title = "\t=EVIL()").copy(merchant = "  =SPACE_CMD()"),
             )
 
         val csv = VaultBackupSerializer.encodeCsvRegister(maliciousItems)
@@ -389,7 +390,22 @@ class KeepBillMathAndExportUnitTest {
         assertTrue(csv.contains("\"'+SUM(A1:A2)\""))
         assertTrue(csv.contains("\"'-1+1\""))
         assertTrue(csv.contains("\"'@HYPERLINK(\"\"http://x\"\")\""))
+        assertTrue(csv.contains("\"'\t=EVIL()\""))
+        assertTrue(csv.contains("\"'  =SPACE_CMD()\""))
         assertFalse(csv.contains(",\"=CMD"))
+    }
+
+    @Test
+    fun backupSerializer_decodeJsonBackup_rejectsOversizedOrMalformedCurrency() {
+        val oversized = "a".repeat(10 * 1024 * 1024 + 1)
+        assertTrue(VaultBackupSerializer.decodeJsonBackup(oversized).isFailure)
+
+        val json =
+            VaultBackupSerializer.encodeJsonBackup(
+                listOf(buildDomainTestItem(id = 1L, title = "Item").copy(currencyCode = "12$")),
+            )
+        val decoded = VaultBackupSerializer.decodeJsonBackup(json).getOrThrow().items.first()
+        assertEquals("USD", decoded.currencyCode)
     }
 
     @Test

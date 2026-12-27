@@ -11,33 +11,16 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-val requestedTasks = gradle.startParameter.taskNames
-val isPlayTaskRequested =
-    requestedTasks.isEmpty() ||
-        requestedTasks.any { task ->
-            task.contains("play", ignoreCase = true) ||
-                task.equals("build", ignoreCase = true) ||
-                task.endsWith(":build", ignoreCase = true)
-        }
-if (file("src/play/google-services.json").exists() && isPlayTaskRequested) {
-    apply(plugin = "com.google.gms.google-services")
-    tasks.configureEach {
-        if (name.contains("Foss", ignoreCase = true) && name.contains("GoogleServices", ignoreCase = true)) {
-            enabled = false
-        }
-    }
-}
-
 android {
     namespace = "io.appfactory.keepbill"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.appfactory.keepbill"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 10000
-        versionName = "1.0.0"
+        targetSdk = 36
+        versionCode = 10001
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "BILLING_ENABLED", "false")
@@ -57,6 +40,7 @@ android {
         create("play") {
             dimension = "distribution"
             applicationId = "com.keepbillvault"
+            buildConfigField("boolean", "BILLING_ENABLED", "true")
             val firebaseTenantId =
                 (project.findProperty("FIREBASE_TENANT_ID") as String?)
                     ?.takeIf { it.isNotBlank() }
@@ -73,14 +57,28 @@ android {
     }
 
     val keystorePropsFile = rootProject.file("keystore.properties")
+    val envKeystorePath = System.getenv("PLAY_KEYSTORE_PATH")
+    val resolvedEnvKeystore =
+        envKeystorePath
+            ?.takeIf { it.isNotBlank() }
+            ?.let { path -> listOf(rootProject.file(path), file(path)).firstOrNull { it.exists() } }
     signingConfigs {
         if (keystorePropsFile.exists()) {
             val props = Properties().apply { keystorePropsFile.inputStream().use { load(it) } }
             create("release") {
-                storeFile = file(props.getProperty("storeFile"))
+                val propPath = props.getProperty("storeFile")
+                val resolvedPropFile = rootProject.file(propPath)
+                storeFile = if (resolvedPropFile.exists()) resolvedPropFile else file(propPath)
                 storePassword = props.getProperty("storePassword")
                 keyAlias = props.getProperty("keyAlias")
                 keyPassword = props.getProperty("keyPassword")
+            }
+        } else if (resolvedEnvKeystore != null) {
+            create("release") {
+                storeFile = resolvedEnvKeystore
+                storePassword = System.getenv("PLAY_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PLAY_KEY_ALIAS")
+                keyPassword = System.getenv("PLAY_KEY_PASSWORD")
             }
         }
     }
@@ -89,6 +87,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -120,9 +121,15 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             all {
+                it.maxHeapSize = "1536m"
+                it.forkEvery = 1L
+                it.jvmArgs("-XX:+UseG1GC")
                 it.testLogging {
                     events("failed")
                     exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                }
+                System.getenv("ROBOLECTRIC_DEPENDENCY_REPO_URL")?.takeIf { url -> url.isNotBlank() }?.let { url ->
+                    it.systemProperty("robolectric.dependency.repo.url", url)
                 }
             }
         }
@@ -189,7 +196,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
-    // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase + ML Kit Text v2
+    // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase + Play Billing v8 + ML Kit Text v2
     "playImplementation"(libs.androidx.credentials)
     "playImplementation"(libs.androidx.credentials.play.services.auth)
     "playImplementation"(libs.google.identity.googleid)
@@ -199,6 +206,7 @@ dependencies {
     "playImplementation"(libs.firebase.crashlytics)
     "playImplementation"(libs.firebase.config)
     "playImplementation"(libs.kotlinx.coroutines.play.services)
+    "playImplementation"(libs.play.billing.ktx)
     "playImplementation"(libs.mlkit.text.recognition)
     "playImplementation"(libs.guava.android)
     "playImplementation"("com.google.android.play:review-ktx:2.0.2")
@@ -213,4 +221,43 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
+}
+
+val requestedTasks = gradle.startParameter.taskNames
+val wantsPlayPlugins =
+    requestedTasks.isEmpty() ||
+        requestedTasks.any {
+            it.contains("Play", ignoreCase = true) ||
+                it.equals("check", ignoreCase = true) ||
+                it.equals("build", ignoreCase = true)
+        }
+
+if (file("src/play/google-services.json").exists() && wantsPlayPlugins) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+// Prevent parallel KSP + Room schema export race between foss and play flavors
+tasks.matching { it.name.startsWith("kspPlay") }.configureEach {
+    mustRunAfter(tasks.matching { it.name.startsWith("kspFoss") })
+}
+
+// Ensure FOSS tasks never accidentally trigger Google Services tasks
+tasks
+    .matching {
+        it.name.contains("Foss", ignoreCase = true) &&
+            (
+                it.name.contains("GoogleServices", ignoreCase = true) ||
+                    it.name.contains("Crashlytics", ignoreCase = true)
+            )
+    }.configureEach {
+        enabled = false
+    }
+
+// Aggregate dual-flavor debug unit tests for standard `testDebugUnitTest` release gates
+if (tasks.findByName("testDebugUnitTest") == null) {
+    tasks.register("testDebugUnitTest") {
+        group = "verification"
+        description = "Runs unit tests for both fossDebug and playDebug variants."
+        dependsOn("testFossDebugUnitTest", "testPlayDebugUnitTest")
+    }
 }

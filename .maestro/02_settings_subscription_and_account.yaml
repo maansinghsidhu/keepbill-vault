@@ -3,6 +3,11 @@ appId: io.appfactory.keepbill
 # Deep QA Flow 2: Claims & Tax, Subscription & Policies, Pro Splitter & Batch Shoebox, Settings, Preferences & Language Picker
 - launchApp:
     clearState: false
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Close app"
 
 - extendedWaitUntil:
     visible: "KeepBill"

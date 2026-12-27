@@ -462,4 +462,12 @@
     <string name="sync_dest_local_snapshot">Local Snapshot (%1$s)</string>
     <string name="sync_dest_on_device_snapshot">On-Device Snapshot</string>
     <string name="sync_summary_local_saved">Saved %1$d vaulted item(s) to local snapshot</string>
+
+    <string name="cta_start_intro_7d">Start 7 days for %1$s</string>
+    <string name="plan_intro_then_cycle">7 days for %1$s, then %2$s</string>
+    <string name="sub_disclosure_renewal">7-day intro at %1$s, then %2$s. Auto-renews unless canceled in Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Billed at %1$s. Auto-renews unless canceled anytime in Google Play.</string>
+    <string name="sub_pending_notice">Your Google Play purchase is pending confirmation. Pro unlocks automatically once completed.</string>
+    <string name="cycle_short_monthly">/mo</string>
+    <string name="cycle_short_yearly">/yr</string>
 </resources>

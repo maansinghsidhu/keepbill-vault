@@ -9,6 +9,7 @@ import io.appfactory.keepbill.domain.model.ItemCategory
 import io.appfactory.keepbill.domain.model.ThemeMode
 import io.appfactory.keepbill.domain.model.VaultItem
 import io.appfactory.keepbill.platform.AppTier
+import io.appfactory.keepbill.platform.BillingPlanOption
 import io.appfactory.keepbill.ui.screens.capture.CaptureDraftState
 import io.appfactory.keepbill.ui.screens.vault.PolicyDocumentType
 
@@ -99,6 +100,15 @@ sealed interface KeepBillAction {
     data object TestLocalRadarAlert : KeepBillAction
 
     data class SetPreviewTier(val tier: AppTier) : KeepBillAction
+
+    data class SelectBillingPlan(val plan: BillingPlanOption) : KeepBillAction
+
+    data class PurchasePlan(
+        val plan: BillingPlanOption,
+        val activity: Activity?,
+    ) : KeepBillAction
+
+    data object RefreshEntitlements : KeepBillAction
 
     data object RestorePurchases : KeepBillAction
 

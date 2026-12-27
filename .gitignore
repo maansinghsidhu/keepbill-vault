@@ -13,3 +13,5 @@ maestro-artifacts/
 *.apk
 *.aab
 *.sha256
+keystore/
+.release-gate/
