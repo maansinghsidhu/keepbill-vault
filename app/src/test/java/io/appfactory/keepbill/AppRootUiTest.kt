@@ -28,6 +28,7 @@ import io.appfactory.keepbill.domain.math.WarrantyDeadlineCalculator
 import io.appfactory.keepbill.domain.model.ItemCategory
 import io.appfactory.keepbill.domain.model.ThemeMode
 import io.appfactory.keepbill.domain.model.VaultItem
+import io.appfactory.keepbill.platform.AppTier
 import io.appfactory.keepbill.ui.KeepBillApp
 import io.appfactory.keepbill.ui.KeepBillDestination
 import io.appfactory.keepbill.ui.KeepBillViewModel
@@ -225,6 +226,7 @@ class AppRootUiTest {
         composeRule.waitForText("Pro Preview")
         composeRule.scrollLazyColumnTo("Pro Preview")
         composeRule.onNodeWithText("Pro Preview").performClick()
+        composeRule.waitUntilWithIdle(5_000L) { viewModel.uiState.value.tier == AppTier.PRO }
         composeRule.scrollLazyColumnTo("KEEPBILL PRO")
         composeRule.onNodeWithText("KEEPBILL PRO").assertIsDisplayed()
 
@@ -306,6 +308,7 @@ class AppRootUiTest {
         composeRule.waitForText("Pro Preview")
         composeRule.scrollLazyColumnTo("Pro Preview")
         composeRule.onNodeWithText("Pro Preview").performClick()
+        composeRule.waitUntilWithIdle(5_000L) { viewModel.uiState.value.tier == AppTier.PRO }
         composeRule.scrollLazyColumnTo("KEEPBILL PRO")
         composeRule.onNodeWithText("KEEPBILL PRO").assertIsDisplayed()
         composeRule.scrollLazyColumnTo("App Preferences")
