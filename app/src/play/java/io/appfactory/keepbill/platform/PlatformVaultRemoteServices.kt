@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import com.google.firebase.FirebaseApp
-import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import io.appfactory.keepbill.BuildConfig
@@ -149,12 +148,5 @@ class PlatformVaultRemoteServices(
     override fun recordNonFatal(
         tag: String,
         error: Throwable,
-    ) {
-        if (!hasLiveFirebase()) return
-        runCatching {
-            val crashlytics = FirebaseCrashlytics.getInstance()
-            crashlytics.setCustomKey("keepbill_tag", tag)
-            crashlytics.recordException(error)
-        }
-    }
+    ) = Unit
 }

@@ -1,0 +1,1 @@
+Versión 1.0.2: Mejoras de estabilidad al iniciar, inicio de sesión con Google optimizado y mayor fiabilidad sin conexión.

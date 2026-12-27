@@ -19,8 +19,8 @@ android {
         applicationId = "io.appfactory.keepbill"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10002
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "BILLING_ENABLED", "false")
@@ -202,7 +202,6 @@ dependencies {
     "playImplementation"(platform(libs.firebase.bom))
     "playImplementation"(libs.firebase.auth)
     "playImplementation"(libs.firebase.firestore)
-    "playImplementation"(libs.firebase.crashlytics)
     "playImplementation"(libs.firebase.config)
     "playImplementation"(libs.kotlinx.coroutines.play.services)
     "playImplementation"(libs.play.billing.ktx)
