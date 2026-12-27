@@ -84,10 +84,13 @@ class LocalPreviewEntitlementRepository(
     }
 
     override suspend fun selectPlan(plan: BillingPlanOption) {
-        _selectedPlan.value = plan
-        runCatching {
-            dataStore.edit { prefs ->
-                prefs[planKey] = plan.name
+        stateMutex.withLock {
+            manualUpdateEpoch.incrementAndGet()
+            _selectedPlan.value = plan
+            runCatching {
+                dataStore.edit { prefs ->
+                    prefs[planKey] = plan.name
+                }
             }
         }
     }

@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModelStore
 import io.appfactory.keepbill.data.local.KeepBillDatabase
 import io.appfactory.keepbill.domain.model.ThemeMode
 import io.appfactory.keepbill.platform.AppTier
+import io.appfactory.keepbill.platform.BillingPlanOption
 import io.appfactory.keepbill.ui.KeepBillAction
 import io.appfactory.keepbill.ui.KeepBillViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +37,7 @@ import java.util.concurrent.TimeUnit
 internal fun resetTestEnvironment(container: AppContainer) {
     runBlocking {
         container.database.keepBillDao().deleteAllItems()
+        container.entitlementRepository.selectPlan(BillingPlanOption.YEARLY)
         container.entitlementRepository.setPreviewTier(AppTier.FREE)
         container.accountAuthRepository.signOut()
         container.preferencesRepository.setThemeMode(ThemeMode.SYSTEM)
