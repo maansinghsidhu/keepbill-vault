@@ -275,81 +275,94 @@ private fun PlanPricingGrid(
     ) {
         Text(stringResource(R.string.sub_plan_options_title), style = MaterialTheme.typography.titleMedium)
         BillingPlanOption.entries.forEach { option ->
-            val selected = selectedPlan == option
-            val offer = offers[option]
-            val priceText = offer?.formattedPrice ?: option.fallbackPrice
-            val subtitleText =
-                if (offer?.hasIntroOffer == true) {
-                    stringResource(
-                        R.string.plan_intro_then_cycle,
-                        offer.introFormattedPrice.orEmpty(),
-                        formatOfferCyclePrice(option, offer.formattedPrice),
-                    )
-                } else {
-                    stringResource(option.cadenceRes)
-                }
-            val borderColor =
-                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color =
-                if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLowest
-                },
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .border(if (selected) 2.dp else 1.dp, borderColor, MaterialTheme.shapes.medium)
-                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(option) })
-                    .testTag(option.tag),
-            ) {
+            PlanOptionCard(
+                option = option,
+                offer = offers[option],
+                selected = selectedPlan == option,
+                onSelect = { onSelect(option) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlanOptionCard(
+    option: BillingPlanOption,
+    offer: BillingProductOffer?,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
+    val priceText = offer?.formattedPrice ?: option.fallbackPrice
+    val subtitleText =
+        if (offer?.hasIntroOffer == true) {
+            stringResource(
+                R.string.plan_intro_then_cycle,
+                offer.introFormattedPrice.orEmpty(),
+                formatOfferCyclePrice(option, offer.formattedPrice),
+            )
+        } else {
+            stringResource(option.cadenceRes)
+        }
+    val borderColor =
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color =
+        if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        },
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .border(if (selected) 2.dp else 1.dp, borderColor, MaterialTheme.shapes.medium)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .testTag(option.tag),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Row(
-                    modifier = Modifier.padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Text(
-                                text = stringResource(option.titleRes),
-                                style = MaterialTheme.typography.titleSmall,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            option.badgeRes?.let { badgeRes ->
-                                BadgePill(
-                                    text = stringResource(badgeRes),
-                                    bg = MaterialTheme.colorScheme.tertiaryContainer,
-                                    fg = MaterialTheme.colorScheme.onTertiaryContainer,
-                                    mono = true,
-                                )
-                            }
-                        }
-                        Text(
-                            text = subtitleText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+                    Text(
+                        text = stringResource(option.titleRes),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    option.badgeRes?.let { badgeRes ->
+                        BadgePill(
+                            text = stringResource(badgeRes),
+                            bg = MaterialTheme.colorScheme.tertiaryContainer,
+                            fg = MaterialTheme.colorScheme.onTertiaryContainer,
+                            mono = true,
                         )
                     }
-                    Text(
-                        text = priceText,
-                        style = TabularMonoStyle.copy(
-                            fontSize = MaterialTheme.typography.titleMedium.fontSize,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                    )
                 }
+                Text(
+                    text = subtitleText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+            Text(
+                text = priceText,
+                style = TabularMonoStyle.copy(
+                    fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                    fontWeight = FontWeight.Bold,
+                ),
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -367,45 +380,15 @@ private fun SubscriptionActionButtons(
     val activity = context.findActivity()
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (BuildConfig.DEBUG || DistributionInfo.IS_FOSS || state.isBillingLive) {
-            if (!isPro) {
-                val planTitle = stringResource(selectedPlan.titleRes)
-                val ctaText =
-                    when {
-                        state.isBillingLive && selectedOffer?.hasIntroOffer == true ->
-                            stringResource(R.string.cta_start_intro_7d, selectedOffer.introFormattedPrice.orEmpty())
-                        state.isBillingLive -> stringResource(R.string.sub_cta_upgrade, planTitle, priceLabel)
-                        else -> stringResource(R.string.sub_cta_unlock_preview, planTitle)
-                    }
-                Button(
-                    onClick = { onAction(KeepBillAction.PurchasePlan(selectedPlan, activity)) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("subscription_upgrade_button"),
-                ) {
-                    Icon(imageVector = Icons.Outlined.Verified, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = ctaText,
-                        maxLines = 2,
-                        textAlign = TextAlign.Center,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            } else if (!state.isBillingLive) {
-                OutlinedButton(
-                    onClick = { onAction(KeepBillAction.SetPreviewTier(AppTier.FREE)) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("subscription_downgrade_button"),
-                ) {
-                    Icon(imageVector = Icons.Outlined.CheckCircle, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.sub_cta_switch_free),
-                        maxLines = 2,
-                        textAlign = TextAlign.Center,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+        SubscriptionPrimaryCta(
+            isPro = isPro,
+            isBillingLive = state.isBillingLive,
+            selectedPlan = selectedPlan,
+            selectedOffer = selectedOffer,
+            priceLabel = priceLabel,
+            onPurchase = { onAction(KeepBillAction.PurchasePlan(selectedPlan, activity)) },
+            onDowngrade = { onAction(KeepBillAction.SetPreviewTier(AppTier.FREE)) },
+        )
         PlanDisclosureNotice(
             isPro = isPro,
             isBillingLive = state.isBillingLive,
@@ -414,32 +397,93 @@ private fun SubscriptionActionButtons(
             selectedOffer = selectedOffer,
         )
         if (!DistributionInfo.IS_FOSS) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { onAction(KeepBillAction.RestorePurchases) },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("restore_purchases_button"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.sub_restore_purchases),
-                        maxLines = 2,
-                        textAlign = TextAlign.Center,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                val manageUrl = DistributionInfo.MANAGE_SUBSCRIPTION_URL
-                if (!manageUrl.isNullOrBlank()) {
-                    OutlinedButton(
-                        onClick = { openExternalUrl(context, manageUrl) },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("manage_subscription_button"),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.sub_manage_plan),
-                            maxLines = 2,
-                            textAlign = TextAlign.Center,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+            PlayRestoreManageRow(
+                context = context,
+                onRestore = { onAction(KeepBillAction.RestorePurchases) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionPrimaryCta(
+    isPro: Boolean,
+    isBillingLive: Boolean,
+    selectedPlan: BillingPlanOption,
+    selectedOffer: BillingProductOffer?,
+    priceLabel: String,
+    onPurchase: () -> Unit,
+    onDowngrade: () -> Unit,
+) {
+    if (!(BuildConfig.DEBUG || DistributionInfo.IS_FOSS || isBillingLive)) return
+    if (!isPro) {
+        val planTitle = stringResource(selectedPlan.titleRes)
+        val ctaText =
+            when {
+                isBillingLive && selectedOffer?.hasIntroOffer == true ->
+                    stringResource(R.string.cta_start_intro_7d, selectedOffer.introFormattedPrice.orEmpty())
+                isBillingLive -> stringResource(R.string.sub_cta_upgrade, planTitle, priceLabel)
+                else -> stringResource(R.string.sub_cta_unlock_preview, planTitle)
+            }
+        Button(
+            onClick = onPurchase,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("subscription_upgrade_button"),
+        ) {
+            Icon(imageVector = Icons.Outlined.Verified, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = ctaText,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    } else if (!isBillingLive) {
+        OutlinedButton(
+            onClick = onDowngrade,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("subscription_downgrade_button"),
+        ) {
+            Icon(imageVector = Icons.Outlined.CheckCircle, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.sub_cta_switch_free),
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlayRestoreManageRow(
+    context: Context,
+    onRestore: () -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = onRestore,
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("restore_purchases_button"),
+        ) {
+            Text(
+                text = stringResource(R.string.sub_restore_purchases),
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        val manageUrl = DistributionInfo.MANAGE_SUBSCRIPTION_URL
+        if (!manageUrl.isNullOrBlank()) {
+            OutlinedButton(
+                onClick = { openExternalUrl(context, manageUrl) },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("manage_subscription_button"),
+            ) {
+                Text(
+                    text = stringResource(R.string.sub_manage_plan),
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

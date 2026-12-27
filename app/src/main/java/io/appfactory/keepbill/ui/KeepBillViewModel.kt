@@ -203,6 +203,10 @@ class KeepBillViewModel(
                     _uiState.update { it.copy(lastSyncAtMs = ms, lastSyncTarget = target) }
                 }
         }
+        observeBillingCatalogStreams()
+    }
+
+    private fun observeBillingCatalogStreams() {
         viewModelScope.launch {
             combine(
                 container.entitlementRepository.selectedPlan,
